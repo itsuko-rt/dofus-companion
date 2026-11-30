@@ -11,10 +11,10 @@ A snapshot of where the project stands, checked against the code. Replace this s
 
 | Check | Result | When |
 |---|---|---|
-| `npm run typecheck` | clean | 2026-11-25 |
-| `npm test` | 132/132 | 2026-11-25 |
-| E2E (Playwright, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed | 2026-11-25 |
-| Production build | OK | 2026-11-23 |
+| `npm run typecheck` | clean | 2026-11-30 |
+| `npm test` | 140/140 (with the changelog and « Que faire maintenant ? » tests) | 2026-11-30 |
+| E2E (Playwright, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed | 2026-11-30 |
+| Production build | OK | 2026-11-30 |
 
 ## Branches
 | Branch | Holds | State |

@@ -1,5 +1,9 @@
 import Home from '../components/Home';
+import { latestDb, loadDofus } from '../src/load.ts';
+import { loadZoneData } from '../src/zones.ts';
 
 export default function Page() {
-  return <Home />;
+  const db = latestDb();
+  // small lists (34 Dofus, a few hundred dungeons), built into the static page; empty when the data is missing
+  return <Home dofus={db ? loadDofus(db) : []} dungeons={(db && loadZoneData(db)?.dungeons) || []} />;
 }

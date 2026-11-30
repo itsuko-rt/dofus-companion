@@ -40,6 +40,7 @@ The entry point to the vault. Atlas des Douze is a free companion site for DOFUS
 | Characters, spells of all 19 classes, builds, equipment | `/personnage`, `/builds`, `/equipement` | Build quality is COMMUNITY: [[Builds and Progression]] |
 | Professions and XP calculator | `/metiers` | [[Professions]] |
 | Almanax of the day | home page | [[Data Pipeline]] |
+| « Que faire maintenant ? »: next Dofus, dungeons at the character's level | home page | `src/what-now.ts`, [[2026-11-30 Que faire maintenant on the home page]] |
 | Accounts and cross-device sync | `/compte` | [[Authentication]] |
 | Maps | `/carte` | Links to DofusDB and Dofus Maps; in-site map rejected ([[ADR-0005 Remove the in-site map]]) |
 

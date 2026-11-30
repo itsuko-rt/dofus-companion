@@ -1,7 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { BookOpen, Compass, History, MapPin, ScanLine, Swords, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, ScanLine, Swords, Trophy } from 'lucide-react';
+import type { DofusInfo } from '../src/load.ts';
+import type { Status } from '../src/graph.ts';
+import type { Dungeon } from '../src/zones-shared.ts';
+import { dungeonsNow, nextDofus } from '../src/what-now.ts';
+import { encyHref } from '../src/encyclopedia-shared.ts';
 import { regionSummaries, isRecommended } from '../src/regions.ts';
 import { BRAND } from '../src/brand.ts';
 import { SUPPORTED_BREEDS } from './breeds';
@@ -10,7 +15,7 @@ import Onboarding from './character/Onboarding';
 import AlmanaxCard from './AlmanaxCard';
 import NextSteps, { regionPath } from './quests/NextSteps';
 import { useAchievementProgress } from './progression/useAchievementProgress';
-import { ButtonLink, Card, Diamond, ElementTag, ProgressBar, SectionTitle } from './ui';
+import { ButtonLink, Card, Diamond, ElementTag, ProgressBar, SectionTitle, StatusPill } from './ui';
 import { PLAYSTYLES } from './useCharacter';
 
 function Gauge({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
@@ -35,7 +40,53 @@ const SHORTCUTS = [
   { href: '/progression/scan', label: 'Scanner', text: 'Une capture de Dofus, et votre progression se met à jour.', icon: ScanLine, color: 'var(--color-sec-scan)' },
 ];
 
-export default function Home() {
+function WhatNow({ dofus, dungeons, level, done, status }: {
+  dofus: DofusInfo[]; dungeons: Dungeon[]; level: number; done: (id: string) => boolean; status: (id: string) => Status;
+}) {
+  const step = nextDofus(dofus, done, status);
+  const near = dungeonsNow(dungeons, level);
+  if (!step && !near.length) return null;
+  return (
+    <Card>
+      <SectionTitle>Que faire maintenant ?</SectionTitle>
+      <div className="flex flex-col gap-4">
+        {step && (
+          <div>
+            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent"><Egg size={12} /> Prochain Dofus</h3>
+            <Link href={step.kind === 'quest' ? `${regionPath(step.category)}#quest:${step.id}` : '/progression/succes'}
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-text">{step.dofus.name} <span className="text-muted">· niv. {step.dofus.level}</span></span>
+                <span className="block truncate text-xs text-muted">{step.kind === 'quest' ? 'Quête' : 'Succès'} : {step.name}</span>
+              </span>
+              <StatusPill status={step.status} />
+            </Link>
+          </div>
+        )}
+        {near.length > 0 && (
+          <div>
+            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent"><Castle size={12} /> Donjons à votre niveau</h3>
+            <ul className="flex flex-col">
+              {near.map((d) => (
+                <li key={d.id}>
+                  <Link href={encyHref('dungeon', d.id, d.name)} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm text-text">{d.name}</span>
+                      <span className="block truncate text-xs text-muted">conseillé niv. {d.optimalLevel}{d.bosses.length ? ` · ${d.bosses.join(', ')}` : ''}</span>
+                    </span>
+                    <ArrowRight size={14} className="text-faint group-hover:text-accent" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[]; dungeons?: Dungeon[] }) {
   const { data, graph, status, categoryName, ch, progress, recent, almost } = useAchievementProgress();
   const regions = useMemo(() => (graph && data ? regionSummaries(graph, data.categories, status, ch.character.profile.breed) : []), [graph, data, status, ch.character.profile.breed]);
 
@@ -111,6 +162,7 @@ export default function Home() {
 
       <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col gap-5">
+          {graph && <WhatNow dofus={dofus} dungeons={dungeons} level={c.level} done={(id) => ch.progress.done.has(id)} status={status} />}
           <Card>
             <SectionTitle hint={`${questsDone} / ${questsTotal} quêtes`}>Objectifs du moment</SectionTitle>
             {graph ? <NextSteps graph={graph} status={status} progress={ch.progress} categoryName={categoryName} />

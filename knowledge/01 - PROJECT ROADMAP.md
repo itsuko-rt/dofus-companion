@@ -21,7 +21,7 @@ It merges four notes, now archived with their full text: [[Product Roadmap]] (th
 2. **Merge the open work:** `feature/atlas-ecosystem` → `develop` → `main` (owner).
 3. **Launch blockers:** see [[Release Checklist]] and [[03 - DEVELOPMENT STATUS#Blocking a public launch]].
 4. **Data foundation:** findings M2–M4 in [[04 - TECHNICAL DEBT]]. This must come before the equipment builder and the progression planner.
-5. **Player value:** « Que faire maintenant ? » on the home page, and the ecosystem next steps below.
+5. **Player value:** the ecosystem next steps below (« Que faire maintenant ? » on the home page is done).
 6. **Class content (layer B):** sourced Crâ and Pandawa advice, only from sources that pass [[Verification Status]].
 
 **Out of scope for now:**
@@ -51,7 +51,7 @@ It merges four notes, now archived with their full text: [[Product Roadmap]] (th
 | E-mail verification at sign-up | blocked (needs the e-mail provider) | Also stops registration enumeration |
 | "Log out other devices", idle session timeout | planned (not in the code) | `docs/SECURITY_AUDIT.md` F10 |
 | Terms of service page | planned (no route yet) | [[GDPR and Privacy]] |
-| « Que faire maintenant ? » on the home page | planned (not in the code) | `docs/RAPPORT_SUCCES_SCAN.md` §8 |
+| « Que faire maintenant ? » on the home page | **done** 2026-11-30: next Dofus and dungeons at your level, next to the quests and almost-finished achievements already there. The « score à la Mazakiel » of the report was not built (no agreed formula) | `docs/RAPPORT_SUCCES_SCAN.md` §8, [[2026-11-30 Que faire maintenant on the home page]] |
 | Full scan history page (only the last 8 are shown) | planned | `components/scan/ScanView.tsx` |
 | Encyclopaedia: sitemap index for about 27,000 sheets | planned | [[Ecosystem Architecture]] |
 | Encyclopaedia filters (items by type and level) | planned | same |

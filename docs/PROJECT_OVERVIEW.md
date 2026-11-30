@@ -3,7 +3,7 @@
 > **Start here.** This page explains the project to someone who has never seen the code. **Part 1** needs no technical knowledge. **Part 2** is for developers.
 > Every commit is listed in [CHANGELOG.md](../CHANGELOG.md), updated automatically after each push to `main`. The detailed, day-to-day project memory is the Obsidian vault in [`knowledge/`](../knowledge/README.md), whose entry point is [the project dashboard](../knowledge/00%20-%20PROJECT%20DASHBOARD.md).
 >
-> *Last checked against the repository: 2026-11-25, on branch `docs/project-documentation`. It contains everything on `feature/game-companion`; see [Branches](#branches-where-the-work-is).*
+> *Last checked against the repository: 2026-11-30, on branch `feature/que-faire-maintenant`. It contains everything on `docs/project-documentation` and `feature/game-companion`; see [Branches](#branches-where-the-work-is).*
 
 **Status words used on this page**
 
@@ -43,6 +43,7 @@ DOFUS has about 2,000 quests and 2,800 achievements, linked by conditions that a
 | ✅ | **Encyclopaedia** | Sheets for monsters, items, dungeons, zones and sets, all linked to each other, with exact drop chances. |
 | ✅ | **Professions and Atelier** | What each profession can gather or craft, and a shopping list of resources for what you want to craft. |
 | ✅ | **« Que faire à mon niveau »** | Zones, monsters and dungeons for a given level. |
+| ✅ | **« Que faire maintenant ? »** | On the home page: the next Dofus to aim for and the dungeons at your level, next to the quests you can start and the achievements you have almost finished. |
 | ✅ | **Almanax** | Today's offering and bonus, and the next days. |
 | 🟡 | **Scanner** | Show a screenshot, or share the DOFUS window, and the quests or achievements read on screen are marked done. Accurate on test images; **not yet measured on real game screens**. |
 | 🟡 | **Windows game companion** | A small Windows program that sees which character you are playing, reads the lists you open in the game, and sends them to the site. It never touches the game. Built and tested, **not yet tried end to end with real game lists**. |
@@ -193,6 +194,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `docs/vault-cleanup` | The vault reorganisation | Pushed |
 | `feature/game-companion` | The Windows companion, phases 1–9 | Pushed |
 | `docs/project-documentation` | This page, the changelog and its workflow | Pushed |
+| `feature/que-faire-maintenant` | « Que faire maintenant ? » on the home page, from `docs/project-documentation` | Local, not pushed |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -216,8 +218,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 132/132 passed (137 with the changelog tests of this branch) | 2026-11-25 |
-| End to end (`npx playwright test`, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed | 2026-11-25 |
+| Unit tests (`npm test`) | 140/140 passed (on `feature/que-faire-maintenant`) | 2026-11-30 |
+| End to end (`npx playwright test`, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed | 2026-11-30 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 

@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-11-30 Que faire maintenant on the home page]]
 - [[2026-11-25 Project overview and automatic changelog]]
 - [[2026-11-25 Game companion phase 9 hardening]]
 - [[2026-11-25 Game companion phase 8 overlay]]
