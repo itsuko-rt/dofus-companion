@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import Link from 'next/link';
-import { forLevel, type ZoneData } from '../../src/zones-shared.ts';
+import { forLevel, parseLevel, type ZoneData } from '../../src/zones-shared.ts';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { useCharacter } from '../useCharacter';
 import { Card, EmptyState, PageHero, SECTION, SectionTitle } from '../ui';
@@ -25,6 +25,8 @@ export default function LevelView() {
   const [data, setData] = useState<ZoneData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [own, setOwn] = useState<number | null>(null);
+  // the raw text while typing, so the field can be emptied; the level itself is clamped, and the text drops on blur
+  const [text, setText] = useState<string | null>(null);
   const [band, setBand] = useState(10);
   useEffect(() => {
     fetchZones().then(setData, (e: Error) => setError(e.message));
@@ -40,7 +42,8 @@ export default function LevelView() {
       <PageHero color={SECTION.quests} kicker="Progression" title={<span className="inline-flex items-center gap-3"><Gauge size={26} aria-hidden /> Que faire à mon niveau</span>}>
         <div className="flex flex-wrap items-end gap-3 text-sm text-white/85">
           <label>Niveau
-            <input type="number" min={1} max={200} value={level} onChange={(e) => setOwn(Math.min(200, Math.max(1, Math.round(Number(e.target.value)) || 1)))}
+            <input type="number" min={1} max={200} value={text ?? level} onBlur={() => setText(null)}
+              onChange={(e) => { setText(e.target.value); const v = parseLevel(e.target.value); if (v !== null) setOwn(v); }}
               className="ml-2 w-20 rounded-md border border-line bg-bg px-2 py-1 text-text" />
           </label>
           <label>Écart

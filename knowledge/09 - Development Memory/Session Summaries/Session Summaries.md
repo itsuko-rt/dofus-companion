@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Level field and idle callback debt]]
 - [[2026-12-01 Autonomous atlas-dev agent]]
 - [[2026-11-30 Que faire maintenant on the home page]]
 - [[2026-11-25 Project overview and automatic changelog]]

@@ -29,8 +29,8 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
 | L1 | `itemSources()` reruns two full `GROUP BY` scans on every call (item search about 270–320 ms) | `src/professions.ts`, `src/load.ts` | Build the maps once per database path |
 | L2 | N+1 queries in `searchItems` (up to 120 rows) | `src/load.ts` | Fine at this scale; batch if the limit grows |
 | L3 | `loadClassExtras` loads the graph data twice | `src/load.ts` | Build the graph from one `loadGraphData` result |
-| L4 | `useWarmQuests` does not cancel its idle callback | `components/Nav.tsx` | `cancelIdleCallback` |
-| L5 | The level field cannot be emptied while typing | `components/progression/LevelView.tsx` | Keep the raw text, clamp on blur |
+| L4 | ~~`useWarmQuests` does not cancel its idle callback~~ **Fixed 2026-12-01** on `agent/2026-12-01-level-field-idle-cancel` (not merged) | `components/Nav.tsx` | `cancelIdleCallback` |
+| L5 | ~~The level field cannot be emptied while typing~~ **Fixed 2026-12-01** on `agent/2026-12-01-level-field-idle-cancel` (not merged), level page only | `components/progression/LevelView.tsx` | Keep the raw text, clamp on blur (`parseLevel` in `src/zones-shared.ts`) |
 | L6 | Ankama game text (19 class summaries) is committed in Git | `src/breed-data.json` | Owner decision: accept, or generate at build time |
 | L7 | No index on `monster.name` and `item.name` | import scripts | Disappears with M2; otherwise add indexes |
 | L8 | Real-data tests skip silently without `data/` | `tests/data.test.ts` | Fail in CI when the database is missing |

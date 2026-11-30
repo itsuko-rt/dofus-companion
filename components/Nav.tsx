@@ -29,9 +29,9 @@ function useWarmQuests(path: string) {
     if (path.startsWith('/progression/quetes') || path.startsWith('/progression/succes')) return;
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     const run = () => { warmGame(); void import('./FlowCanvas'); };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    const id = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 5000 }) : window.setTimeout(run, 2500);
-    return () => { if (!w.requestIdleCallback) window.clearTimeout(id); };
+    const idle = 'requestIdleCallback' in window; // missing in older Safari
+    const id = idle ? requestIdleCallback(run, { timeout: 5000 }) : window.setTimeout(run, 2500);
+    return () => { if (idle) cancelIdleCallback(id); else window.clearTimeout(id); };
   }, [path]);
 }
 

@@ -11,6 +11,13 @@ export interface Drop { item: string; min: number; max: number; uses: number }
 export interface Dungeon { id: number; name: string; minLevel: number; optimalLevel: number; bosses: string[] }
 export interface ZoneData { version: string; activities: Activity[]; zones: Zone[]; drops: Record<number, Drop[]>; dungeons: Dungeon[] }
 
+/** The character level typed in a level field, rounded and clamped to 1–200; null while the text is empty or not a number. */
+export function parseLevel(raw: string): number | null {
+  if (raw.trim() === '') return null;
+  const v = Math.round(Number(raw));
+  return Number.isFinite(v) ? Math.min(200, Math.max(1, v)) : null;
+}
+
 /** Everything within `band` levels of `level`: suggestions by category, the zones with the most matching monsters, dungeons. */
 export function forLevel(data: ZoneData, level: number, band: number) {
   const near = (l: number) => Math.abs(l - level) <= band;
