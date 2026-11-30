@@ -5,6 +5,8 @@ The repository's `CLAUDE.md` points here. These rules apply to every task in thi
 ## Workflow
 Research → Verification → Knowledge base → Specification → Implementation → Tests → Documentation update.
 
+The autonomous `atlas-dev` agent (`.claude/agents/atlas-dev.md`) follows these rules too, one task per run, and pushes only to its own `agent/*` branches ([[ADR-0011 Autonomous agent pushes to its own branches]]).
+
 ## Before development (targeted, never the whole vault)
 1. Read [[Project Context]] (short) and [[03 - DEVELOPMENT STATUS]].
 2. Read only the notes for the area the task touches:

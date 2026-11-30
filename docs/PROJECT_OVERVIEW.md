@@ -244,6 +244,7 @@ Details: [Security overview](../knowledge/08%20-%20Security%20and%20Deployment/S
 | [ADR-0008](../knowledge/09%20-%20Development%20Memory/Architecture%20Decision%20Records/ADR-0008%20Companion%20window%20in%20the%20browser.md) Companion window in the browser | Always on top without installing anything |
 | [ADR-0009](../knowledge/09%20-%20Development%20Memory/Architecture%20Decision%20Records/ADR-0009%20Windows%20companion%20reads%20the%20window%20title%20and%20screen.md) Windows companion reads the window title and screen | Automatic progress without touching the game |
 | [ADR-0010](../knowledge/09%20-%20Development%20Memory/Architecture%20Decision%20Records/ADR-0010%20Changelog%20written%20by%20a%20workflow%20on%20main.md) Changelog written by a workflow on main | Every update visible on GitHub without asking |
+| [ADR-0011](../knowledge/09%20-%20Development%20Memory/Architecture%20Decision%20Records/ADR-0011%20Autonomous%20agent%20pushes%20to%20its%20own%20branches.md) Autonomous agent pushes to its own branches | The `atlas-dev` agent works alone; its work stays on `agent/*` branches until the owner merges it |
 
 ## Where to find more
 | To… | Open |

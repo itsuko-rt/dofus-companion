@@ -14,5 +14,6 @@ One note per decision, never rewritten. A change of mind is a new ADR that super
 | [[ADR-0008 Companion window in the browser]] | 2026-11-21 | accepted |
 | [[ADR-0009 Windows companion reads the window title and screen]] | 2026-11-25 | accepted |
 | [[ADR-0010 Changelog written by a workflow on main]] | 2026-11-25 | accepted |
+| [[ADR-0011 Autonomous agent pushes to its own branches]] | 2026-12-01 | accepted |
 
-Next number: ADR-0011.
+Next number: ADR-0012.

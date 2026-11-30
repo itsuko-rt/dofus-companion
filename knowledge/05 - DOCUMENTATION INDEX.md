@@ -148,6 +148,7 @@ Every note in the vault, and every long report in the repository's `docs/` folde
 | [[ADR-0008 Companion window in the browser]] | Decision, accepted, 2026-11-21 |
 | [[ADR-0009 Windows companion reads the window title and screen]] | Decision, accepted, 2026-11-25 |
 | [[ADR-0010 Changelog written by a workflow on main]] | Decision, accepted, 2026-11-25 |
+| [[ADR-0011 Autonomous agent pushes to its own branches]] | Decision, accepted, 2026-12-01 (the `atlas-dev` agent) |
 | [[Architecture Decision Records]] | One note per decision, never rewritten |
 | [[Blank pages on a first visit]] | Bug, high severity, fixed |
 | [[Bug History]] | Bugs worth remembering (not every small fix) |
