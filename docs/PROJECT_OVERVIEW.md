@@ -194,7 +194,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `docs/vault-cleanup` | The vault reorganisation | Pushed |
 | `feature/game-companion` | The Windows companion, phases 1–9 | Pushed |
 | `docs/project-documentation` | This page, the changelog and its workflow | Pushed |
-| `feature/que-faire-maintenant` | « Que faire maintenant ? » on the home page, from `docs/project-documentation` | Local, not pushed |
+| `feature/que-faire-maintenant` | « Que faire maintenant ? » on the home page, from `docs/project-documentation` | Pushed |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
