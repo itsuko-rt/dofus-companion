@@ -357,6 +357,13 @@ test('real data: « Ensuite » never lists a quest that the finished one closes 
   }
 });
 
+test('real data: quests that need « Une enquête alambiquée » in progress are told apart from what finishing it opens', { skip }, () => {
+  const g = loadGraph(db!);
+  const during = g.duringOnly('quest:747');
+  assert.ok(during.has('quest:751'), 'L’Amère Liselle a perdu son Chacha needs 747 in progress');
+  for (const d of during) assert.ok(!g.edges.some((e) => e.from === 'quest:747' && e.to === d && e.kind !== 'excludes'), d);
+});
+
 test('real data: guidedQuests lists quests with a tutorial of their own, not the shared Almanax calendar', { skip }, () => {
   const d = loadGraphData(db!);
   const guided = new Set(d.guidedQuests);

@@ -109,6 +109,12 @@ export class Graph {
     return n ? blockers(n.crit, this.withFacts(p)) : [];
   }
 
+  /** Dependents that name `id` only as « in progress » (Qa=): they open while it runs, not once it is done. */
+  duringOnly(id: string): Set<string> {
+    const named = (d: string) => atoms(this.nodes.get(d)?.crit ?? TRUE).some((a) => { const r = reference(a); return r?.node === id && !r.negated; });
+    return new Set([...(this.dependents.get(id) ?? [])].filter((d) => !named(d)));
+  }
+
   /** Nodes that become available if `id` is marked done now. */
   unlockedBy(id: string, p: Progress): string[] {
     const before = this.withFacts(p);

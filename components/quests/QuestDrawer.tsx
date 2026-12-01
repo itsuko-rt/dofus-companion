@@ -68,7 +68,9 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const st = status(node.id);
   const missing = st === 'done' || st === 'available' ? [] : graph.blockers(node.id, ch.progress);
   const after = [...(graph.dependents.get(node.id) ?? [])].map((id) => graph.nodes.get(id)!).filter((n) => n && n.kind !== 'gate');
-  const next = after.filter((n) => n.kind !== 'achievement');
+  const duringIds = graph.duringOnly(node.id);
+  const during = after.filter((n) => n.kind !== 'achievement' && duringIds.has(n.id));
+  const next = after.filter((n) => n.kind !== 'achievement' && !duringIds.has(n.id));
   const achievements = after.filter((n) => n.kind === 'achievement');
   const prereqCount = st === 'done' ? 0 : preds(graph, node.id).length;
   // a long chain: the first quests of it the character can do now, so nobody clicks back blocker by blocker
@@ -275,6 +277,14 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
         <section className="mt-5">
           <h3 className="mb-1 text-sm font-semibold">Ensuite, vous pourrez faire</h3>
           <div className="flex flex-col">{next.slice(0, 30).map(row)}</div>
+        </section>
+      )}
+
+      {during.length > 0 && (
+        <section className="mt-5">
+          <h3 className="mb-1 text-sm font-semibold">Pendant cette quête, vous pourrez aussi faire</h3>
+          <p className="mb-1 text-xs text-faint">Elles demandent que cette quête soit en cours, pas terminée.</p>
+          <div className="flex flex-col">{during.slice(0, 30).map(row)}</div>
         </section>
       )}
 

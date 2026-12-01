@@ -41,6 +41,12 @@ test('dependents: what a quest leads to, never the quests it closes or must not 
   assert.equal(g.dependents.get('quest:6'), undefined);
 });
 
+test('duringOnly: dependents that need the quest in progress, not done', () => {
+  const g = new Graph([q(1, ''), q(2, 'Qf=1'), q(5, 'Qa=1'), q(8, 'Qa=1|Qf=1'), q(9, 'Qa=1&PL>10')]);
+  assert.deepEqual([...g.duringOnly('quest:1')].sort(), ['quest:5', 'quest:9']);
+  assert.equal(g.duringOnly('quest:2').size, 0);
+});
+
 test('achievement prerequisites and point thresholds', () => {
   const ach = (id: number, criterion: string, points: number): NodeInput =>
     ({ id: `ach:${id}`, kind: 'achievement', refId: id, label: `A${id}`, criterion, points });
