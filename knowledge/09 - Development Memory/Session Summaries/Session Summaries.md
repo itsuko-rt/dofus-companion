@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Real-data tests fail when required]]
 - [[2026-12-01 Text typed before hydration]]
 - [[2026-12-01 Drop odds before hydration]]
 - [[2026-12-01 DofHub DofusCollection Doflinks links]]

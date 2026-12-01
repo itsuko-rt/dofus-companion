@@ -45,7 +45,7 @@ La provenance de chaque jeu de données est enregistrée dans la table `data_sou
 ## Développement
 
 ```sh
-npm test             # tests unitaires + tests sur les vraies données (ignorés sans import)
+npm test             # tests unitaires + tests sur les vraies données (ignorés sans import ; en échec avec CI=1 ou REQUIRE_GAME_DATA=1)
 npm run typecheck
 npm run import -- --tag v6.0_3.7.14.18   # réimporte une version précise
 npm run build && npm start               # serveur de production (Node requis : routes API et comptes)

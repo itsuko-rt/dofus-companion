@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import { brackets, currentBracket } from '../src/professions-shared.ts';
 import { sanitizeCharacter } from '../src/character.ts';
+import { dataSkip } from './game-data.ts';
 import { latestDb } from '../src/load.ts';
 import { loadJob, loadJobs } from '../src/professions.ts';
 
@@ -27,7 +28,8 @@ test('characters keep valid profession levels; routes of the removed map are dro
 });
 
 const db = latestDb();
-test('professions: lumberjack tiers match the game unlocks, recipes cite ingredient origin', { skip: !db && 'no game database' }, () => {
+const skip = dataSkip(db);
+test('professions: lumberjack tiers match the game unlocks, recipes cite ingredient origin', { skip }, () => {
   const jobs = loadJobs(db!);
   if (!jobs) return;
   assert.ok(jobs.some((j) => j.slug === 'bucheron' && j.kind === 'gathering'));
@@ -41,7 +43,7 @@ test('professions: lumberjack tiers match the game unlocks, recipes cite ingredi
   assert.equal(loadJob(db!, 'pas-un-metier'), null);
 });
 
-test('profession zones come from the game data; zone zaaps are real waypoints; map tables are gone', { skip: !db && 'no game database' }, () => {
+test('profession zones come from the game data; zone zaaps are real waypoints; map tables are gone', { skip }, () => {
   const lj = loadJob(db!, 'bucheron');
   if (!lj) return;
   const ash = lj.tiers.find((t) => t.name === 'Bois de Frêne')!;

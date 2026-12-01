@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spellElements, gradeAt, classStates } from '../src/spells.ts';
+import { dataSkip } from './game-data.ts';
 import { latestDb, loadClass, type SpellInfo, type SpellLevel } from '../src/load.ts';
 
 const lvl = (grade: number, minLevel: number, texts: string[]): SpellLevel => ({
@@ -22,7 +23,8 @@ test('elements, grade at level, states', () => {
 });
 
 const db = latestDb();
-test('real data: Crâ and Pandawa have 22 slots of 2 variants', { skip: db ? false : 'run `npm run import` first' }, () => {
+const skip = dataSkip(db);
+test('real data: Crâ and Pandawa have 22 slots of 2 variants', { skip }, () => {
   for (const breed of [9, 12]) {
     const c = loadClass(db!, breed)!;
     assert.equal(c.spells.length, 44);

@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { ITEMS_PER_PAGE, MONSTER_LEVEL_CAP, dropOdds, encyHref, itemFilterQuery, monsterFilterQuery, parseItemFilter, parseMonsterFilter } from '../src/encyclopedia-shared.ts';
 import { expand, formatLines, parseLines, type RecipeRow } from '../src/atelier-shared.ts';
 import { nextStep, startStep } from '../src/companion-shared.ts';
+import { dataSkip } from './game-data.ts';
 import { latestDb } from '../src/load.ts';
 
 const db = latestDb();
-const skip = db ? false : 'run `npm run import` first';
+const skip = dataSkip(db);
 
 test('drop odds: exact probability, checked by hand', () => {
   // 1 % per fight: P(≥1 in 100) = 1 − 0.99^100 = 0.633967…; 50 % after ln(0.5)/ln(0.99) = 68.97 → 69 fights

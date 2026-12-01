@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { slugify } from '../src/site.ts';
+import { dataSkip } from './game-data.ts';
 import { latestDb } from '../src/load.ts';
 
 test('slugs: accents, apostrophes, ligatures', () => {
@@ -10,7 +11,7 @@ test('slugs: accents, apostrophes, ligatures', () => {
   assert.equal(slugify('Dofus Cœur'), 'dofus-coeur');
 });
 
-const skip = latestDb() ? false : 'run `npm run import` first';
+const skip = dataSkip(latestDb());
 test('real data: unique region and Dofus slugs, playable quest order, Dofus chains', { skip }, async () => {
   const { guideContext, regions, regionQuests, dofusSlugs, dofusChain } = await import('../src/guides-data.ts');
   const c = guideContext()!;

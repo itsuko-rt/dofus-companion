@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { computeBuild, isMetaEffect, itemEffectText, type Item, type ItemEffect, type ItemSet } from '../src/stats.ts';
+import { dataSkip } from './game-data.ts';
 import { latestDb, loadItems } from '../src/load.ts';
 import { loadItem } from '../src/encyclopedia.ts';
 
@@ -49,7 +50,8 @@ test('multi-element and meta effects', () => {
 });
 
 const db = latestDb();
-test('real data: a Fashionista Cra build resolves every item', { skip: db ? false : 'run `npm run import` first' }, () => {
+const skip = dataSkip(db);
+test('real data: a Fashionista Cra build resolves every item', { skip }, () => {
   // items of "Ocra full inte 200" (fashionista-build, 2026-11-19)
   const ids = [23272, 18663, 19586, 13583, 19589, 14062, 13584, 7754, 694, 8666, 739, 13659, 6981, 7711];
   const { items, sets, keywords } = loadItems(db!, ids);
@@ -73,7 +75,7 @@ test('item effect text: a template field the item does not fill is unknown, a fi
   assert.ok(!isMetaEffect(fx(null, 368, 1, 'Titre : 0')));
 });
 
-test('real data: only the known placeholder templates lose their « 0 », and titles and emotes are named', { skip: db ? false : 'run `npm run import` first' }, () => {
+test('real data: only the known placeholder templates lose their « 0 », and titles and emotes are named', { skip }, () => {
   // actions whose template field is not filled in an item's static data (templates checked in effectsdata, 3.7.14.18);
   // titles (724) and emotes (10) are resolved at import from titlesdata / emoticonsdata, so they no longer change here
   const PLACEHOLDER_ACTIONS = new Set([193, 620, 621, 623, 805, 810, 983, 1179, 1185, 2833, 3185]);

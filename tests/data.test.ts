@@ -1,11 +1,12 @@
 // Runs against the imported game DB (npm run import). Skipped if it is missing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { dataSkip } from './game-data.ts';
 import { latestDb, loadGraph } from '../src/load.ts';
 import type { Progress } from '../src/criteria.ts';
 
 const db = latestDb();
-const skip = db ? false : 'run `npm run import` first';
+const skip = dataSkip(db);
 const prog = (level: number, done: string[] = []): Progress => ({ level, done: new Set(done), active: new Set() });
 
 test('real data: finishing quest 209 makes quest 211 available', { skip }, () => {
