@@ -8,7 +8,7 @@ import { objectiveTargets } from './objective-targets.ts';
 import { regionSlugMap } from './regions.ts';
 import { slugify } from './site.ts';
 import { NOT_REGULAR } from './zones.ts';
-import { encyHref, type EncyKind, type SearchEntry } from './encyclopedia-shared.ts';
+import { ITEMS_PER_PAGE, encyHref, type EncyKind, type ItemFilter, type SearchEntry } from './encyclopedia-shared.ts';
 
 export * from './encyclopedia-shared.ts';
 
@@ -344,3 +344,22 @@ export const loadBrowse = (path: string) => withDb(path, (db) => ({
   counts: row<Record<string, number>>(db, `SELECT (SELECT COUNT(*) FROM item) items, (SELECT COUNT(*) FROM monster) monsters, (SELECT COUNT(*) FROM dungeon) dungeons,
     (SELECT COUNT(*) FROM world_subarea) zones, (SELECT COUNT(*) FROM item_set) sets`)!,
 }));
+
+// ---- item list ---------------------------------------------------------------------------------------------------
+const HIDDEN_TYPE = 'Objet invisible';
+export interface ItemRow extends Ref { level: number; type: string | null; iconId: number | null }
+/** Items of one game type (or all) between two levels, by level then name, one page; plus every type with its item count. */
+export const loadItemList = (path: string, f: ItemFilter) => withDb(path, (db) => {
+  // « all types » leaves out the game's hidden items (type « Objet invisible »: timers, GM tools); choosing that type shows them
+  const where = 'i.level BETWEEN ? AND ?' + (f.type ? ' AND i.type_id = ?' : ` AND (t.name IS NULL OR t.name <> '${HIDDEN_TYPE}')`);
+  const args = f.type ? [f.min, f.max, f.type] : [f.min, f.max];
+  const total = row<{ n: number }>(db, `SELECT COUNT(*) n FROM item i LEFT JOIN item_type t ON t.id = i.type_id WHERE ${where}`, ...args)!.n;
+  const items = rows<{ id: number; name: string; level: number; type: string | null; icon_id: number | null }>(db,
+    `SELECT i.id, i.name, i.level, t.name type, i.icon_id FROM item i LEFT JOIN item_type t ON t.id = i.type_id WHERE ${where}
+     ORDER BY i.level, i.name LIMIT ${ITEMS_PER_PAGE} OFFSET ${(f.page - 1) * ITEMS_PER_PAGE}`, ...args)
+    .map((i) => ({ id: i.id, name: i.name, level: i.level, type: i.type, iconId: hasIcon(i.icon_id) ? i.icon_id : null, href: encyHref('item', i.id, i.name) }));
+  const types = rows<{ id: number; name: string; n: number }>(db,
+    'SELECT t.id, t.name, COUNT(i.id) n FROM item_type t JOIN item i ON i.type_id = t.id WHERE t.name IS NOT NULL GROUP BY t.id')
+    .map((t) => ({ ...t })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return { total, items, types };
+});

@@ -60,6 +60,27 @@ test('archmonsters: filter, tick a capture, hide captured, survives a reload', a
   expectNoErrors(errors);
 });
 
+test('item list: filter by type and level from the encyclopaedia, next page, then an item sheet', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/encyclopedie');
+  await page.getByRole('link', { name: 'Objets par type et niveau' }).click();
+  const form = page.getByRole('form', { name: 'Filtrer les objets' });
+  const type = form.getByLabel('Type');
+  await type.selectOption((await type.locator('option', { hasText: /^Anneau \(/ }).getAttribute('value'))!);
+  await form.getByLabel('Niveau min.').fill('50');
+  await form.getByLabel('Niveau max.').fill('150');
+  await form.getByRole('button', { name: 'Filtrer' }).click();
+  await expect(page).toHaveURL(/type=\d+&min=50&max=150/);
+  await expect(page.getByRole('status')).toContainText('de type « Anneau », niveaux 50 à 150 · page 1 sur');
+  await page.getByRole('link', { name: 'Suivante →' }).click();
+  await expect(page.getByRole('status')).toContainText('page 2 sur');
+  expect(await noOverflow(page)).toBe(true);
+  await page.locator('a[href^="/encyclopedie/objet/"]').first().click();
+  await expect(page.getByText(/^Niveau \d+$/)).toBeVisible();
+  await expect(page.getByText('Anneau', { exact: true }).first()).toBeVisible();
+  expectNoErrors(errors);
+});
+
 test('wanted posters: series filter, tick a target, kept apart from archmonsters', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

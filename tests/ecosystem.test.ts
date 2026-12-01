@@ -1,7 +1,7 @@
 // Encyclopaedia, atelier, drop odds and companion guides: pure logic with fixtures, then checks on the real game DB.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dropOdds, encyHref } from '../src/encyclopedia-shared.ts';
+import { ITEMS_PER_PAGE, dropOdds, encyHref, itemFilterQuery, parseItemFilter } from '../src/encyclopedia-shared.ts';
 import { expand, formatLines, parseLines, type RecipeRow } from '../src/atelier-shared.ts';
 import { nextStep, startStep } from '../src/companion-shared.ts';
 import { latestDb } from '../src/load.ts';
@@ -123,6 +123,32 @@ test('real data: archmonster checklist reads race, levels, zones and the soul qu
   assert.equal(E.loadMonster(db!, r.id)!.race, 'Archimonstres');
   // a regular monster (Bouftou Royal is a soul of the same quest, but not an archmonster) stays out
   assert.ok(!list.some((a) => a.name === 'Bouftou Royal'));
+});
+
+test('item list: the URL filter is clamped, ordered and round-trips without its defaults', () => {
+  assert.deepEqual(parseItemFilter({}), { type: null, min: 1, max: 200, page: 1 });
+  assert.deepEqual(parseItemFilter({ type: '9', min: '120', max: '40', page: '3' }), { type: 9, min: 40, max: 120, page: 3 });
+  assert.deepEqual(parseItemFilter({ type: 'x', min: '-5', max: '999', page: '0' }), { type: null, min: 1, max: 200, page: 1 });
+  assert.deepEqual(parseItemFilter({ type: ['16', '9'] }).type, 16);
+  assert.equal(itemFilterQuery(parseItemFilter({})), '');
+  assert.equal(itemFilterQuery({ type: 9, min: 50, max: 200, page: 2 }), '?type=9&min=50&page=2');
+});
+
+test('real data: item list filters by game type and level, one page at a time', { skip }, async () => {
+  const E = await import('../src/encyclopedia.ts');
+  const all = E.loadItemList(db!, parseItemFilter({}));
+  assert.ok(all.total > 15000 && all.items.length === ITEMS_PER_PAGE);
+  const hidden = all.types.find((t) => t.name === 'Objet invisible')!; // left out of « all types », shown when chosen
+  assert.ok(all.items.every((i) => i.type !== 'Objet invisible'));
+  assert.equal(E.loadItemList(db!, parseItemFilter({ type: String(hidden.id) })).total, hidden.n);
+  const ring = all.types.find((t) => t.name === 'Anneau')!;
+  const rings = E.loadItemList(db!, parseItemFilter({ type: String(ring.id), min: '50', max: '60' }));
+  assert.ok(rings.total > 0 && rings.total < ring.n);
+  assert.ok(rings.items.every((i) => i.type === 'Anneau' && i.level >= 50 && i.level <= 60 && i.href.startsWith('/encyclopedie/objet/')));
+  assert.ok(rings.items.every((i, n, l) => n === 0 || l[n - 1].level <= i.level));
+  const p2 = E.loadItemList(db!, parseItemFilter({ page: '2' }));
+  assert.notEqual(p2.items[0].id, all.items[0].id);
+  assert.equal(E.loadItemList(db!, parseItemFilter({ page: '9999' })).items.length, 0);
 });
 
 test('wanted posters: a quest name and its target share one key', async () => {

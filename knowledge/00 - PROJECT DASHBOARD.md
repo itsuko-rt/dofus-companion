@@ -33,7 +33,7 @@ The entry point to the vault. Atlas des Douze is a free companion site for DOFUS
 | Achievements journal (Succès) | `/progression/succes` | Redesigned on 2026-11-21: [[Achievements]] |
 | Dofus planner, level page | `/progression/dofus`, `/progression/niveau` | [[2026-11-20 Level page for XP and loot]] |
 | Scanner: screenshot or shared window | `/progression/scan` | Saves what it reads with certainty. **Not measured on real DOFUS screens**: [[Character Sync OCR]] |
-| Encyclopaedia: monsters, items, dungeons, zones, sets; archmonster and wanted-poster checklists, synced with the account (agent branches, not merged) | `/encyclopedie`, `/encyclopedie/archimonstres`, `/encyclopedie/avis-de-recherche` | [[Ecosystem Architecture]] |
+| Encyclopaedia: monsters, items, dungeons, zones, sets; items by type and level; archmonster and wanted-poster checklists, synced with the account (agent branches, not merged) | `/encyclopedie`, `/encyclopedie/objets`, `/encyclopedie/archimonstres`, `/encyclopedie/avis-de-recherche` | [[Ecosystem Architecture]] |
 | Atelier and drop odds | `/metiers/atelier` | [[Ecosystem Architecture]] |
 | Companion window | `/compagnon` | Not checked above the real game yet: [[Companion Window]] |
 | Windows game companion (in progress) | `companion/`, panel on `/compagnon` | Character from the DOFUS window title, list reading, sync with the site: [[Game Companion Design]] |

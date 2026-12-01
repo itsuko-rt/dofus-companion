@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Item list by type and level]]
 - [[2026-12-01 Backup import warns past 20 characters]]
 - [[2026-12-01 Character backup tests]]
 - [[2026-12-01 Encyclopaedia sitemaps]]

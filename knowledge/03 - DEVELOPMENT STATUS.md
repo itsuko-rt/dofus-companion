@@ -11,9 +11,9 @@ A snapshot of where the project stands, checked against the code. Replace this s
 
 | Check | Result | When |
 |---|---|---|
-| `npm run typecheck` | clean | 2026-11-30 |
-| `npm test` | 156/156 (on `agent/continuous`) | 2026-12-01 |
-| E2E (Playwright, desktop and mobile) | 79 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
+| `npm run typecheck` | clean | 2026-12-01 |
+| `npm test` | 158/158 (on `agent/continuous`) | 2026-12-01 |
+| E2E (Playwright, desktop and mobile) | 81 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
 | Production build | OK | 2026-12-01 |
 
 ## Branches
