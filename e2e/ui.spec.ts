@@ -274,6 +274,21 @@ test('quest drawer: guide link says what kind of page it is, or that there is no
   expectNoErrors(errors);
 });
 
+test('quest drawer: « Copier le lien » copies the address that reopens the quest', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/9#quest:64'); // Alignement Bonta
+  await page.getByRole('button', { name: 'Copier le lien' }).click();
+  await expect(page.getByRole('button', { name: 'Lien copié' })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toMatch(/^http:\/\/[^/]+\/progression\/quetes\/[^/#]+#quest:64$/);
+  await page.goto('/'); // a real page load, not a hash change
+  await page.goto(copied);
+  await expect(page.getByRole('heading', { name: 'Alignement Bonta' })).toBeVisible({ timeout: 20_000 });
+  expectNoErrors(errors);
+});
+
 test('quest tracker: the guide filter dims the quests that do not match it', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

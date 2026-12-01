@@ -7,7 +7,7 @@ import { fetchAlmanax } from '../AlmanaxCard';
 import { groupObjectives, objectiveTargets, unlocatedLabel } from '../../src/objective-targets.ts';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { cosmeticRewards, mergeCosmetics } from '../../src/rewards.ts';
-import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranch, Link2, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
 import { describe } from '../../src/codes.ts';
@@ -15,6 +15,7 @@ import { nextOnTheWay, preds } from '../../src/views.ts';
 import { nodeName, type GNode, type Graph, type Status } from '../../src/graph.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Drawer, STATUS, StatusPill } from '../ui';
+import { questHref } from './NextSteps';
 import type { Mark, useCharacter } from '../useCharacter';
 
 /** One game condition as a sentence a new player understands. */
@@ -105,6 +106,11 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const today = useMemo(() => parisDay(), []);
   const offeringDay = useMemo(() => (offering && almanax ? nextOfferingDay(almanax, offering.id, today) : null), [offering, almanax, today]);
   const isToday = offeringDay?.day === today.day && offeringDay.month === today.month && offeringDay.year === today.year;
+  const [copied, setCopied] = useState<'ok' | 'error' | null>(null);
+  useEffect(() => setCopied(null), [node.id]);
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(`${location.origin}${questHref(node)}`); setCopied('ok'); } catch { setCopied('error'); }
+  };
   const twin = node.start ? graph.edges.filter((e) => e.kind === 'excludes' && e.to === node.id).map((e) => graph.nodes.get(e.from)).find((t) => t?.start && t.label === node.label) : undefined;
 
   const row = (n: GNode) => {
@@ -141,6 +147,11 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
         {st !== 'done' && prereqCount > 0 && (
           <Button variant="ghost" onClick={() => onMark(node.id, 'with-prerequisites')} title="Marque aussi terminées toutes les quêtes qui y mènent">
             <CheckCheck size={15} /> Terminer avec ses prérequis
+          </Button>
+        )}
+        {node.kind === 'quest' && (
+          <Button variant="ghost" onClick={copyLink} title="Copie l’adresse qui ouvre cette quête sur la carte">
+            <Link2 size={15} /> {copied === 'ok' ? 'Lien copié' : copied === 'error' ? 'Copie impossible' : 'Copier le lien'}
           </Button>
         )}
       </div>
