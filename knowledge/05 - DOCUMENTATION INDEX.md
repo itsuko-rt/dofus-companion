@@ -159,6 +159,7 @@ Every note in the vault, and every long report in the repository's `docs/` folde
 | [[Blank pages on a first visit]] | Bug, high severity, fixed |
 | [[Bug History]] | Bugs worth remembering (not every small fix) |
 | [[Item effects lost through rounded ids]] | Bug, high severity, fixed |
+| [[Quest map crash on a hidden first load]] | Bug, medium severity, fixed |
 | [[JSON-LD escape did nothing]] | Bug, low severity, fixed |
 | [[Reset links in production logs]] | Bug, high severity, fixed |
 | [[Server-only objectives counted as met]] | Bug, medium severity, fixed |

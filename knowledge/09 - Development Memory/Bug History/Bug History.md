@@ -4,6 +4,7 @@ Bugs worth remembering (not every small fix). Template: [[Bug Report]].
 
 | Bug | Severity | Status |
 |---|---|---|
+| [[Quest map crash on a hidden first load]] | medium | fixed |
 | [[Blank pages on a first visit]] | high | fixed |
 | [[Server-only objectives counted as met]] | medium | fixed |
 | [[Item effects lost through rounded ids]] | high | fixed |

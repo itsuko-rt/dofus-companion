@@ -1,7 +1,7 @@
 'use client';
 import { memo, useEffect, useMemo } from 'react';
 import {
-  ReactFlow, Background, Controls, MiniMap, Handle, Position, useReactFlow,
+  ReactFlow, Background, Controls, MiniMap, Handle, Position, useReactFlow, useViewportStore,
   type Node, type Edge, type NodeProps,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -105,10 +105,13 @@ interface Props {
 
 function CenterOn({ id, pos }: { id?: string | null; pos: Map<string, { x: number; y: number }> }) {
   const flow = useReactFlow();
+  // An animated move in a pane of size 0 (hidden or not laid out yet) makes the zoom NaN, then the
+  // minimap re-renders forever (React error 185): wait until the pane has a size.
+  const sized = useViewportStore((s) => s.width > 0 && s.height > 0);
   useEffect(() => {
     const p = id ? pos.get(id) : undefined;
-    if (p) void flow.setCenter(p.x + W / 2, p.y + H / 2, { zoom: Math.max(flow.getZoom(), 0.9), duration: 400 });
-  }, [id]); // only when a new node is requested, not on every layout change
+    if (p && sized) void flow.setCenter(p.x + W / 2, p.y + H / 2, { zoom: Math.max(flow.getZoom(), 0.9), duration: 400 });
+  }, [id, sized]); // only when a new node is requested (or the pane gets a size), not on every layout change
   return null;
 }
 

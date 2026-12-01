@@ -250,6 +250,23 @@ test('quest drawer shows where objective monsters live and where items come from
   expectNoErrors(errors);
 });
 
+test('quest deep link opened while the map has no size (hidden pane) does not crash the map', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  // the map section is not laid out for the first 2 s, like a page loaded in a hidden or just-opened window
+  await page.addInitScript(() => {
+    const s = document.createElement('style');
+    s.textContent = 'section[aria-label="Carte des quêtes"]{display:none!important}';
+    document.addEventListener('DOMContentLoaded', () => document.head.append(s));
+    setTimeout(() => s.remove(), 2000);
+  });
+  await page.goto('/progression/quetes/27#quest:1317');
+  await page.waitForTimeout(3000);
+  await expect(page.locator('.react-flow__viewport')).not.toHaveAttribute('style', /NaN/);
+  await expect(page.locator('.react-flow__node').first()).toBeVisible();
+  expectNoErrors(errors);
+});
+
 test('quest drawer: guide link says what kind of page it is, or that there is none', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
