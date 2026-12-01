@@ -285,7 +285,9 @@ export const loadSet = (path: string, id: number) => withDb(path, (db): SetSheet
 
 // ---- browse lists for the index page -----------------------------------------------------------------------------
 // ---- archmonsters ------------------------------------------------------------------------------------------------
-export interface Archmonster extends Ref { lo: number | null; hi: number | null; zones: Ref[]; quest: { name: string; href: string; step: number } | null }
+const MONSTER_ZONES = `SELECT s.id, s.name, a.name area, s.level FROM monster_subarea ms JOIN world_subarea s ON s.id = ms.subarea_id
+  LEFT JOIN world_area a ON a.id = s.area_id WHERE ms.monster_id = ? AND s.name IS NOT NULL ORDER BY s.level, s.name`;
+export interface Archmonster extends Ref { lo: number | null; hi: number | null; zones: Ref[]; quest: { name: string; href: string; step?: number } | null; group?: string }
 /** Every monster of the game race « Archimonstres », with its levels, zones and the quest step asking for its soul (if any). */
 export const loadArchmonsters = (path: string) => withDb(path, (db): Archmonster[] => {
   const idx = index(db, path);
@@ -297,8 +299,7 @@ export const loadArchmonsters = (path: string) => withDb(path, (db): Archmonster
       if (t && o.startsWith('Rapporter') && !steps.has(t)) steps.set(t, { quest: s.quest_id, step: s.ordinal + 1 });
     }
   }
-  const zone = db.prepare(`SELECT s.id, s.name, a.name area, s.level FROM monster_subarea ms JOIN world_subarea s ON s.id = ms.subarea_id
-    LEFT JOIN world_area a ON a.id = s.area_id WHERE ms.monster_id = ? AND s.name IS NOT NULL ORDER BY s.level, s.name`);
+  const zone = db.prepare(MONSTER_ZONES);
   return rows<{ id: number; name: string; lo: number | null; hi: number | null }>(db,
     `SELECT m.id, m.name, MIN(g.level) lo, MAX(g.level) hi FROM monster m LEFT JOIN monster_grade g ON g.monster_id = m.id
      WHERE m.race = 'Archimonstres' AND m.name IS NOT NULL GROUP BY m.id ORDER BY lo, m.name`).map((m) => {
@@ -306,6 +307,25 @@ export const loadArchmonsters = (path: string) => withDb(path, (db): Archmonster
     return { id: m.id, name: m.name, href: encyHref('monster', m.id, m.name), lo: m.lo, hi: m.hi,
       zones: (zone.all(m.id) as { id: number; name: string; area: string | null; level: number | null }[]).map(zoneRef),
       quest: st && q ? { name: q.name, href: q.href, step: st.step } : null };
+  });
+});
+
+// ---- wanted posters ----------------------------------------------------------------------------------------------
+/** Key shared by a target and its quest: « On recherche le Docteur Eggob » and « Docteur Eggob » both give « docteur eggob ». */
+export const wantedKey = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+  .replace(/^on recherche\s+/, '').replace(/^(le |la |les |l')/, '').replace(/[.\s]+$/, '');
+/** Every monster of the game races « Avis de recherche… », with its series, levels, zones and its « On recherche … » quest (matched by name). */
+export const loadWanted = (path: string) => withDb(path, (db): Archmonster[] => {
+  const idx = index(db, path);
+  const quests = new Map(rows<{ id: number; name: string }>(db, "SELECT id, name FROM quest WHERE name LIKE 'On recherche %'").map((q) => [wantedKey(q.name), q.id]));
+  const zone = db.prepare(MONSTER_ZONES);
+  return rows<{ id: number; name: string; race: string; lo: number | null; hi: number | null }>(db,
+    `SELECT m.id, m.name, m.race, MIN(g.level) lo, MAX(g.level) hi FROM monster m LEFT JOIN monster_grade g ON g.monster_id = m.id
+     WHERE m.race LIKE 'Avis de recherche%' AND m.name IS NOT NULL GROUP BY m.id ORDER BY lo, m.name`).map((m) => {
+    const qid = quests.get(wantedKey(m.name)), q = qid == null ? undefined : idx.questHref.get(qid);
+    return { id: m.id, name: m.name, href: encyHref('monster', m.id, m.name), lo: m.lo, hi: m.hi, group: m.race,
+      zones: (zone.all(m.id) as { id: number; name: string; area: string | null; level: number | null }[]).map(zoneRef),
+      quest: q ? { name: q.name, href: q.href } : null };
   });
 });
 

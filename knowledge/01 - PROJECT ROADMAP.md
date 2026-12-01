@@ -56,7 +56,7 @@ It merges four notes, now archived with their full text: [[Product Roadmap]] (th
 | Encyclopaedia: sitemap index for about 27,000 sheets | planned | [[Ecosystem Architecture]] |
 | Encyclopaedia filters (items by type and level) | planned. The other half, equipment cards linked to the sheets (item, set, recipe ingredients), is built and tested on `agent/2026-12-01-equipment-sheet-links` (not merged) | same, [[2026-12-01 Equipment cards link to the sheets]] |
 | More companion guides (region quests, dungeon achievements, atelier checklist) | planned | same |
-| Archmonster and wanted-poster checklists | archmonsters built and tested on `agent/2026-12-01-archmonster-checklist` (not merged), [[2026-12-01 Archmonster checklist]]; wanted posters planned | same |
+| Archmonster and wanted-poster checklists | archmonsters built and tested on `agent/2026-12-01-archmonster-checklist` (not merged), [[2026-12-01 Archmonster checklist]]; wanted posters built and tested on `agent/2026-12-01-wanted-poster-checklist` (not merged), [[2026-12-01 Wanted-poster checklist]] | same |
 | Backup and export of a character to a file | planned | same |
 | Class guides with sourced advice (layer B) | planned | [[Cra]], [[Pandawa]] |
 | Label event-only zones (Nowel) on the level page | idea (no game-data flag found) | `docs/PR2_TECHNICAL_REVIEW.md` §12 |

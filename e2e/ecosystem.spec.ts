@@ -60,6 +60,24 @@ test('archmonsters: filter, tick a capture, hide captured, survives a reload', a
   expectNoErrors(errors);
 });
 
+test('wanted posters: series filter, tick a target, kept apart from archmonsters', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/encyclopedie/avis-de-recherche');
+  await page.getByRole('combobox', { name: 'Série' }).selectOption('Avis de recherche');
+  await page.getByRole('searchbox', { name: 'Nom ou zone' }).fill('qil bil');
+  const box = page.getByRole('checkbox', { name: 'Qil Bil vaincu' });
+  await expect(page.getByRole('link', { name: 'On recherche Qil Bil' })).toHaveAttribute('href', /#quest:32$/);
+  await box.check();
+  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
+  await page.goto('/encyclopedie/archimonstres');
+  await expect(page.getByText(/^0 \/ \d+$/)).toBeVisible();
+  await page.goto('/encyclopedie/avis-de-recherche');
+  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  expectNoErrors(errors);
+});
+
 test('atelier: an item sheet adds to the list, totals follow "J’ai" and done crafts', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

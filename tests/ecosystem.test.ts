@@ -102,10 +102,33 @@ test('real data: archmonster checklist reads race, levels, zones and the soul qu
   // « Rapporter 1 âme de Ratlbol l'Aigri » is an objective of a step of « L'éternelle moisson »
   const r = list.find((a) => a.name === "Ratlbol l'Aigri")!;
   assert.equal(r.quest?.name, "L'éternelle moisson");
-  assert.ok(r.quest!.step >= 1 && r.quest!.href.includes('#quest:439'));
+  assert.ok((r.quest!.step ?? 0) >= 1 && r.quest!.href.includes('#quest:439'));
   assert.equal(E.loadMonster(db!, r.id)!.race, 'Archimonstres');
   // a regular monster (Bouftou Royal is a soul of the same quest, but not an archmonster) stays out
   assert.ok(!list.some((a) => a.name === 'Bouftou Royal'));
+});
+
+test('wanted posters: a quest name and its target share one key', async () => {
+  const { wantedKey } = await import('../src/encyclopedia.ts');
+  assert.equal(wantedKey('On recherche le Docteur Eggob'), wantedKey('Docteur Eggob'));
+  assert.equal(wantedKey("On recherche Fouduglen l'écureuil"), wantedKey("Fouduglen l'Écureuil"));
+  assert.equal(wantedKey("On recherche l'Hyperscampe"), 'hyperscampe');
+  assert.equal(wantedKey('On recherche le Guerrier du K.O'), wantedKey('Guerrier du K.O.'));
+  assert.notEqual(wantedKey('On recherche les Guman'), wantedKey('Ambi Guman')); // one quest for two targets: left unlinked
+});
+
+test('real data: wanted-poster checklist reads the series, levels, zones and the « On recherche » quest', { skip }, async () => {
+  const E = await import('../src/encyclopedia.ts');
+  const list = E.loadWanted(db!);
+  assert.ok(list.length > 80);
+  assert.equal(new Set(list.map((a) => a.id)).size, list.length);
+  assert.ok(list.every((a) => a.group?.startsWith('Avis de recherche') && a.href.startsWith('/encyclopedie/monstre/') && a.zones.every((z) => z.name)));
+  assert.ok(new Set(list.map((a) => a.group)).size >= 4);
+  const q = list.find((a) => a.name === 'Qil Bil')!;
+  assert.equal(q.quest?.name, 'On recherche Qil Bil');
+  assert.ok(q.quest!.href.includes('#quest:32') && q.quest!.step === undefined);
+  assert.equal(list.find((a) => a.name === 'Docteur Eggob')?.quest?.name, 'On recherche le Docteur Eggob');
+  assert.ok(!list.some((a) => a.name === "Ratlbol l'Aigri")); // an archmonster stays out
 });
 
 test('real data: atelier totals follow the game recipes', { skip }, async () => {
