@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, almanaxEntryOf, almanaxFor, nextOfferingDay, parisDay, type AlmanaxEntry } from '../src/almanax-shared.ts';
 
-const e = (id: number, dates: string[]): AlmanaxEntry => ({ id, dates, name: `n${id}`, description: null, item: `i${id}`, qty: 1, source: { kind: 'other', drops: [] } });
+const e = (id: number, dates: string[]): AlmanaxEntry => ({ id, dates, name: `n${id}`, description: null, item: `i${id}`, qty: 1, source: { kind: 'other', drops: [] }, quests: [] });
 
 test('a day picks its exact entry; wider patterns are the period bonuses; an exact year wins', () => {
   const entries = [e(1, ['20/11/*']), e(2, ['*/11/*']), e(3, ['20/11/2026']), e(4, ['21/11/*'])];

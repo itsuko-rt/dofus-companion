@@ -336,6 +336,12 @@ test('home page shows the Almanax of the day from the game calendar', async ({ p
   await expect(page.getByText('Almanax du jour')).toBeVisible();
   await expect(page.getByText(/Offrande : \d+ × /)).toBeVisible();
   await expect(page.getByText('Prochains jours')).toBeVisible();
+  // the day's offering quest opens its sheet on the quest map
+  const quest = page.getByRole('link', { name: /^Offrande à / }).first();
+  const name = (await quest.textContent())!;
+  await quest.click();
+  await expect(page).toHaveURL(/\/progression\/quetes\/almanax#quest:\d+$/);
+  await expect(page.getByRole('heading', { name })).toBeVisible({ timeout: 20_000 });
   expectNoErrors(errors);
 });
 

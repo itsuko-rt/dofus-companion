@@ -6,7 +6,7 @@ import { isMetaEffect, itemEffectText, type Item, type ItemEffect, type ItemSet 
 import { objectiveTargets } from './objective-targets.ts';
 import { classAchievements, classQuests } from './class-quests.ts';
 import { regionSlugMap } from './regions.ts';
-import type { AlmanaxEntry } from './almanax-shared.ts';
+import { almanaxEntryOf, type AlmanaxEntry } from './almanax-shared.ts';
 import { itemSources } from './professions.ts';
 import { slugify } from './site.ts';
 import type { IngredientSource } from './professions-shared.ts';
@@ -491,8 +491,14 @@ export function loadClassExtras(path: string, breedId: number, breedName: string
 export const loadAlmanax = (path: string) => withDb(path, (db): AlmanaxEntry[] | null => {
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'almanax'").get()) return null;
   const source = itemSources(db, path);
+  const slugs = regionSlugMap(db.prepare('SELECT id, name FROM quest_category ORDER BY sort_order').all() as { id: number; name: string }[]);
+  const quests = new Map<number, { name: string; href: string }[]>();
+  for (const q of db.prepare("SELECT id, name, category_id c, criterion_raw cr FROM quest WHERE criterion_raw LIKE '%Ad=%' ORDER BY id").all() as { id: number; name: string; c: number; cr: string }[]) {
+    const entry = almanaxEntryOf(q.cr);
+    if (entry != null) quests.set(entry, [...(quests.get(entry) ?? []), { name: q.name, href: `/progression/quetes/${slugs.get(q.c) ?? q.c}#quest:${q.id}` }]);
+  }
   return (db.prepare('SELECT a.id, a.dates, a.name, a.description, a.item_id, a.qty, i.name item FROM almanax a JOIN item i ON i.id = a.item_id ORDER BY a.id').all() as Record<string, any>[])
-    .map((r) => ({ id: r.id, dates: JSON.parse(r.dates), name: cleanGameText(r.name), description: cleanGameText(r.description), item: r.item, qty: r.qty, source: source(r.item_id) }));
+    .map((r) => ({ id: r.id, dates: JSON.parse(r.dates), name: cleanGameText(r.name), description: cleanGameText(r.description), item: r.item, qty: r.qty, source: source(r.item_id), quests: quests.get(r.id) ?? [] }));
 });
 
 /**

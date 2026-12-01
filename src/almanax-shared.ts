@@ -3,7 +3,9 @@
 // day and month (a pattern with the exact year wins); entries covering wider periods are shown as the period's bonuses.
 import type { IngredientSource } from './professions-shared.ts';
 
-export interface AlmanaxEntry { id: number; dates: string[]; name: string | null; description: string | null; item: string; qty: number; source: IngredientSource }
+export interface AlmanaxEntry { id: number; dates: string[]; name: string | null; description: string | null; item: string; qty: number; source: IngredientSource;
+  /** quests whose condition asks for this entry (`Ad=<id>`): the « Offrande à … » and, some days, a second quest; links to their sheets */
+  quests: { name: string; href: string }[] }
 export interface Day { day: number; month: number; year: number }
 
 const fits = (pattern: string, d: Day) => {

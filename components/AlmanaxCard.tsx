@@ -2,6 +2,7 @@
 // Today's Almanax from the game's calendar (Paris day): the offering and where it comes from, the day's bonus,
 // the period's bonuses, and the next days' offerings so players can prepare them.
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
 import { addDays, almanaxFor, parisDay, type AlmanaxEntry } from '../src/almanax-shared.ts';
 import SourceLabel from './professions/SourceLabel';
@@ -32,6 +33,11 @@ export default function AlmanaxCard() {
           <p className="text-xs"><SourceLabel source={offering.source} /></p>
           {offering.name && <p className="mt-2 text-sm font-medium text-text">{offering.name}</p>}
           {offering.description && <p className="text-xs text-muted">{offering.description}</p>}
+          {offering.quests.length > 0 && (
+            <p className="mt-2 text-xs text-muted">{offering.quests.length > 1 ? 'Quêtes du jour' : 'Quête du jour'} : {offering.quests.map((q, i) => (
+              <span key={q.href}>{i > 0 && ' · '}<Link href={q.href} className="text-accent underline">{q.name}</Link></span>
+            ))}</p>
+          )}
         </>
       ) : <p className="text-sm text-muted">Le calendrier du jeu ne donne pas d’offrande pour ce jour.</p>}
       {period.length > 0 && <p className="mt-2 text-xs text-faint">Bonus de la période : {period.map((p) => p.name).filter(Boolean).join(' · ')}</p>}

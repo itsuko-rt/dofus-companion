@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Almanax card quest links]]
 - [[2026-12-01 Almanax offering day]]
 - [[2026-12-01 Quest guide filter]]
 - [[2026-12-01 Almanax calendar link]]

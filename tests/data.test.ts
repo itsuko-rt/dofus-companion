@@ -179,6 +179,20 @@ test('real data: Almanax offering of a day comes from the game calendar', { skip
   assert.ok(r.period.every((e) => e !== r.offering));
 });
 
+test('real data: each Almanax entry links the quests its day opens, on the Almanax region of the quest map', { skip }, async () => {
+  const { loadAlmanax } = await import('../src/load.ts');
+  const entries = loadAlmanax(db!)!;
+  const nodes = new Set(loadGraphData(db!).nodes.map((n) => n.id));
+  const all = entries.flatMap((e) => e.quests);
+  assert.equal(all.length, 387); // 373 offerings + 14 second quests of a day (3.7.14.18)
+  for (const q of all) {
+    assert.match(q.href, /^\/progression\/quetes\/almanax#quest:\d+$/);
+    assert.ok(nodes.has(q.href.split('#')[1]), q.href);
+  }
+  const chik = entries.find((e) => e.id === 18)!.quests.map((q) => q.name); // a day with a second quest
+  assert.deepEqual(chik, ['Offrande à Chik', 'La fête aux tire-fesses']);
+});
+
 test('real data: each « Offrande à » quest names a calendar entry whose item its objective asks, and most get a day', { skip }, async () => {
   const { loadAlmanax, loadQuestDetails } = await import('../src/load.ts');
   const { almanaxEntryOf, nextOfferingDay } = await import('../src/almanax-shared.ts');
