@@ -17,6 +17,13 @@ test('focus view: all ancestors and direct unlocks only', () => {
   assert.ok(!v.nodes.has('quest:9'));
 });
 
+test('focus view: shows the exclusive alternative with its exclusion edge, not quests that only ask « not in progress »', () => {
+  const t = new Graph([q(1, ''), q(5, 'Qf=1&Qf!6'), q(6, 'Qf=1&Qf!5'), q(7, 'Qa!5')]);
+  const v = focusView(t, 'quest:5');
+  assert.deepEqual([...v.nodes].sort(), ['quest:1', 'quest:5', 'quest:6']);
+  assert.ok(v.edges.some((e) => e.kind === 'excludes' && e.from === 'quest:6' && e.to === 'quest:5'));
+});
+
 import { connected, prerequisitesToComplete, validateGraph } from '../src/views.ts';
 import { packLayout } from '../src/layout.ts';
 
@@ -49,9 +56,9 @@ test('selection highlight: ancestors and descendants along view edges', () => {
 });
 
 test('graph validation: missing references and cycles', () => {
-  const bad = new Graph([q(1, 'Qf=2'), q(2, 'Qf=1'), q(3, 'Qf=99')]);
+  const bad = new Graph([q(1, 'Qf=2'), q(2, 'Qf=1'), q(3, 'Qf=99&Qf!98')]);
   const v = validateGraph(bad);
-  assert.deepEqual(v.missing, ['quest:99']);
+  assert.deepEqual(v.missing, ['quest:98', 'quest:99']);
   assert.equal(v.cycles.length, 1);
   assert.deepEqual(validateGraph(g), { missing: [], cycles: [] });
 });

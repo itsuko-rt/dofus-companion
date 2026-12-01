@@ -37,6 +37,8 @@ export function focusView(g: Graph, id: string, max = 250): View {
     }
   }
   for (const d of g.dependents.get(id) ?? []) nodes.add(d);
+  // its exclusive alternatives (twin quests, « one or the other »), drawn with their exclusion edge
+  for (const e of g.edges) if (e.kind === 'excludes' && g.nodes.has(e.from) && (e.to === id || e.from === id)) nodes.add(e.to === id ? e.from : e.to);
   return close(g, nodes);
 }
 
@@ -99,7 +101,8 @@ export function nextOnTheWay(g: Graph, id: string, done: ReadonlySet<string>, st
 
 /** Data checks for the dependency graph: references to unknown quests, and prerequisite cycles. */
 export function validateGraph(g: Graph): { missing: string[]; cycles: string[][] } {
-  const missing = [...g.dependents.keys()].filter((k) => !g.nodes.has(k)).sort();
+  // dependents keeps only positive references; edges also carry « not done X » ones
+  const missing = [...new Set([...g.dependents.keys(), ...g.edges.map((e) => e.from)])].filter((k) => !g.nodes.has(k)).sort();
   const cycles: string[][] = [];
   const state = new Map<string, 1 | 2>(); // 1 = on the stack, 2 = finished
   const stack: string[] = [];
