@@ -24,9 +24,10 @@ const STATUS_FILTERS: { id: StatusFilter; label: string }[] = [
   { id: 'all', label: 'Tous les statuts' }, { id: 'available', label: 'Disponibles' }, { id: 'active', label: 'En cours' },
   { id: 'done', label: 'Terminées' }, { id: 'locked', label: 'Verrouillées' }, { id: 'unknown', label: 'À vérifier' },
 ];
-interface Prefs { hideDone: boolean; upToLevel: boolean; status: StatusFilter; closedGroups: RegionGroup[]; collapsed: Record<number, string[]> }
+type GuideFilter = 'all' | 'with' | 'without';
+interface Prefs { hideDone: boolean; upToLevel: boolean; status: StatusFilter; guide: GuideFilter; closedGroups: RegionGroup[]; collapsed: Record<number, string[]> }
 const PREFS_KEY = 'dofus-companion:tracker:v1';
-const DEFAULT_PREFS: Prefs = { hideDone: false, upToLevel: false, status: 'all', closedGroups: ['side'], collapsed: {} };
+const DEFAULT_PREFS: Prefs = { hideDone: false, upToLevel: false, status: 'all', guide: 'all', closedGroups: ['side'], collapsed: {} };
 const field = 'rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-sm text-text';
 
 function usePrefs() {
@@ -69,7 +70,7 @@ function RegionRow({ r, current, recommended }: { r: RegionSummary; current: boo
 }
 
 export default function QuestTracker({ region: regionParam }: { region?: number }) {
-  const { data, error, graph, status, categoryName, ch, dofusQuests } = useGame();
+  const { data, error, graph, status, categoryName, ch, dofusQuests, guidedQuests } = useGame();
   const router = useRouter();
   const [prefs, setPrefs] = usePrefs();
   const [selected, setSelected] = useState<string | null>(null);
@@ -99,10 +100,11 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
 
   const isActive = useCallback((id: string) => ch.progress.active.has(id), [ch.progress]);
   const matches = useCallback((id: string) => {
+    if (prefs.guide === 'with' ? !guidedQuests.has(id) : prefs.guide === 'without' && guidedQuests.has(id)) return false;
     if (prefs.status === 'all') return true;
     if (prefs.status === 'active') return isActive(id) && status(id) !== 'done';
     return status(id) === prefs.status;
-  }, [prefs.status, status, isActive]);
+  }, [prefs.status, prefs.guide, guidedQuests, status, isActive]);
 
   // Hiding is applied to the region's quests; the layout re-packs what is left.
   const breedId = ch.character.profile.breed;
@@ -122,6 +124,13 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
     for (const e of layout.edges) if (e.from.startsWith('gate:') && set.has(e.to)) set.add(e.from);
     return { nodes: set, edges: layout.edges };
   }, [graph, layout, focus, prefs.hideDone, prefs.upToLevel, status, level, breedId]);
+
+  // guide counts for the filter's options, over the quests the map shows (not the gates)
+  const guideCount = useMemo(() => {
+    const ids = view ? [...view.nodes].filter((id) => id.startsWith('quest:')) : [];
+    const withGuide = ids.filter((id) => guidedQuests.has(id)).length;
+    return { with: withGuide, without: ids.length - withGuide };
+  }, [view, guidedQuests]);
 
   const external = useCallback((id: string) => {
     const ext = layout?.external.get(id);
@@ -330,6 +339,13 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
           <label className="text-sm"><span className="sr-only">Statut</span>
             <select value={prefs.status} onChange={(e) => setPrefs({ status: e.target.value as StatusFilter })} className={field}>
               {STATUS_FILTERS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+          </label>
+          <label className="text-sm"><span className="sr-only">Guide Dofus Pour Les Noobs</span>
+            <select value={prefs.guide} onChange={(e) => setPrefs({ guide: e.target.value as GuideFilter })} className={field}>
+              <option value="all">Avec ou sans guide</option>
+              <option value="with">Avec guide ({guideCount.with})</option>
+              <option value="without">Sans guide ({guideCount.without})</option>
             </select>
           </label>
           <label className="flex items-center gap-1.5 text-sm text-muted">

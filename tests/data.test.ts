@@ -293,3 +293,15 @@ test('real data: only same-name quests that exclude each other carry their start
     ['quest:527', 'Laisse pas trainer tes fils', 'Marcelle Rouste'],
   ]);
 });
+
+test('real data: guidedQuests lists quests with a tutorial of their own, not the shared Almanax calendar', { skip }, () => {
+  const d = loadGraphData(db!);
+  const guided = new Set(d.guidedQuests);
+  assert.equal(guided.size, d.guidedQuests.length, 'no duplicates');
+  assert.ok(guided.size >= 1500, `${guided.size} quests with a guide`);
+  const ids = new Set(d.nodes.filter((n) => n.kind === 'quest').map((n) => n.id));
+  assert.ok(d.guidedQuests.every((id) => ids.has(id)), 'every id is a quest node');
+  const offerings = d.nodes.filter((n) => n.kind === 'quest' && n.label.startsWith('Offrande à'));
+  assert.ok(offerings.length > 300);
+  assert.ok(offerings.filter((n) => guided.has(n.id)).length < 20, 'calendar links are not counted as guides');
+});

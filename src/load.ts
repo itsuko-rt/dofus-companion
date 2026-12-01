@@ -39,6 +39,8 @@ export interface GraphData {
   extraEdges: GEdge[];
   /** quest:… node ids whose rewards include a Dofus (directly) */
   dofusQuests: string[];
+  /** quest:… node ids with a tutorial of their own (the Almanax calendar page, shared by all offerings, is left out) */
+  guidedQuests: string[];
 }
 
 /** Everything the graph needs, as plain JSON (also what the UI downloads). */
@@ -72,7 +74,9 @@ export function loadGraphData(path: string): GraphData {
     ).all());
     const dofusQuests = [...new Set((db.prepare('SELECT quest_ids FROM dofus').all() as { quest_ids: string }[])
       .flatMap((r) => (JSON.parse(r.quest_ids) as number[]).map((id) => `quest:${id}`)))];
-    return { version, categories, nodes, extraEdges, dofusQuests };
+    const guidedQuests = (db.prepare("SELECT DISTINCT quest_id FROM external_guide WHERE status <> 'auto_almanax_calendar'").all() as { quest_id: number }[])
+      .map((r) => `quest:${r.quest_id}`);
+    return { version, categories, nodes, extraEdges, dofusQuests, guidedQuests };
   } finally {
     db.close();
   }

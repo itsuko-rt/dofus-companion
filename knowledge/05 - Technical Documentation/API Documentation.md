@@ -8,7 +8,7 @@ type: technical
 ## Public, read-only game data
 | Route | Input | Cache |
 |---|---|---|
-| `GET /api/graph` | — | static (built once) |
+| `GET /api/graph` | — (nodes, categories, `dofusQuests`, and since 2026-12-01 `guidedQuests`: quest ids with a tutorial of their own, about 20 KB of the 871 KB) | static (built once) |
 | `GET /api/quests/:id` | numeric id | `max-age=3600` |
 | `GET /api/achievements?categories=1,2` | positive integers, at most 200 | `max-age=3600` |
 | `GET /api/achievements?ids=10,11` | positive integers, at most 100; rows returned in the order given (recommendations, deep links) | `max-age=3600` |

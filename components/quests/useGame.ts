@@ -40,6 +40,7 @@ export function useGame() {
     return graphMemo.graph;
   }, [data]);
   const dofusQuests = useMemo(() => new Set(data?.dofusQuests ?? []), [data]);
+  const guidedQuests = useMemo(() => new Set(data?.guidedQuests ?? []), [data]);
   const categoryName = useMemo(() => new Map(data?.categories.map((c) => [c.id, c.name]) ?? []), [data]);
   // during render (not in an effect) so links rendered in this same pass already use the slugs
   useMemo(() => data && setRegionSlugs(regionSlugMap(data.categories)), [data]);
@@ -53,5 +54,5 @@ export function useGame() {
   }, [graph, ch.progress, ch.character]);
   const status = useCallback((id: string): Status => statuses.get(id) ?? 'unknown', [statuses]);
 
-  return { data, error, graph, categoryName, status, ch, dofusQuests };
+  return { data, error, graph, categoryName, status, ch, dofusQuests, guidedQuests };
 }

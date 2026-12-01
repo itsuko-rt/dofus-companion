@@ -264,6 +264,26 @@ test('quest drawer: guide link says what kind of page it is, or that there is no
   expectNoErrors(errors);
 });
 
+test('quest tracker: the guide filter dims the quests that do not match it', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/9');
+  const guided = page.locator('.react-flow__node-quest > div', { hasText: 'Un sanglier un peu trop agressif' }).first(); // quest 64, has a guide
+  const unguided = page.locator('.react-flow__node-quest > div', { hasText: 'La serveuse Dame Cloude' }).first(); // quest 56, none
+  await expect(guided).toBeAttached({ timeout: 20_000 }); // may sit outside the phone viewport
+  const filters = page.getByRole('button', { name: 'Filtres' });
+  if (await filters.isVisible()) await filters.click();
+  const select = page.locator('select', { has: page.locator('option', { hasText: 'Avec ou sans guide' }) });
+  await expect(select.locator('option', { hasText: /^Avec guide \(\d+\)$/ })).toHaveCount(1);
+  await select.selectOption('without');
+  await expect(guided).toHaveClass(/opacity-30/);
+  await expect(unguided).not.toHaveClass(/opacity-30/);
+  await select.selectOption('with');
+  await expect(unguided).toHaveClass(/opacity-30/);
+  await expect(guided).not.toHaveClass(/opacity-30/);
+  expectNoErrors(errors);
+});
+
 test('quest drawer: reward items open their item sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

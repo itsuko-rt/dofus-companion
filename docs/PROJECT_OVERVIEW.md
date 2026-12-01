@@ -34,7 +34,7 @@ DOFUS has about 2,000 quests and 2,800 achievements, linked by conditions that a
 ## What a player can do today
 | | Feature | In plain words |
 |---|---|---|
-| ✅ | **Quest tracker** | All quests by region, with their real prerequisites and a map of quest chains. Tick what you have done. « Régions conseillées » only suggests places (regions and divine dimensions), never a questline such as Krosmoz or an alignment. Twin quests (same name, only one can be done, such as « Laisse pas trainer tes fils ») are named by the character who gives them, and their sheet says only one can be done. Both built and tested on `agent/continuous`, not merged. |
+| ✅ | **Quest tracker** | All quests by region, with their real prerequisites and a map of quest chains. Tick what you have done. « Régions conseillées » only suggests places (regions and divine dimensions), never a questline such as Krosmoz or an alignment. Twin quests (same name, only one can be done, such as « Laisse pas trainer tes fils ») are named by the character who gives them, and their sheet says only one can be done. A « Avec guide / Sans guide » filter dims the quests of the region map that have, or lack, a Dofus Pour Les Noobs tutorial, with the count of each. All built and tested on `agent/continuous`, not merged. |
 | ✅ | **Achievement journal** | All achievements, what each one asks, where to go, what is almost done. Quest and achievement rewards name their title, emote or ornament (« Titre : … »), built and tested on `agent/continuous`, not merged. |
 | ✅ | **Dofus planner** | The 31 Dofus and the quest or achievement that gives each one. Game items sharing a name (two « Dofus Cacao », « Sylvestre », « Vulbis ») are one card with their levels and sources combined, built and tested on `agent/continuous`, not merged. |
 | ✅ | **Characters** | Several characters, with their class, level, professions and saved builds. Progress can sync across devices with an optional account. |
@@ -204,7 +204,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 | `agent/2026-12-01-wanted-poster-checklist` | `/encyclopedie/avis-de-recherche`: the 96 wanted-poster targets with series, levels, zones and their « On recherche » quest, ticked per character in the browser (same component and store as the archmonsters), from `agent/2026-12-01-archmonster-checklist` | Pushed, not merged |
 | `agent/2026-12-01-quest-target-links` | Quest drawer: the monsters and items named by objectives link to their encyclopaedia sheets, inside the step list and in « Où trouver » (every soul of « L'éternelle moisson » included; dungeon bosses listed as « zone non renseignée »); series tag on each wanted-poster card, from `agent/2026-12-01-wanted-poster-checklist` | Pushed, not merged |
-| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: Almanax offerings link the DPLN calendar page; DPLN tutorial links for 1,571 of 1,984 quests (1,390 before), counted per region on /guides/quetes; builds the character can wear listed first | Pushed, not merged |
+| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: guide / no guide filter in the quest map; Almanax offerings link the DPLN calendar page; DPLN tutorial links for 1,571 of 1,984 quests (1,390 before), counted per region on /guides/quetes; builds the character can wear listed first | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -228,8 +228,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 183/183 passed (on `agent/continuous`; the real-data tests skip without `data/`, and fail instead with `CI` or `REQUIRE_GAME_DATA` set) | 2026-12-01 |
-| End to end (`npx playwright test`, desktop and mobile) | 90 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
+| Unit tests (`npm test`) | 184/184 passed (on `agent/continuous`; the real-data tests skip without `data/`, and fail instead with `CI` or `REQUIRE_GAME_DATA` set) | 2026-12-01 |
+| End to end (`npx playwright test`, desktop and mobile) | 92 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 
