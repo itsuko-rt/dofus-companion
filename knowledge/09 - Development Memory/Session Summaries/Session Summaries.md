@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Quest menu filter count and summary line]]
 - [[2026-12-01 Quest guide link higher in the drawer]]
 - [[2026-12-01 Quest menu phone review]]
 - [[2026-12-01 In-progress count per region]]

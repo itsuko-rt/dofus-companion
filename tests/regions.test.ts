@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Graph, type NodeInput } from '../src/graph.ts';
-import { regionSummaries, regionLayout, nextSteps, isRecommended, regionOutline } from '../src/regions.ts';
+import { regionSummaries, regionLayout, nextSteps, isRecommended, regionOutline, completionLabel } from '../src/regions.ts';
 import type { Progress } from '../src/criteria.ts';
 
 const q = (id: number, criterion: string, category: number, level: number): NodeInput =>
@@ -60,4 +60,13 @@ test('next steps: available now, and "do X to unlock Y"', () => {
   const p25 = prog(25, ['quest:1']);
   const s25 = nextSteps(g, (id) => g.status(id, p25), p25);
   assert.deepEqual(s25.soon.map((x) => [x.node.id, x.missing?.via.id]), [['quest:7', 'quest:2']]);
+});
+
+test('completionLabel: a few quests done never read as 0 %, one left never as 100 %', () => {
+  assert.equal(completionLabel(0, 1302), '0 %');
+  assert.equal(completionLabel(3, 1302), '< 1 %');
+  assert.equal(completionLabel(651, 1302), '50 %');
+  assert.equal(completionLabel(1301, 1302), '> 99 %');
+  assert.equal(completionLabel(1302, 1302), '100 %');
+  assert.equal(completionLabel(0, 0), '0 %');
 });

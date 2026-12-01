@@ -55,6 +55,14 @@ const median = (xs: number[]) => {
   return s.length ? s[Math.floor((s.length - 1) / 2)] : 0;
 };
 
+/** Completion as a label: « 0 % » for 3 of 1 302 done read as nothing done, « 100 % » with one left as all done. */
+export function completionLabel(done: number, total: number): string {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  if (pct === 0 && done > 0) return '< 1 %';
+  if (pct === 100 && done < total) return '> 99 %';
+  return `${pct} %`;
+}
+
 /** One summary per quest category, sorted by the median level of its quests. */
 export function regionSummaries(
   g: Graph, categories: { id: number; name: string }[], status: (id: string) => Status, breed?: number,

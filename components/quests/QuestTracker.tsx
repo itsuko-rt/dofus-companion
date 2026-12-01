@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
-import { REGION_GROUPS, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
+import { REGION_GROUPS, completionLabel, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
 import { focusView, preds, prerequisitesToComplete } from '../../src/views.ts';
 import { nodeName, type GNode, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
@@ -144,6 +144,8 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   // a status or guide filter saved last week can dim every quest of the region: say so instead of a grey map
   const noMatch = useMemo(() => !!view && (prefs.status !== 'all' || prefs.guide !== 'all')
     && ![...view.nodes].some((id) => id.startsWith('quest:') && matches(id)), [view, prefs.status, prefs.guide, matches]);
+  // shown on the folded « Filtres » button (phone): a saved filter is otherwise invisible until opened
+  const activeFilters = +(prefs.status !== 'all') + +(prefs.guide !== 'all') + +prefs.hideDone + +prefs.upToLevel;
   const resetFilters = () => setPrefs({ status: 'all', guide: 'all', hideDone: false, upToLevel: false });
 
   const external = useCallback((id: string) => {
@@ -284,7 +286,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   const toggleDone = (id: string, withPrerequisites: boolean) =>
     mark(id, withPrerequisites ? 'with-prerequisites' : status(id) === 'done' ? null : 'done');
   const sel = selected ? graph.nodes.get(selected) : undefined;
-  const pct = totals.total ? Math.round((totals.done / totals.total) * 100) : 0;
+  const pct = completionLabel(totals.done, totals.total);
   const breed = SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed);
 
   const sidebar = (
@@ -306,7 +308,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
             {(allActive || !activeFolds ? myActiveQuests : myActiveQuests.slice(0, ACTIVE_SHOWN)).map((n) => (
               <li key={n.id}>
                 <button onClick={() => openQuest(n)} className="flex w-full items-center gap-1.5 rounded px-1 py-1 text-left text-sm hover:bg-surface-2"
-                  title={n.category === region ? undefined : categoryName.get(n.category ?? -1)}>
+                  title={n.category === region ? nodeName(n) : `${nodeName(n)} · ${categoryName.get(n.category ?? -1) ?? 'autre région'}`}>
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-info" aria-hidden />
                   <span className="min-w-0 flex-1 truncate text-text">{nodeName(n)}</span>
                   {n.level != null && <span className="shrink-0 text-[10.5px] text-faint">niv. {n.level}</span>}
@@ -359,14 +361,14 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
             </div>
           </div>
           {/* mobile: one line instead of six figures (they took half of a phone screen) */}
-          <p className="text-xs text-muted sm:hidden">{totals.done}/{totals.total} terminées · <span className="text-accent">{totals.available} disponibles</span> · {pct} %</p>
+          <p className="text-xs text-muted sm:hidden">{totals.done}/{totals.total} terminées · <span className="text-accent">{totals.available} disponibles</span>{totals.active > 0 && <> · <span className="text-info">{totals.active} en cours</span></>} · {pct}</p>
           <div className="hidden grid-cols-6 gap-x-5 gap-y-1 sm:grid lg:ml-auto" aria-label="Progression globale (hors annexes)">
             <Stat label="Quêtes" value={totals.total} />
             <Stat label="Terminées" value={totals.done} tone="text-done" />
             <Stat label="Disponibles" value={totals.available} tone="text-accent" />
             <Stat label="En cours" value={totals.active} tone="text-info" />
             <Stat label="Verrouillées" value={totals.locked} tone="text-muted" />
-            <Stat label="Complétion" value={`${pct} %`} />
+            <Stat label="Complétion" value={pct} />
           </div>
         </header>
 
@@ -391,6 +393,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
           </label>
           <button className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm sm:hidden" aria-expanded={filtersOpen} aria-controls="quest-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
             <SlidersHorizontal size={15} aria-hidden /> Filtres
+            {activeFilters > 0 && <span className="rounded-full bg-brand/20 px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-brand"><span aria-hidden>{activeFilters}</span><span className="sr-only">, {activeFilters} filtre{activeFilters > 1 ? 's' : ''} actif{activeFilters > 1 ? 's' : ''}</span></span>}
           </button>
           <div id="quest-filters" className={`${filtersOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:flex sm:w-auto sm:flex-1`}>
           <label className="flex items-center gap-1.5 text-sm text-muted">Niveau

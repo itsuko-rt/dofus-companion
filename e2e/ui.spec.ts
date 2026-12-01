@@ -296,15 +296,19 @@ test('quest tracker: a filter that greys out the whole region says so and resets
   const errors = collectErrors(page);
   await page.goto('/progression/quetes/9');
   await expect(page.locator('.react-flow__node-quest').first()).toBeAttached({ timeout: 20_000 });
-  const filters = page.getByRole('button', { name: 'Filtres' });
+  const filters = page.getByRole('button', { name: /^Filtres/ }); // not « Réinitialiser les filtres »
   if (await filters.isVisible()) await filters.click();
-  const status = page.locator('select', { has: page.locator('option', { hasText: 'Tous les statuts' }) });
+  const status =page.locator('select', { has: page.locator('option', { hasText: 'Tous les statuts' }) });
   await status.selectOption('active'); // the seeded character has no quest in progress
   const notice = page.getByRole('status').filter({ hasText: 'Aucune quête de cette région ne correspond aux filtres' });
   await expect(notice).toBeVisible();
   await page.reload(); // the filter is saved: the notice comes back with it
-  await notice.getByRole('button', { name: 'Réinitialiser les filtres' }).click({ timeout: 20_000 });
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+  // on a phone the folded « Filtres » button says a filter is on
+  if (await filters.isVisible()) await expect(filters).toHaveAccessibleName(/1 filtre actif/);
+  await notice.getByRole('button', { name: 'Réinitialiser les filtres' }).click();
   await expect(notice).toHaveCount(0);
+  if (await filters.isVisible()) await expect(filters).toHaveAccessibleName('Filtres');
   if (await filters.isVisible()) await filters.click();
   await expect(status).toHaveValue('all');
   expectNoErrors(errors);
