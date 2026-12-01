@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Quest drawer dungeon bosses]]
 - [[2026-12-01 Quest chain view exclusive alternatives]]
 - [[2026-12-01 Quest drawer next quests without exclusions]]
 - [[2026-12-01 Quest drawer full screen on phones]]

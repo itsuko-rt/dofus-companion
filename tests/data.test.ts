@@ -170,6 +170,7 @@ test('real data: quest objectives link to where monsters live and where items co
   assert.equal(t.monsters.length, 1);
   assert.equal(t.monsters[0].name, 'Sanglier agressif');
   assert.deepEqual(t.monsters[0].zones, ['Champs de Cania']);
+  assert.deepEqual(t.monsters[0].dungeons, []);
   assert.match(t.monsters[0].href, /^\/encyclopedie\/monstre\/\d+-sanglier-agressif$/);
   assert.equal(t.items[0].name, 'Défense de sanglier agressif');
   assert.match(t.items[0].href, /^\/encyclopedie\/objet\/\d+-/);
@@ -181,6 +182,8 @@ test('real data: souls asked by « L\'éternelle moisson » link to their sheets
   const t = loadQuestDetails(db!, 439)!.targets;
   const boss = t.monsters.find((m) => m.name === 'Bouftou Royal')!; // a dungeon boss: linked even without a named zone
   assert.match(boss.href, /^\/encyclopedie\/monstre\/147-/); // 7835 is « Bouftous (Expéditions) »
+  assert.ok(boss.dungeons.some((d) => /^\/encyclopedie\/donjon\/\d+-/.test(d.href)), 'a dungeon boss names its dungeon');
+  assert.deepEqual(t.monsters.find((m) => m.name === 'Meulou')!.dungeons.map((d) => d.name), ['Tanière du Meulou']); // also lives in zones
   assert.ok(t.monsters.find((m) => m.name === 'Meulou')!.zones.length > 0); // an archmonster
   assert.ok(t.monsters.length > 300);
 });
