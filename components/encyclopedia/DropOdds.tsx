@@ -1,21 +1,17 @@
 'use client';
 // Odds of getting a drop over N fights, from a rate per fight: exact probability, nothing estimated.
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Dices } from 'lucide-react';
 import { dropOdds } from '../../src/encyclopedia-shared.ts';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 
 const pct = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: x < 0.01 ? 2 : 1 })} %`;
 
 export default function DropOdds({ rate: initial, label }: { rate: number; label?: string }) {
   const [rate, setRate] = useState(String(initial));
   const [fights, setFights] = useState('100');
-  const rateInput = useRef<HTMLInputElement>(null);
-  const fightsInput = useRef<HTMLInputElement>(null);
-  // text typed before hydration stays in the DOM but never reaches state (React 19): read it once on mount
-  useEffect(() => {
-    if (rateInput.current) setRate(rateInput.current.value);
-    if (fightsInput.current) setFights(fightsInput.current.value);
-  }, []);
+  const rateInput = useTypedBeforeHydration(setRate);
+  const fightsInput = useTypedBeforeHydration(setFights);
   const r = Number(rate.replace(',', '.'));
   const n = Number(fights);
   const valid = Number.isFinite(r) && r >= 0 && r <= 100 && Number.isInteger(n) && n >= 0 && n <= 100000;

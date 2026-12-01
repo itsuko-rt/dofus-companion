@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { MapPin } from 'lucide-react';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { useCharacter } from '../useCharacter';
 import { useCaptured } from './archmonster-store';
 import type { Archmonster } from '../../src/encyclopedia.ts';
@@ -18,6 +19,7 @@ export default function ArchmonsterChecklist({ list, kind = 'archimonstres', ver
   const { character, sync } = useCharacter();
   const { ids, toggle } = useCaptured(kind);
   const [q, setQ] = useState('');
+  const qInput = useTypedBeforeHydration(setQ);
   const [band, setBand] = useState('');
   const [group, setGroup] = useState('');
   const [hide, setHide] = useState(false);
@@ -36,7 +38,7 @@ export default function ArchmonsterChecklist({ list, kind = 'archimonstres', ver
     <div className="mx-auto max-w-6xl px-4 py-6">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-48 flex-1 flex-col gap-1 text-xs text-muted">Nom ou zone
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-text" />
+          <input ref={qInput} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-text" />
         </label>
         <label className="flex flex-col gap-1 text-xs text-muted">Niveau
           <select value={band} onChange={(e) => setBand(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-text">

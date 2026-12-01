@@ -6,6 +6,7 @@ import { useEffect, useId, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { KIND_LABEL, type EncyKind, type SearchEntry } from '../../src/encyclopedia-shared.ts';
 import { KIND_ICON } from './icons';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 
 const KINDS: (EncyKind | 'all')[] = ['all', 'monster', 'item', 'dungeon', 'zone', 'set'];
 const cache = new Map<string, Promise<SearchEntry[]>>();
@@ -28,6 +29,7 @@ export default function EncyclopediaSearch({ autoFocus, compact, onPick, only, p
 }) {
   const router = useRouter();
   const [q, setQ] = useState('');
+  const qInput = useTypedBeforeHydration(setQ);
   const [kind, setKind] = useState<EncyKind | 'all'>(only ?? 'all');
   const [res, setRes] = useState<{ q: string; hits: SearchEntry[] } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -49,7 +51,7 @@ export default function EncyclopediaSearch({ autoFocus, compact, onPick, only, p
       <label className="relative">
         <span className="sr-only">Rechercher dans l’encyclopédie</span>
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
-        <input value={q} onChange={(e) => setQ(e.target.value)} autoFocus={autoFocus} type="search" role="combobox" aria-expanded={hits.length > 0} aria-controls={listId}
+        <input ref={qInput} value={q} onChange={(e) => setQ(e.target.value)} autoFocus={autoFocus} type="search" role="combobox" aria-expanded={hits.length > 0} aria-controls={listId}
           aria-activedescendant={hits.length ? `${listId}-${sel}` : undefined} placeholder={placeholder ?? 'Monstre, objet, donjon, zone…'}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, hits.length - 1)); }

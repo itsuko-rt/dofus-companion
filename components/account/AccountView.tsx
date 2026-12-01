@@ -5,6 +5,7 @@ import { CheckCircle2, CloudOff, Loader2, LogOut, RefreshCw, Trash2 } from 'luci
 import { BRAND } from '../../src/brand.ts';
 import { Button, Card, SectionTitle, PageHero, SECTION } from '../ui';
 import { useCharacter } from '../useCharacter';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { useSession } from './useSession';
 
 const field = 'mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-text';
@@ -35,6 +36,8 @@ function AuthForms() {
   const [tab, setTab] = useState<Tab>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const emailInput = useTypedBeforeHydration(setEmail); // a password manager may fill both before hydration
+  const passwordInput = useTypedBeforeHydration(setPassword);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,11 +62,11 @@ function AuthForms() {
       </div>
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
         <label className="text-sm text-muted">Adresse e-mail
-          <input type="email" required autoComplete="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input ref={emailInput} type="email" required autoComplete="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         {tab !== 'forgot' && (
           <label className="text-sm text-muted">Mot de passe {tab === 'register' && <span className="text-faint">(10 caractères minimum)</span>}
-            <input type="password" required minLength={tab === 'register' ? 10 : undefined} autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+            <input ref={passwordInput} type="password" required minLength={tab === 'register' ? 10 : undefined} autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
               className={field} value={password} onChange={(e) => setPassword(e.target.value)} />
           </label>
         )}

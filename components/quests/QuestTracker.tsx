@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import { REGION_GROUPS, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionSummary } from '../../src/regions.ts';
 import { focusView, preds, prerequisitesToComplete } from '../../src/views.ts';
@@ -75,6 +76,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
   const [centerOn, setCenterOn] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const queryInput = useTypedBeforeHydration(setQuery);
   const [railOpen, setRailOpen] = useState(false); // mobile only
   const [help, setHelp] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false); // mobile only
@@ -294,7 +296,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
           <label className="relative min-w-48 flex-1 sm:max-w-72">
             <span className="sr-only">Rechercher une quête</span>
             <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-faint" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une quête…" className={`${field} w-full pl-8`}
+            <input ref={queryInput} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher une quête…" className={`${field} w-full pl-8`}
               onKeyDown={(e) => e.key === 'Escape' && setQuery('')} />
             {results.length > 0 && (
               <ul className="absolute z-30 mt-1 w-full min-w-72 overflow-hidden rounded-lg border border-line bg-surface-2 shadow-xl">

@@ -31,6 +31,18 @@ test('encyclopaedia: search → monster → its drop → back to the monster, sh
   expectNoErrors(errors);
 });
 
+test('encyclopaedia: a search typed before the page is interactive still shows its results', async ({ page }) => {
+  // hold the scripts until the text is typed, so the typing always happens before hydration
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  await page.route('**/_next/static/chunks/**', async (route) => { await gate; await route.continue(); });
+  await page.goto('/encyclopedie', { waitUntil: 'commit' });
+  await page.getByRole('combobox').first().fill('bouftou');
+  release();
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await expect(page.getByRole('combobox').first()).toHaveValue('bouftou');
+});
+
 test('encyclopaedia: unknown sheets are 404, dungeon sheet links its key, bosses and achievements', async ({ page }) => {
   expect((await page.goto('/encyclopedie/monstre/999999999-rien'))?.status()).toBe(404);
   expect((await page.goto('/encyclopedie/objet/abc'))?.status()).toBe(404);

@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Lock, Map as MapIcon, Search } from 'lucide-react';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { brackets, currentBracket, MAX_JOB_LEVEL, selfSufficient, type IngredientSource, type JobDetails, type RecipeInfo } from '../../src/professions-shared.ts';
 import { checkInput, plan } from '../../src/craft-calc.ts';
 import SourceLabel from './SourceLabel';
@@ -110,6 +111,7 @@ export default function JobGuide({ details, recipeTotal }: { details: JobDetails
 
 function Recipes({ recipes, total, level, jobs }: { recipes: RecipeInfo[]; total: number; level: number; jobs: Record<string, number> | null }) {
   const [q, setQ] = useState('');
+  const qInput = useTypedBeforeHydration(setQ);
   const [mine, setMine] = useState(false);
   const [own, setOwn] = useState(false);
   const [limit, setLimit] = useState(PAGE);
@@ -125,7 +127,7 @@ function Recipes({ recipes, total, level, jobs }: { recipes: RecipeInfo[]; total
       </div>
       <label className="relative mb-3 block">
         <Search size={15} className="pointer-events-none absolute left-2.5 top-2.5 text-faint" aria-hidden />
-        <input value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Rechercher une recette…" className="w-full rounded-md border border-line bg-surface py-2 pl-8 pr-3 text-sm" />
+        <input ref={qInput} value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Rechercher une recette…" className="w-full rounded-md border border-line bg-surface py-2 pl-8 pr-3 text-sm" />
       </label>
       <ul className="parchment divide-y divide-line overflow-hidden rounded-md border border-[#c4a46e]">
         {shown.slice(0, limit).map((r) => (

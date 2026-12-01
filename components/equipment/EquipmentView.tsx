@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { Search, Shirt } from 'lucide-react';
+import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { useCharacter } from '../useCharacter';
 import { Card, EmptyState, PageHero, SECTION } from '../ui';
 
@@ -13,6 +14,7 @@ interface ItemRow { id: number; name: string; type: string; level: number; setId
 export default function EquipmentView({ types }: { types: { id: number; name: string; count: number }[] }) {
   const ch = useCharacter();
   const [q, setQ] = useState('');
+  const qInput = useTypedBeforeHydration(setQ);
   const [type, setType] = useState('');
   const [mine, setMine] = useState(true);
   const [items, setItems] = useState<ItemRow[] | null>(null);
@@ -40,7 +42,7 @@ export default function EquipmentView({ types }: { types: { id: number; name: st
           <label className="relative w-full sm:w-72">
             <span className="sr-only">Rechercher un objet</span>
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom d’un objet…" className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm" />
+            <input ref={qInput} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom d’un objet…" className="w-full rounded-lg border border-line bg-surface py-2 pl-9 pr-3 text-sm" />
           </label>
           <select aria-label="Type d’objet" value={type} onChange={(e) => setType(e.target.value)} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm">
             <option value="">Tous les types</option>
