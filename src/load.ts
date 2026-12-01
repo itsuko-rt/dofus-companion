@@ -11,6 +11,7 @@ import { itemSources } from './professions.ts';
 import { slugify } from './site.ts';
 import type { IngredientSource } from './professions-shared.ts';
 import { encyHref } from './encyclopedia-shared.ts';
+import { mergeCosmetics, type CosmeticCounts } from './rewards.ts';
 
 /** Latest data/game-<version>.sqlite, or null if the import has not run. */
 export function latestDb(dir = 'data'): string | null {
@@ -141,7 +142,7 @@ export function loadItems(path: string, ids: number[], max = 64) {
   }
 }
 
-export interface QuestReward { xp: boolean; kamas: boolean; items: { id: number; name: string | null; qty: number }[]; spells: string[]; emotes: number; titles: number; jobs: number }
+export interface QuestReward extends CosmeticCounts { xp: boolean; kamas: boolean; items: { id: number; name: string | null; qty: number }[]; spells: string[]; emotes: number; titles: number; jobs: number }
 export interface QuestDetails {
   id: number;
   start: { npc: string | null; zone: string | null };
@@ -208,7 +209,7 @@ export const loadAchievementCategories = (path: string) => withDb(path, (db) => 
   FROM achievement_category c LEFT JOIN achievement a ON a.category_id = c.id
   GROUP BY c.id ORDER BY c.parent_id, c.id`).all()));
 
-export interface AchievementReward { xp: boolean; kamas: boolean; items: { id: number; name: string | null; qty: number }[]; titles: number; emotes: number; ornaments: number; spells: number }
+export interface AchievementReward extends CosmeticCounts { xp: boolean; kamas: boolean; items: { id: number; name: string | null; qty: number }[]; titles: number; emotes: number; ornaments: number; spells: number }
 export interface AchievementInfo {
   id: number; name: string; description: string | null; level: number; points: number; categoryId: number;
   objectives: { id: number; name: string | null; criterion: string; place?: ObjectivePlace }[];
@@ -231,8 +232,7 @@ const mergeRewards = (json: string | null): AchievementReward | null => {
   for (const r of rs) for (const it of r.items) items.set(it.id, it);
   const r: AchievementReward = {
     xp: rs.some((x) => x.xp), kamas: rs.some((x) => x.kamas), items: [...items.values()],
-    titles: Math.max(...rs.map((x) => x.titles)), emotes: Math.max(...rs.map((x) => x.emotes)),
-    ornaments: Math.max(...rs.map((x) => x.ornaments)), spells: Math.max(...rs.map((x) => x.spells)),
+    ...mergeCosmetics(rs), ornaments: Math.max(...rs.map((x) => x.ornaments)), spells: Math.max(...rs.map((x) => x.spells)),
   };
   return r.xp || r.kamas || r.items.length || r.titles || r.emotes || r.ornaments || r.spells ? r : null;
 };

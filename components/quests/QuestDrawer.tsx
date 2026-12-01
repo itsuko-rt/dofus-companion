@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { objectiveTargets } from '../../src/objective-targets.ts';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
+import { cosmeticRewards, mergeCosmetics } from '../../src/rewards.ts';
 import { BookOpen, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
@@ -195,8 +196,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
             {rewards.some((r) => r.kamas) && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Kamas</li>}
             {rewardItems.map((it, i) => <li key={i} className="rounded-sm bg-surface-2 px-2.5 py-1">{it.qty > 1 ? `${it.qty} × ` : ''}{it.name ? <Link href={encyHref('item', it.id, it.name)} prefetch={false} className="hover:text-accent hover:underline">{it.name}</Link> : `objet n°${it.id}`}</li>)}
             {rewards.flatMap((r) => r.spells).map((sp, i) => <li key={`s${i}`} className="rounded-sm bg-check/15 px-2.5 py-1 text-check">Sort : {sp}</li>)}
-            {rewards.reduce((n, r) => n + r.titles, 0) > 0 && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Titre</li>}
-            {rewards.reduce((n, r) => n + r.emotes, 0) > 0 && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Attitude</li>}
+            {cosmeticRewards(mergeCosmetics(rewards)).map((c, i) => <li key={`c${i}`} className="rounded-sm bg-surface-2 px-2.5 py-1">{c.name ? `${c.kind} : ${c.name}` : c.kind}</li>)}
           </ul>
           <p className="mt-1 text-xs text-faint">Les montants d’expérience et de kamas dépendent de votre niveau.</p>
         </section>

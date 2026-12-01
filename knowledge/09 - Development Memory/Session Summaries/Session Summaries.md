@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Cosmetic reward names]]
 - [[2026-12-01 Monster list by race and level]]
 - [[2026-12-01 Title and emote names]]
 - [[2026-12-01 Class page reads the graph once]]

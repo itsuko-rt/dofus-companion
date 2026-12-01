@@ -21,6 +21,7 @@ import type { Graph, Status } from '../../src/graph.ts';
 import type { Progress } from '../../src/criteria.ts';
 import { questHref } from '../quests/NextSteps';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
+import { cosmeticRewards } from '../../src/rewards.ts';
 import { Button, StatusPill } from '../ui';
 import PinButton from '../companion/PinButton';
 
@@ -188,8 +189,8 @@ export function AchievementDetails({ a, p, display, root, where, ctx, onClose, i
     ...(r ? [
       r.xp && { icon: Sparkles, text: 'Expérience', sub: 'selon le niveau' }, r.kamas && { icon: Coins, text: 'Kamas', sub: 'selon le niveau' },
       ...r.items.map((it) => ({ icon: Gift, text: it.name ?? `objet n°${it.id}`, sub: it.qty > 1 ? `× ${it.qty}` : 'objet', href: it.name ? encyHref('item', it.id, it.name) : undefined })),
-      r.titles > 0 && { icon: Star, text: 'Titre', sub: 'cosmétique' }, r.ornaments > 0 && { icon: Star, text: 'Ornement', sub: 'cosmétique' },
-      r.emotes > 0 && { icon: Star, text: 'Attitude', sub: 'cosmétique' }, r.spells > 0 && { icon: Star, text: 'Sort', sub: 'nouveau sort' },
+      ...cosmeticRewards(r).map((c) => ({ icon: Star, text: c.name ?? c.kind, sub: c.name ? c.kind.toLowerCase() : 'cosmétique' })),
+      r.spells > 0 && { icon: Star, text: 'Sort', sub: 'nouveau sort' },
     ] : []).filter((x): x is { icon: LucideIcon; text: string; sub: string } => !!x),
   ];
   const dungeonNames = new Set(a.dungeons.map((d) => d.name));

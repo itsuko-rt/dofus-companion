@@ -247,6 +247,16 @@ test('real data: achievements by id keep their order and carry their dungeons', 
   assert.ok(crypt.dungeons[0].id > 0); // links to the dungeon sheet
 });
 
+test('real data: title, emote and ornament rewards are named', { skip }, async () => {
+  const { loadAchievementsByIds, loadQuestDetails } = await import('../src/load.ts');
+  const { cosmeticRewards, mergeCosmetics } = await import('../src/rewards.ts');
+  const [minime, pousse] = loadAchievementsByIds(db!, [8, 109]);
+  assert.deepEqual(cosmeticRewards(minime.rewards!), [{ kind: 'Ornement', name: 'Niveau 100' }]);
+  assert.deepEqual(cosmeticRewards(pousse.rewards!), [{ kind: 'Titre', name: 'Accoucheur survolté / Accoucheuse survoltée' }]);
+  const quest = loadQuestDetails(db!, 673)!; // « T'as les boules »
+  assert.deepEqual(cosmeticRewards(mergeCosmetics(quest.steps.flatMap((s) => s.rewards))), [{ kind: 'Attitude', name: 'Fleurs' }]);
+});
+
 test('real data: objectives name their monster, zone or dungeon; Dofus carry their guide slug', { skip }, async () => {
   const { loadAchievementsByIds } = await import('../src/load.ts');
   const { dofusSlugs, guideContext } = await import('../src/guides-data.ts');

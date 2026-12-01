@@ -19,7 +19,7 @@ const FILES = [
   'dungeonsdata', 'breedsdata', 'i18n_fr',
   // spells (spelllevelsdata ≈ 200 MB, monstersdata ≈ 140 MB: parsed once, filtered, released)
   'spellsdata', 'spellvariantsdata', 'spelllevelsdata', 'effectsdata', 'spellstatesdata', 'monstersdata',
-  'itemtypesdata', 'characteristicsdata', 'titlesdata', 'emoticonsdata',
+  'itemtypesdata', 'characteristicsdata', 'titlesdata', 'emoticonsdata', 'ornamentsdata',
   'questobjectivesdata', 'questobjectivetypesdata', 'queststeprewardsdata', 'npcsdata', 'subareasdata', 'achievementrewardsdata',
   // professions (scripts/professions-import.ts)
   ...PROFESSION_FILES,
@@ -193,6 +193,9 @@ async function main() {
     return [x.id as number, m && f && m !== f ? `${m} / ${f}` : m ?? f];
   }));
   const emoteName = new Map(rows('emoticonsdata').map((x) => [x.id as number, t(x.nameId)]));
+  const ornamentName = new Map(rows('ornamentsdata').map((x) => [x.id as number, t(x.nameId)]));
+  // reward names, one per id (null: unknown id, shown as unknown)
+  const names = (list: unknown, m: Map<number, string | null>) => (arr(list) as number[]).map((id) => m.get(id) ?? null);
   const lookups = {
     template: (a: number) => templates.get(a),
     spell: (id: number) => spellName.get(id) ?? undefined,
@@ -288,6 +291,7 @@ async function main() {
         items: pairs(r!.itemsReward).map(([id, qty]) => ({ id, name: itemName.get(id) ?? null, qty: qty ?? 1 })),
         spells: (arr(r!.spellsReward) as number[]).map((id) => spellName.get(id) ?? null).filter(Boolean),
         emotes: arr(r!.emotesReward).length, titles: arr(r!.titlesReward).length, jobs: arr(r!.jobsReward).length,
+        emoteNames: names(r!.emotesReward, emoteName), titleNames: names(r!.titlesReward, titleName),
       }));
       return [s.id, s.questId, stepOrder.get(s.id) ?? null, t(s.nameId), s.optimalLevel, JSON.stringify(arr(s.objectiveIds)),
         t(s.descriptionId), JSON.stringify(objectives), JSON.stringify(rewards)];
@@ -320,6 +324,7 @@ async function main() {
       xp: r.experienceRatio > 0, kamas: r.kamasRatio > 0,
       items: (achRewardItems.get(r.id) ?? []).map((id, i) => ({ id, name: itemName.get(id) ?? null, qty: (arr(r.itemsQuantityReward)[i] as number) ?? 1 })),
       titles: arr(r.titlesReward).length, emotes: arr(r.emotesReward).length, ornaments: arr(r.ornamentsReward).length, spells: arr(r.spellsReward).length,
+      titleNames: names(r.titlesReward, titleName), emoteNames: names(r.emotesReward, emoteName), ornamentNames: names(r.ornamentsReward, ornamentName),
     }));
     if (rs.length) setRewards.run(JSON.stringify(rs), a.id);
   }
