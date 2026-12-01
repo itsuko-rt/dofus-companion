@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const rs = c ? regions(c) : [];
   const db = latestDb();
   const jobs = db ? loadJobs(db) ?? [] : [];
-  // encyclopaedia: dungeons and zones (≈ 440 sheets); items, monsters and sets (≈ 27 k) wait for a sitemap index
+  // encyclopaedia: dungeons and zones (≈ 440 sheets); items, monsters and sets (≈ 27 k) have their own sitemaps (app/encyclopedie/sitemap.ts)
   const ency = db ? loadBrowse(db) : null;
   return [
     url('/', 1, 'daily'),

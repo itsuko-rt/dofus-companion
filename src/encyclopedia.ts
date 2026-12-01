@@ -101,6 +101,9 @@ export const searchEncyclopedia = (path: string, query: string, kinds?: EncyKind
     .slice(0, limit).map(({ folded: _f, minor: _m, ...e }) => e);
 });
 
+/** Every sheet URL of one kind (named entries only, as in the search), for the encyclopaedia sitemaps. */
+export const sheetHrefs = (path: string, kind: EncyKind) => withDb(path, (db) => index(db, path).search.filter((e) => e.kind === kind).map((e) => e.href));
+
 // ---- shared bits -------------------------------------------------------------------------------------------------
 export interface Ref { id: number; name: string; href: string; sub?: string }
 export interface DropRow { item: Ref; type: string | null; rates: number[]; conditional: boolean }

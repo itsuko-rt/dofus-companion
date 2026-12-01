@@ -53,11 +53,11 @@ It merges four notes, now archived with their full text: [[Product Roadmap]] (th
 | Terms of service page | planned (no route yet) | [[GDPR and Privacy]] |
 | « Que faire maintenant ? » on the home page | **done** 2026-11-30: next Dofus and dungeons at your level, next to the quests and almost-finished achievements already there. The « score à la Mazakiel » of the report was not built (no agreed formula) | `docs/RAPPORT_SUCCES_SCAN.md` §8, [[2026-11-30 Que faire maintenant on the home page]] |
 | Full scan history page (only the last 8 are shown) | planned | `components/scan/ScanView.tsx` |
-| Encyclopaedia: sitemap index for about 27,000 sheets | planned | [[Ecosystem Architecture]] |
+| Encyclopaedia: sitemaps for about 27,700 item, monster and set sheets | **built and tested** 2026-12-01 on `agent/continuous` (not merged): one sitemap per kind listed in robots.txt, sampled E2E crawl. Not submitted to search engines (needs hosting) | [[Ecosystem Architecture]], [[2026-12-01 Encyclopaedia sitemaps]] |
 | Encyclopaedia filters (items by type and level) | planned. The other half, equipment cards linked to the sheets (item, set, recipe ingredients), is built and tested on `agent/2026-12-01-equipment-sheet-links` (not merged) | same, [[2026-12-01 Equipment cards link to the sheets]] |
 | More companion guides (region quests, dungeon achievements, atelier checklist) | planned | same |
 | Archmonster and wanted-poster checklists | archmonsters built and tested on `agent/2026-12-01-archmonster-checklist` (not merged), [[2026-12-01 Archmonster checklist]]; wanted posters built and tested on `agent/2026-12-01-wanted-poster-checklist` (not merged), [[2026-12-01 Wanted-poster checklist]]; ticks synced with the account on `agent/continuous` (not merged), [[ADR-0013 Checklists are stored on the character]] | same |
-| Backup and export of a character to a file | planned | same |
+| Backup and export of a character to a file | **built** 2026-11-19 (found 2026-12-01: « Sauvegarde » on the Personnages page, Exporter / Importer of all characters as JSON, `exportBackup` / `importBackup` in `components/useCharacter.ts`). No automated test | same |
 | Class guides with sourced advice (layer B) | planned | [[Cra]], [[Pandawa]] |
 | Label event-only zones (Nowel) on the level page | idea (no game-data flag found) | `docs/PR2_TECHNICAL_REVIEW.md` §12 |
 | Nonce-based CSP | idea | `next.config.ts` still uses `'unsafe-inline'` |

@@ -57,6 +57,23 @@ test('encyclopaedia: sheet URLs', () => {
   assert.equal(encyHref('item', 8463, 'Abracaska Ancestral'), '/encyclopedie/objet/8463-abracaska-ancestral');
 });
 
+test('real data: encyclopaedia sitemaps list every named item, monster and set once, each under the 50,000-URL limit', { skip }, async () => {
+  const E = await import('../src/encyclopedia.ts');
+  const { DatabaseSync } = await import('node:sqlite');
+  const raw = new DatabaseSync(db!, { readOnly: true });
+  const table = { item: 'item', monster: 'monster', set: 'item_set' } as const;
+  try {
+    for (const [id, kind] of Object.entries(E.ENCY_SITEMAPS)) {
+      const hrefs = E.sheetHrefs(db!, kind);
+      const named = (raw.prepare(`SELECT COUNT(*) c FROM ${table[kind as keyof typeof table]} WHERE name IS NOT NULL`).get() as { c: number }).c;
+      assert.equal(hrefs.length, named, id);
+      assert.ok(hrefs.length > 0 && hrefs.length <= 50_000, id);
+      assert.equal(new Set(hrefs).size, hrefs.length, `${id}: duplicate URL`);
+      assert.ok(hrefs.every((h) => /^\/encyclopedie\/(objet|monstre|panoplie)\/\d+-[a-z0-9-]+$/.test(h)), id);
+    }
+  } finally { raw.close(); }
+});
+
 test('real data: search, monster, item, dungeon, zone and set sheets agree with each other', { skip }, async () => {
   const E = await import('../src/encyclopedia.ts');
   // the regular Bouftou comes before the summons and Dopeul variants of the same name

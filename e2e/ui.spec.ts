@@ -26,6 +26,30 @@ for (let b = 0; b < SITEMAP_BATCHES; b++) {
   });
 }
 
+// Items, monsters and sets (≈ 27,700 sheets) are too many to crawl: robots.txt must list their sitemaps, and a sample of
+// each (first, last and three spread between) must load.
+test('robots.txt lists the encyclopaedia sitemaps; a sample of their item, monster and set sheets loads', async ({ page, request }) => {
+  test.setTimeout(120_000);
+  const robots = await (await request.get('/robots.txt')).text();
+  const errors = collectErrors(page);
+  const bad: string[] = [];
+  for (const [id, min] of [['objets', 10_000], ['monstres', 2_000], ['panoplies', 500]] as const) {
+    const loc = robots.match(new RegExp(`^Sitemap: (\\S+/encyclopedie/sitemap/${id}\\.xml)$`, 'm'))?.[1];
+    expect(loc, `robots.txt lists ${id}`).toBeTruthy();
+    const r = await request.get(new URL(loc!).pathname);
+    expect(r.headers()['content-type']).toContain('xml');
+    const all = [...(await r.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    expect(all.length, id).toBeGreaterThan(min);
+    for (const p of [0, 0.25, 0.5, 0.75, 1].map((f) => all[Math.round(f * (all.length - 1))])) {
+      const res = await page.goto(p, { waitUntil: 'domcontentloaded' });
+      if (res?.status() !== 200) bad.push(`${p}: ${res?.status()}`);
+      if (await page.locator('h1').count() !== 1) bad.push(`${p}: not one h1`);
+    }
+  }
+  expect(bad, bad.join('\n')).toEqual([]);
+  expectNoErrors(errors);
+});
+
 test('navigation bar reaches every section; skip link works from the keyboard', async ({ page, isMobile }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

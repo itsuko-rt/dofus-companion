@@ -167,7 +167,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | Area | Status | Evidence |
 |---|---|---|
 | Quests, achievements, Dofus, characters, spells, builds, equipment | ✅ | Unit and end-to-end tests |
-| Encyclopaedia, atelier, drop odds, level page, Almanax | ✅ | Unit and end-to-end tests (sitemap of 624 URLs crawled) |
+| Encyclopaedia, atelier, drop odds, level page, Almanax | ✅ | Unit and end-to-end tests (sitemap of 624 URLs crawled; item, monster and set sitemaps, about 27,700 URLs, sampled) |
 | Accounts and sync | ✅ | Tests and a live security probe (2026-11-20) |
 | Scanner (screenshot, shared window) | 🟡 | 7/7 names on synthetic game lists; real screens not measured |
 | Windows companion, phases 1–9 | 🟡 | 9 of 9 phases built and tested; the real-list accuracy test is pending |
@@ -203,7 +203,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 | `agent/2026-12-01-wanted-poster-checklist` | `/encyclopedie/avis-de-recherche`: the 96 wanted-poster targets with series, levels, zones and their « On recherche » quest, ticked per character in the browser (same component and store as the archmonsters), from `agent/2026-12-01-archmonster-checklist` | Pushed, not merged |
 | `agent/2026-12-01-quest-target-links` | Quest drawer: the monsters and items named by objectives link to their encyclopaedia sheets, inside the step list and in « Où trouver » (every soul of « L'éternelle moisson » included; dungeon bosses listed as « zone non renseignée »); series tag on each wanted-poster card, from `agent/2026-12-01-wanted-poster-checklist` | Pushed, not merged |
-| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: a build without game data fails instead of baking a 503 into the static API routes (debt M7) | Pushed, not merged |
+| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: one sitemap per encyclopaedia kind (items, monsters, sets) listed in robots.txt | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -227,8 +227,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 149/149 passed (on `agent/continuous`) | 2026-12-01 |
-| End to end (`npx playwright test`, desktop and mobile) | 75 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
+| Unit tests (`npm test`) | 150/150 passed (on `agent/continuous`) | 2026-12-01 |
+| End to end (`npx playwright test`, desktop and mobile) | 77 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 

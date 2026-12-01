@@ -6,6 +6,8 @@ export const KIND_LABEL: Record<EncyKind, string> = { item: 'Objet', monster: 'M
 /** Sheet URL: /encyclopedie/monstre/31-bouftou (the id decides, the slug is for people and search engines). */
 export const encyHref = (kind: EncyKind, id: number, name: string) =>
   `/encyclopedie/${({ item: 'objet', monster: 'monstre', dungeon: 'donjon', zone: 'zone', set: 'panoplie' } as const)[kind]}/${id}-${slugify(name) || 'fiche'}`;
+/** Sitemap id → sheet kind: /encyclopedie/sitemap/<id>.xml (app/encyclopedie/sitemap.ts, listed in robots.txt). */
+export const ENCY_SITEMAPS: Record<string, EncyKind> = { objets: 'item', monstres: 'monster', panoplies: 'set' };
 export interface SearchEntry { kind: EncyKind; id: number; name: string; sub: string; level: number | null; href: string }
 
 /**
