@@ -21,7 +21,7 @@
 
   /* actions and states */
   --color-cta: #567f0b;      /* primary buttons (white text 4.7:1) */
-  --color-cta-hi: #77a816;
+  --color-cta-hi: #77a816;   /* hover: dark ink (text-bg) 6.6:1; white would be 2.8:1 */
   --color-accent: #f0b23a;   /* available, highlights */
   --color-accent-ink: #2a1a04;
   --color-done: #5cbf6e;

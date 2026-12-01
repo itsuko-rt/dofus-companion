@@ -10,7 +10,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 type Variant = 'primary' | 'secondary' | 'ghost';
 const BTN: Record<Variant, string> = {
   // the official site's green call-to-action: display face, uppercase, pressed-in bottom edge
-  primary: 'bg-cta text-white font-display uppercase tracking-wide shadow-[inset_0_-2px_0_rgba(0,0,0,0.3)] hover:bg-cta-hi active:shadow-none',
+  primary: 'bg-cta text-white font-display uppercase tracking-wide shadow-[inset_0_-2px_0_rgba(0,0,0,0.3)] hover:bg-cta-hi hover:text-bg active:shadow-none',
   secondary: 'border border-line bg-surface-2 text-text hover:border-faint hover:bg-line/60',
   ghost: 'text-muted hover:bg-surface-2 hover:text-text',
 };

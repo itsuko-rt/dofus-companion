@@ -43,7 +43,7 @@ export default function CompanionView({ standalone }: { standalone?: boolean }) 
           <h2 className="font-display text-lg">Vos outils, par-dessus le jeu</h2>
           <p className="text-muted">Le compagnon tient dans une petite fenêtre que vous posez sur le jeu. Il garde votre étape dans le guide, vos succès épinglés et la recherche de l’encyclopédie.</p>
           <button onClick={async () => setOpened(await pip.open())}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-md bg-cta px-4 py-2 font-medium text-white transition-colors hover:bg-cta-hi">
+            className="inline-flex items-center justify-center gap-2 self-start rounded-md bg-cta px-4 py-2 font-medium text-white transition-colors hover:bg-cta-hi hover:text-bg">
             <PictureInPicture2 size={16} aria-hidden /> Ouvrir au premier plan
           </button>
           <p className="text-xs text-faint">
@@ -205,7 +205,7 @@ function GuideTab() {
         <button onClick={() => go(cur - 1)} disabled={cur === 0} aria-label="Étape précédente" className="rounded-md border border-line p-1.5 text-muted transition-colors hover:text-text disabled:opacity-40"><ChevronLeft size={16} aria-hidden /></button>
         {s && !isDone ? (
           <button onClick={() => { ch.setMark(s.id, 'done', 'manual', `« ${s.name} » terminée (compagnon)`); go(nextStep(steps, cur, (id) => id === s.id || done(id))); }}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-cta px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-cta-hi">
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-cta px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-cta-hi hover:text-bg">
             <Check size={15} aria-hidden /> {s.kind === 'quest' ? 'Quête terminée' : 'Succès obtenu'}
           </button>
         ) : s ? (
