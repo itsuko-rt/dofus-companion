@@ -131,7 +131,8 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
   return (
     <aside
       role="dialog" aria-modal="false" aria-label={typeof title === 'string' ? title : undefined}
-      className="parchment absolute inset-y-0 right-0 z-20 flex w-full max-w-md animate-rise flex-col border-l-4 border-[#a8834a] shadow-2xl"
+      // phone: the whole screen, since the map under the page header leaves the drawer under half of it
+      className="parchment fixed inset-0 z-50 sm:absolute sm:inset-y-0 sm:left-auto sm:right-0 sm:z-20 w-full max-w-md animate-rise flex-col border-l-4 border-[#a8834a] shadow-2xl"
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
       <div className="flex items-start gap-2 border-b border-line p-4">

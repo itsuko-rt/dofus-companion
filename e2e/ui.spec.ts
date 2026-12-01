@@ -350,6 +350,7 @@ test('quest tracker: the « En cours » list opens each quest marked in progress
   await list.getByRole('button', { name: /Les principes d'Archie m'aident/ }).click(); // Astrub: the drawer opens in place
   await expect(page.getByRole('heading', { name: "Les principes d'Archie m'aident" })).toBeVisible();
   await expect(page).toHaveURL(/\/progression\/quetes\/astrub/);
+  if (isMobile) await page.locator('aside[role="dialog"]').getByRole('button', { name: 'Fermer' }).click(); // on a phone the drawer covers the screen
   list = await openList();
   await list.getByRole('button', { name: /Wogew l'hewmite/ }).click(); // another region: that region opens on the quest
   await expect(page).toHaveURL(/#quest:18$/);
