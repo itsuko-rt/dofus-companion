@@ -34,6 +34,13 @@ test('status and unlocks follow the criterion', () => {
   assert.equal(g.status('quest:1', p2), 'done');
 });
 
+test('dependents: what a quest leads to, never the quests it closes or must not be in progress', () => {
+  const g = new Graph([q(1, ''), q(2, 'Qf=1'), q(3, 'Qf!1'), q(4, 'Qa!1'), q(5, 'Qa=1'), q(6, 'QF>1,0&Qf!7'), q(7, 'Qf!6')]);
+  assert.deepEqual([...g.dependents.get('quest:1')!].sort(), ['quest:2', 'quest:5', 'quest:6']);
+  assert.equal(g.dependents.get('quest:7'), undefined); // twins 6/7 exclude each other: neither is « next » of the other
+  assert.equal(g.dependents.get('quest:6'), undefined);
+});
+
 test('achievement prerequisites and point thresholds', () => {
   const ach = (id: number, criterion: string, points: number): NodeInput =>
     ({ id: `ach:${id}`, kind: 'achievement', refId: id, label: `A${id}`, criterion, points });

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { almanaxEntryOf, nextOfferingDay, parisDay, type AlmanaxEntry, type Day } from '../../src/almanax-shared.ts';
 import { fetchAlmanax } from '../AlmanaxCard';
-import { objectiveTargets } from '../../src/objective-targets.ts';
+import { groupObjectives, objectiveTargets } from '../../src/objective-targets.ts';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { cosmeticRewards, mergeCosmetics } from '../../src/rewards.ts';
 import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
@@ -110,9 +110,9 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
     const Icon = s.icon;
     return (
       <button key={n.id} onClick={() => onSelect(n.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2">
-        <Icon size={14} className={s.text} aria-label={s.label} />
-        <span className="min-w-0 flex-1 truncate">{nodeName(n)}</span>
-        {n.level ? <span className="text-xs text-muted">niv. {n.level}</span> : null}
+        <Icon size={14} className={`shrink-0 ${s.text}`} aria-label={s.label} />
+        <span className="line-clamp-2 min-w-0 flex-1">{nodeName(n)}</span>
+        {n.level ? <span className="shrink-0 whitespace-nowrap text-xs text-muted">niv. {n.level}</span> : null}
       </button>
     );
   };
@@ -231,7 +231,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
             {details.steps.map((s, i) => (
               <li key={i} className="rounded-lg border border-line bg-surface-2 p-2.5 text-sm">
                 {details.steps.length > 1 && <p className="mb-1 text-xs font-medium text-muted">Étape {i + 1}{s.name && s.name !== node.label ? ` · ${s.name}` : ''}</p>}
-                <ul className="flex flex-col gap-0.5">{s.objectives.map((o, j) => <li key={j}>• <Objective text={o} hrefs={targetHrefs} /></li>)}</ul>
+                <ul className="flex flex-col gap-0.5">{groupObjectives(s.objectives).map((o, j) => <li key={j}>• <Objective text={o.text} hrefs={targetHrefs} />{o.count > 1 && <span className="text-muted"> (× {o.count})</span>}</li>)}</ul>
               </li>
             ))}
           </ol>

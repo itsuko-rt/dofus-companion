@@ -55,7 +55,7 @@ export class Graph {
   readonly nodes = new Map<string, GNode>();
   readonly edges: GEdge[] = [];
   readonly errors: { id: string; error: string }[] = [];
-  /** quest:X / ach:X → nodes whose criterion mentions it. Used to find what a completion unlocks. */
+  /** quest:X / ach:X → nodes whose criterion asks for it done (or started). Used to find what a completion unlocks. */
   readonly dependents = new Map<string, Set<string>>();
   /** Nodes using QQ (quest count) or Oa (achievement points): any completion may unlock them. */
   readonly countDependents = new Set<string>();
@@ -75,7 +75,9 @@ export class Graph {
       for (const g of gates) this.nodes.set(g.id, g);
       for (const a of atoms(crit)) {
         if (a.code === 'QQ' || a.code === 'Oa') this.countDependents.add(n.id);
-        const k = reference(a)?.node ?? (a.code === 'Qa' && /^\d+$/.test(a.value) ? `quest:${a.value}` : null);
+        // « not done X » / « not in progress X » (exclusive choices, twin quests) are not something X leads to
+        const r = reference(a);
+        const k = r ? (r.negated ? null : r.node) : a.code === 'Qa' && a.op !== '!' && /^\d+$/.test(a.value) ? `quest:${a.value}` : null;
         if (!k) continue;
         if (!this.dependents.has(k)) this.dependents.set(k, new Set());
         this.dependents.get(k)!.add(n.id);

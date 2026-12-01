@@ -22,3 +22,13 @@ export function objectiveTargets(objective: string): { monster?: string; item?: 
   for (const re of ITEM) { const m = objective.match(re); if (m) return { item: m[1].trim() }; }
   return {};
 }
+
+/** A step's objectives with identical consecutive lines counted once (the game files repeat some, e.g. « Déposer les indices pour Dark Vlad » × 5); the same line further down is a later visit, kept in place. */
+export function groupObjectives(objectives: string[]): { text: string; count: number }[] {
+  const out: { text: string; count: number }[] = [];
+  for (const text of objectives) {
+    const last = out.at(-1);
+    if (last?.text === text) last.count++; else out.push({ text, count: 1 });
+  }
+  return out;
+}

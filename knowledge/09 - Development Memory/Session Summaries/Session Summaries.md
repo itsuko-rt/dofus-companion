@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Quest drawer next quests without exclusions]]
 - [[2026-12-01 Quest drawer full screen on phones]]
 - [[2026-12-01 Recommended regions by startable quest]]
 - [[2026-12-01 Recommended regions by typical level]]

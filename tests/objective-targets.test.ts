@@ -15,3 +15,10 @@ test('monsters and items are read only from the game objective templates', () =>
   assert.deepEqual(objectiveTargets('Trouver le chef des renégats caché au sud du Territoire des bandits'), {});
   assert.deepEqual(objectiveTargets('Aller voir Guerrier Bishom Pot'), {});
 });
+
+import { groupObjectives } from '../src/objective-targets.ts';
+
+test('identical consecutive objectives of a step are shown once with their count; a later repeat stays in place', () => {
+  assert.deepEqual(groupObjectives(['A', 'B', 'A', 'A', 'C']), [{ text: 'A', count: 1 }, { text: 'B', count: 1 }, { text: 'A', count: 2 }, { text: 'C', count: 1 }]);
+  assert.deepEqual(groupObjectives([]), []);
+});

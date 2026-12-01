@@ -345,6 +345,15 @@ test('real data: only same-name quests that exclude each other carry their start
   ]);
 });
 
+test('real data: « Ensuite » never lists a quest that the finished one closes (twins 526/527 and every « not done » condition)', { skip }, () => {
+  const g = loadGraph(db!);
+  assert.ok(!g.dependents.get('quest:526')?.has('quest:527') && !g.dependents.get('quest:527')?.has('quest:526'));
+  for (const e of g.edges) if (e.kind === 'excludes' && g.dependents.get(e.from)?.has(e.to)) {
+    // a node may both need and exclude the same quest only through two different atoms, so it must also have a positive edge
+    assert.ok(g.edges.some((x) => x.from === e.from && x.to === e.to && x.kind !== 'excludes'), `${e.from} → ${e.to}`);
+  }
+});
+
 test('real data: guidedQuests lists quests with a tutorial of their own, not the shared Almanax calendar', { skip }, () => {
   const d = loadGraphData(db!);
   const guided = new Set(d.guidedQuests);
