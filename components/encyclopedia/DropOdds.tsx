@@ -1,6 +1,6 @@
 'use client';
 // Odds of getting a drop over N fights, from a rate per fight: exact probability, nothing estimated.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dices } from 'lucide-react';
 import { dropOdds } from '../../src/encyclopedia-shared.ts';
 
@@ -9,6 +9,13 @@ const pct = (x: number) => `${(x * 100).toLocaleString('fr-FR', { maximumFractio
 export default function DropOdds({ rate: initial, label }: { rate: number; label?: string }) {
   const [rate, setRate] = useState(String(initial));
   const [fights, setFights] = useState('100');
+  const rateInput = useRef<HTMLInputElement>(null);
+  const fightsInput = useRef<HTMLInputElement>(null);
+  // text typed before hydration stays in the DOM but never reaches state (React 19): read it once on mount
+  useEffect(() => {
+    if (rateInput.current) setRate(rateInput.current.value);
+    if (fightsInput.current) setFights(fightsInput.current.value);
+  }, []);
   const r = Number(rate.replace(',', '.'));
   const n = Number(fights);
   const valid = Number.isFinite(r) && r >= 0 && r <= 100 && Number.isInteger(n) && n >= 0 && n <= 100000;
@@ -19,11 +26,11 @@ export default function DropOdds({ rate: initial, label }: { rate: number; label
       {label && <p className="mt-0.5 text-xs text-muted">{label}</p>}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="text-xs text-muted">Taux par combat (%)
-          <input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} aria-invalid={!valid}
+          <input ref={rateInput} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} aria-invalid={!valid}
             className="mt-1 w-full rounded-md border border-line bg-bg/60 px-2 py-1.5 text-sm text-text focus:border-accent" />
         </label>
         <label className="text-xs text-muted">Combats
-          <input inputMode="numeric" value={fights} onChange={(e) => setFights(e.target.value)} aria-invalid={!valid}
+          <input ref={fightsInput} inputMode="numeric" value={fights} onChange={(e) => setFights(e.target.value)} aria-invalid={!valid}
             className="mt-1 w-full rounded-md border border-line bg-bg/60 px-2 py-1.5 text-sm text-text focus:border-accent" />
         </label>
       </div>

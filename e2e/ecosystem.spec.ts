@@ -21,6 +21,7 @@ test('encyclopaedia: search → monster → its drop → back to the monster, sh
   await expect(page).toHaveURL(/\/encyclopedie\/monstre\/\d+-bouftou/);
   // drop odds: exact maths, invalid input refused
   const rate = page.getByLabel('Taux par combat (%)');
+  // filled as soon as it shows, possibly before hydration: the result must still follow the inputs (L9)
   await rate.fill('1');
   await page.getByLabel('Combats').fill('100');
   await expect(page.getByText('63,4 %')).toBeVisible();

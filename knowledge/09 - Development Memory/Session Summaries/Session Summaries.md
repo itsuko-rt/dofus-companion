@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Drop odds before hydration]]
 - [[2026-12-01 DofHub DofusCollection Doflinks links]]
 - [[2026-12-01 Monster race link]]
 - [[2026-12-01 Full change history]]
