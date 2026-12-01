@@ -93,6 +93,21 @@ test('real data: search, monster, item, dungeon, zone and set sheets agree with 
   assert.equal(E.loadMonster(db!, 999999999), null);
 });
 
+test('real data: archmonster checklist reads race, levels, zones and the soul quest step', { skip }, async () => {
+  const E = await import('../src/encyclopedia.ts');
+  const list = E.loadArchmonsters(db!);
+  assert.ok(list.length > 200);
+  assert.ok(list.every((a) => a.href.startsWith('/encyclopedie/monstre/') && a.zones.every((z) => z.name)));
+  assert.equal(new Set(list.map((a) => a.id)).size, list.length);
+  // « Rapporter 1 âme de Ratlbol l'Aigri » is an objective of a step of « L'éternelle moisson »
+  const r = list.find((a) => a.name === "Ratlbol l'Aigri")!;
+  assert.equal(r.quest?.name, "L'éternelle moisson");
+  assert.ok(r.quest!.step >= 1 && r.quest!.href.includes('#quest:439'));
+  assert.equal(E.loadMonster(db!, r.id)!.race, 'Archimonstres');
+  // a regular monster (Bouftou Royal is a soul of the same quest, but not an archmonster) stays out
+  assert.ok(!list.some((a) => a.name === 'Bouftou Royal'));
+});
+
 test('real data: atelier totals follow the game recipes', { skip }, async () => {
   const { computeAtelier } = await import('../src/atelier.ts');
   const E = await import('../src/encyclopedia.ts');

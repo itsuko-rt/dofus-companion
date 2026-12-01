@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookOpen, Castle, Map as MapIcon, MapPin } from 'lucide-react';
+import { BookOpen, Castle, Map as MapIcon, MapPin, Skull } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import EncyclopediaSearch from '../../components/encyclopedia/EncyclopediaSearch';
 import { latestDb } from '../../src/load.ts';
@@ -66,6 +66,7 @@ export default function Page() {
               ))}
             </div>
             <p className="mt-4 flex items-center gap-2 text-sm text-muted"><MapIcon size={15} aria-hidden /> Cartes interactives : <Link href="/carte" className="text-accent underline-offset-2 hover:underline">DofusDB et Dofus Maps</Link></p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Skull size={15} aria-hidden /> <Link href="/encyclopedie/archimonstres" className="text-accent underline-offset-2 hover:underline">Archimonstres</Link> : la liste du jeu, à cocher par personnage</p>
           </section>
         </div>
       )}

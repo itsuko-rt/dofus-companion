@@ -40,6 +40,26 @@ test('encyclopaedia: unknown sheets are 404, dungeon sheet links its key, bosses
   await expect(ach).toHaveAttribute('href', /\/progression\/succes\?c=\d+.*&a=\d+/);
 });
 
+test('archmonsters: filter, tick a capture, hide captured, survives a reload', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/encyclopedie/archimonstres');
+  await page.getByRole('searchbox', { name: 'Nom ou zone' }).fill('ratlbol');
+  const box = page.getByRole('checkbox', { name: "Ratlbol l'Aigri capturé" });
+  await expect(box).not.toBeChecked();
+  await expect(page.getByRole('link', { name: "Ratlbol l'Aigri" })).toHaveAttribute('href', /^\/encyclopedie\/monstre\/\d+-ratlbol-l-aigri$/);
+  await expect(page.getByRole('link', { name: 'L\'éternelle moisson' })).toHaveAttribute('href', /#quest:439$/);
+  await box.check();
+  await expect(page.getByText(/^1 \/ \d+$/)).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Masquer les capturés' }).check();
+  await expect(box).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('searchbox', { name: 'Nom ou zone' }).fill('ratlbol');
+  await expect(page.getByRole('checkbox', { name: "Ratlbol l'Aigri capturé" })).toBeChecked();
+  expect(await noOverflow(page)).toBe(true);
+  expectNoErrors(errors);
+});
+
 test('atelier: an item sheet adds to the list, totals follow "J’ai" and done crafts', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

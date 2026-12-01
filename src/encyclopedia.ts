@@ -284,6 +284,31 @@ export const loadSet = (path: string, id: number) => withDb(path, (db): SetSheet
 });
 
 // ---- browse lists for the index page -----------------------------------------------------------------------------
+// ---- archmonsters ------------------------------------------------------------------------------------------------
+export interface Archmonster extends Ref { lo: number | null; hi: number | null; zones: Ref[]; quest: { name: string; href: string; step: number } | null }
+/** Every monster of the game race « Archimonstres », with its levels, zones and the quest step asking for its soul (if any). */
+export const loadArchmonsters = (path: string) => withDb(path, (db): Archmonster[] => {
+  const idx = index(db, path);
+  const steps = new Map<string, { quest: number; step: number }>(); // monster name → first quest step « Rapporter 1 âme de … »
+  for (const s of rows<{ quest_id: number; ordinal: number; objectives: string | null }>(db,
+    "SELECT quest_id, ordinal, objectives FROM quest_step WHERE objectives LIKE '%âme de%' ORDER BY quest_id, ordinal")) {
+    for (const o of json<string[]>(s.objectives, [])) {
+      const t = objectiveTargets(o).monster;
+      if (t && o.startsWith('Rapporter') && !steps.has(t)) steps.set(t, { quest: s.quest_id, step: s.ordinal + 1 });
+    }
+  }
+  const zone = db.prepare(`SELECT s.id, s.name, a.name area, s.level FROM monster_subarea ms JOIN world_subarea s ON s.id = ms.subarea_id
+    LEFT JOIN world_area a ON a.id = s.area_id WHERE ms.monster_id = ? AND s.name IS NOT NULL ORDER BY s.level, s.name`);
+  return rows<{ id: number; name: string; lo: number | null; hi: number | null }>(db,
+    `SELECT m.id, m.name, MIN(g.level) lo, MAX(g.level) hi FROM monster m LEFT JOIN monster_grade g ON g.monster_id = m.id
+     WHERE m.race = 'Archimonstres' AND m.name IS NOT NULL GROUP BY m.id ORDER BY lo, m.name`).map((m) => {
+    const st = steps.get(m.name), q = st ? idx.questHref.get(st.quest) : undefined;
+    return { id: m.id, name: m.name, href: encyHref('monster', m.id, m.name), lo: m.lo, hi: m.hi,
+      zones: (zone.all(m.id) as { id: number; name: string; area: string | null; level: number | null }[]).map(zoneRef),
+      quest: st && q ? { name: q.name, href: q.href, step: st.step } : null };
+  });
+});
+
 export const loadBrowse = (path: string) => withDb(path, (db) => ({
   dungeons: rows<{ id: number; name: string; level: number | null }>(db, 'SELECT id, name, optimal_level level FROM dungeon WHERE name IS NOT NULL ORDER BY optimal_level, name')
     .map((d) => ({ ...d, href: encyHref('dungeon', d.id, d.name) })),

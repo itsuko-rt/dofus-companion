@@ -72,5 +72,5 @@ Their place in the overall order: [[01 - PROJECT ROADMAP]].
 1. **Sitemap and SEO:** dungeons and zones are in the sitemap since 2026-11-21 (624 URLs, every one crawled by the E2E suite). Sets, items and monsters (about 27,000) need a sitemap index and a sampled crawl.
 2. **Encyclopaedia filters:** items by type and level, like the equipment page. That page's cards link to the item, set and ingredient sheets since 2026-12-01 (branch `agent/2026-12-01-equipment-sheet-links`, not merged).
 3. **More companion guides:** a region's quests, a dungeon's achievements, the atelier list as a checklist.
-4. **Archmonster and wanted-poster checklists** per character, from the `monster` races and zones in the data.
+4. **Archmonster and wanted-poster checklists** per character, from the `monster` races and zones in the data. Archmonsters are built since 2026-12-01 (`/encyclopedie/archimonstres`, `loadArchmonsters` in `src/encyclopedia.ts`, ticks in localStorage per character; branch `agent/2026-12-01-archmonster-checklist`, not merged). Wanted posters are still planned.
 5. **Backup and export** of a character to a file.

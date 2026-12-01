@@ -40,7 +40,7 @@ DOFUS has about 2,000 quests and 2,800 achievements, linked by conditions that a
 | ✅ | **Characters** | Several characters, with their class, level, professions and saved builds. Progress can sync across devices with an optional account. |
 | ✅ | **Classes and spells** | The 19 classes and all their spells, with effects in French. |
 | ✅ | **Builds** | Community builds from Dofus Fashionista, with stats recomputed from the item data. |
-| ✅ | **Encyclopaedia** | Sheets for monsters, items, dungeons, zones and sets, all linked to each other, with exact drop chances. |
+| ✅ | **Encyclopaedia** | Sheets for monsters, items, dungeons, zones and sets, all linked to each other, with exact drop chances. An archmonster checklist per character (built and tested on an agent branch, not merged). |
 | ✅ | **Professions and Atelier** | What each profession can gather or craft, and a shopping list of resources for what you want to craft. |
 | ✅ | **« Que faire à mon niveau »** | Zones, monsters and dungeons for a given level. |
 | ✅ | **« Que faire maintenant ? »** | On the home page: the next Dofus to aim for and the dungeons at your level, next to the quests you can start and the achievements you have almost finished. |
@@ -200,6 +200,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-item-sources-cache` | Debt L1: item sources (gathered, crafted) built once per game database, from `agent/2026-12-01-level-fields-typing` | Pushed, not merged |
 | `agent/2026-12-01-equipment-sheet-links` | Equipment cards link to the item, set and ingredient sheets of the encyclopaedia, from `agent/2026-12-01-item-sources-cache` | Pushed, not merged |
 | `agent/2026-12-01-drop-monster-links` | « butin : » monsters link to their encyclopaedia sheets (professions, workshop, equipment, quest drawer, Almanax), from `agent/2026-12-01-equipment-sheet-links` | Pushed, not merged |
+| `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -223,8 +224,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 142/142 passed (on `agent/2026-12-01-drop-monster-links`) | 2026-12-01 |
-| End to end (`npx playwright test`, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed (on `agent/2026-12-01-drop-monster-links`) | 2026-12-01 |
+| Unit tests (`npm test`) | 143/143 passed (on `agent/2026-12-01-archmonster-checklist`) | 2026-12-01 |
+| End to end (`npx playwright test`, desktop and mobile) | 68 passed, 1 skipped by design, 0 failed (on `agent/2026-12-01-archmonster-checklist`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 

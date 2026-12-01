@@ -28,7 +28,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <SheetLayout kind="monster" kicker={m.race ?? 'Monstre'} title={m.name} crumbs={[[m.name, encyHref('monster', m.id, m.name)]]}
       meta={<>{lv.length > 0 && <span>Niveau {Math.min(...lv) === Math.max(...lv) ? lv[0] : `${Math.min(...lv)}–${Math.max(...lv)}`}</span>}
-        {!m.regular && <span className="text-check">Hors peuplement habituel (quête, invocation, archimonstre, avis de recherche ou Dopeul)</span>}</>}
+        {!m.regular && <span className="text-check">Hors peuplement habituel (quête, invocation, archimonstre, avis de recherche ou Dopeul)</span>}
+        {m.race === 'Archimonstres' && <a href="/encyclopedie/archimonstres" className="text-accent hover:underline">Liste des archimonstres à cocher</a>}</>}
       aside={<>
         {m.grades.length > 0 && (
           <Section title="Grades">

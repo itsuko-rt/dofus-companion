@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Archmonster checklist]]
 - [[2026-12-01 Drop monsters link to their sheets]]
 - [[2026-12-01 Equipment cards link to the sheets]]
 - [[2026-12-01 Item sources built once per database]]

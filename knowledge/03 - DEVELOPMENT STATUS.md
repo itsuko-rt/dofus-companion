@@ -12,8 +12,8 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | Check | Result | When |
 |---|---|---|
 | `npm run typecheck` | clean | 2026-11-30 |
-| `npm test` | 142/142 (with the level-field and item-sources tests, on `agent/2026-12-01-drop-monster-links`) | 2026-12-01 |
-| E2E (Playwright, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
+| `npm test` | 143/143 (with the archmonster checklist test, on `agent/2026-12-01-archmonster-checklist`) | 2026-12-01 |
+| E2E (Playwright, desktop and mobile) | 68 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
 | Production build | OK | 2026-11-30 |
 
 ## Branches
