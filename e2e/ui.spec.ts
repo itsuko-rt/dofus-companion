@@ -345,6 +345,29 @@ test('quest tracker: the « En cours » list opens each quest marked in progress
   expectNoErrors(errors);
 });
 
+test('quest tracker: the « En cours » box shows 10 quests, and a closed group header counts its quests in progress', async ({ page, isMobile }) => {
+  const errors = collectErrors(page);
+  // 6 Almanax quests (« Annexes et événements », closed by default) and 6 Alignement Bonta quests (levels 31–36)
+  const active = [1066, 953, 954, 955, 956, 957, 55, 56, 57, 58, 59, 60].map((id) => `quest:${id}`);
+  await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
+    [STORE, character('ccap', 'Plein', { level: 70, active })] as const);
+  await page.goto('/progression/quetes/astrub');
+  if (isMobile) await page.getByRole('button', { name: 'Régions' }).click();
+  const list = page.getByRole('region', { name: 'Mes quêtes en cours' });
+  await expect(list).toContainText('En cours · 12', { timeout: 20_000 });
+  await expect(list.getByRole('listitem')).toHaveCount(10); // the two highest levels wait behind the button
+  await expect(list.getByRole('button', { name: /Cartes spéciales d'Amayiro/ })).toHaveCount(0);
+  await list.getByRole('button', { name: 'Voir les 2 autres' }).click();
+  await expect(list.getByRole('button', { name: /Cartes spéciales d'Amayiro/ })).toBeVisible();
+  await expect(list.getByRole('button', { name: 'Réduire la liste' })).toBeVisible();
+  const side = page.getByRole('button', { name: /^Annexes et événements.*6 quêtes en cours/ });
+  await expect(side).toHaveAttribute('aria-expanded', 'false');
+  await side.click(); // open: the rows carry the count, not the header
+  await expect(page.getByRole('link', { name: /^Almanax.*6 quêtes en cours/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Annexes et événements/ })).not.toContainText('●');
+  expectNoErrors(errors);
+});
+
 test('quest drawer: each soul of « L\'éternelle moisson » opens its monster sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

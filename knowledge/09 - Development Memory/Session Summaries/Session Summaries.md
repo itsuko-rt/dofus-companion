@@ -3,6 +3,7 @@
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
 - [[2026-12-01 In-progress count per region]]
+- [[2026-12-01 In-progress count on closed groups]]
 - [[2026-12-01 Next step on the Dofus cards]]
 - [[2026-12-01 In-progress quests in the tracker]]
 - [[2026-12-01 Next Dofus step on the home page]]

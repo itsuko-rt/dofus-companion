@@ -209,12 +209,16 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
     if (!rs.length) return null;
     const open = !prefs.closedGroups.includes(g.id) || rs.some((r) => r.id === region);
     const counts = rs.every((r) => 'done' in r) ? (rs as RegionSummary[]) : null;
+    // a closed group hides its rows' « ● N »: the header carries their sum
+    const active = open ? 0 : rs.reduce((s, r) => s + (activeByRegion.get(r.id) ?? 0), 0);
+    const activeLabel = `${active} quête${active > 1 ? 's' : ''} en cours`;
     return (
       <section key={g.id}>
         <button aria-expanded={open} onClick={() => setPrefs({ closedGroups: open ? [...prefs.closedGroups, g.id] : prefs.closedGroups.filter((x) => x !== g.id) })}
           className="flex w-full items-center gap-1.5 rounded-md px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-faint hover:text-text">
           {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
           <span className="flex-1">{g.label}</span>
+          {active > 0 && <span className="font-normal normal-case tabular-nums text-info" title={activeLabel}><span aria-hidden>● {active}</span><span className="sr-only">, {activeLabel}</span></span>}
           {counts && <span className="font-normal normal-case tabular-nums">{counts.reduce((s, r) => s + r.done, 0)}/{counts.reduce((s, r) => s + r.total, 0)}</span>}
         </button>
         {open && <div className="mt-1 flex flex-col gap-0.5">{rs.map((r) => <RegionRow key={r.id} r={r} current={r.id === region} recommended={'done' in r && isRecommended(r, level)} active={activeByRegion.get(r.id)} />)}</div>}
