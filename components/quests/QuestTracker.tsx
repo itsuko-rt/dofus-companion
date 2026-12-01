@@ -11,6 +11,7 @@ import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import FlowCanvas from '../FlowCanvas';
 import { Button, ProgressBar, STATUS } from '../ui';
+import { LevelInput } from '../LevelInput';
 import type { Mark } from '../useCharacter';
 import QuestDrawer from './QuestDrawer';
 import { questHref, regionPath } from './NextSteps';
@@ -316,7 +317,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
           </button>
           <div id="quest-filters" className={`${filtersOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:flex sm:w-auto sm:flex-1`}>
           <label className="flex items-center gap-1.5 text-sm text-muted">Niveau
-            <input type="number" min={1} max={200} value={level} onChange={(e) => ch.setLevel(Number(e.target.value))} className={`${field} w-16`} />
+            <LevelInput value={level} onLevel={ch.setLevel} className={`${field} w-16`} />
           </label>
           <label className="flex items-center gap-1.5 text-sm text-muted"><span className="sr-only">Classe</span>
             <select value={breed?.id ?? ''} onChange={(e) => ch.setProfile({ breed: e.target.value ? Number(e.target.value) : undefined })} className={field}>

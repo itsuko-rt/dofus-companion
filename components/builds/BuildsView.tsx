@@ -5,6 +5,7 @@ import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Info, Sh
 import type { Element } from '../../src/spells.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, ButtonLink, Card, ElementTag, EmptyState, PageHero, SECTION, Term } from '../ui';
+import { LevelInput } from '../LevelInput';
 import { PLAYSTYLES, useCharacter } from '../useCharacter';
 
 interface ApiItem { id: number; name: string; type: string | null; level: number; set: string | null; effects: (string | null)[] }
@@ -175,7 +176,7 @@ export default function BuildsView() {
             </select>
           </label>
           <label className="text-xs text-muted">Niveau
-            <input type="number" min={1} max={200} className={`${control} mt-1 w-full`} value={lvl} onChange={(e) => setLevel(Math.min(200, Math.max(1, Number(e.target.value) || 1)))} />
+            <LevelInput className={`${control} mt-1 w-full`} value={lvl} onLevel={setLevel} />
           </label>
           <label className="text-xs text-muted">Élément
             <select className={`${control} mt-1 w-full`} value={element} onChange={(e) => setElement(e.target.value as Element | 'all')}>

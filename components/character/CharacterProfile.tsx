@@ -5,6 +5,7 @@ import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { ELEMENTS, type Element } from '../../src/spells.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Card, PageHero, SECTION, SectionTitle, Term } from '../ui';
+import { LevelInput } from '../LevelInput';
 import { PLAYSTYLES, exportBackup, importBackup, useCharacter, type Playstyle } from '../useCharacter';
 import Onboarding from './Onboarding';
 
@@ -97,7 +98,7 @@ export default function CharacterProfile() {
               </select>
             </label>
             <label className="text-sm text-muted">Niveau
-              <input type="number" min={1} max={200} className={field} value={c.level} onChange={(e) => ch.setLevel(Number(e.target.value))} />
+              <LevelInput className={field} value={c.level} onLevel={ch.setLevel} />
             </label>
             <label className="text-sm text-muted">Élément
               <select className={field} value={c.element ?? ''} onChange={(e) => ch.setInfo({ element: (e.target.value || undefined) as Element | undefined })}>

@@ -6,6 +6,7 @@ import type { RenderedEffect } from '../src/effects.ts';
 import { ELEMENTS, classStates, gradeAt, spellElements, type Element } from '../src/spells.ts';
 import { useCharacter } from './useCharacter';
 import { ELEMENT_CLASS, PageHero } from './ui';
+import { LevelInput } from './LevelInput';
 import { SUPPORTED_BREEDS } from './breeds';
 
 const ELEMENT_STYLE = ELEMENT_CLASS;
@@ -36,7 +37,7 @@ export default function SpellGuide({ data, extras }: { data: ClassData; extras?:
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <label className="flex items-center gap-2 text-xs text-muted">
             Mon niveau
-            <input type="number" min={1} max={200} value={level} onChange={(e) => ch.setLevel(Number(e.target.value))}
+            <LevelInput value={level} onLevel={ch.setLevel}
               className="w-16 rounded border border-line bg-bg px-1.5 py-1 text-sm text-text" />
             <span>{unlocked}/{data.spells.length} sorts obtenus</span>
           </label>

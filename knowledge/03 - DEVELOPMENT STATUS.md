@@ -12,7 +12,7 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | Check | Result | When |
 |---|---|---|
 | `npm run typecheck` | clean | 2026-11-30 |
-| `npm test` | 141/141 (with the level-field test, on `agent/2026-12-01-level-field-idle-cancel`) | 2026-12-01 |
+| `npm test` | 141/141 (with the level-field test, on `agent/2026-12-01-level-fields-typing`) | 2026-12-01 |
 | E2E (Playwright, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
 | Production build | OK | 2026-11-30 |
 

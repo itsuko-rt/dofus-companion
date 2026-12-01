@@ -5,6 +5,7 @@ import type { Element } from '../../src/spells.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import ClassCard from './ClassCard';
 import { Button, ELEMENT_CLASS } from '../ui';
+import { LevelInput } from '../LevelInput';
 import { PLAYSTYLES, useCharacter, type Playstyle } from '../useCharacter';
 
 const ELEMENT_HELP: Record<Exclude<Element, 'Neutre'>, string> = {
@@ -69,7 +70,7 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
           <p className="mb-4 text-sm text-muted">Il sert à vous proposer les quêtes et l’équipement adaptés. Vous débutez ? Laissez 1.</p>
           <div className="flex items-center gap-4">
             <input type="range" min={1} max={200} value={level} onChange={(e) => setLevel(Number(e.target.value))} className="flex-1 accent-[var(--color-accent)]" aria-label="Niveau" />
-            <input type="number" min={1} max={200} value={level} onChange={(e) => setLevel(Math.min(200, Math.max(1, Number(e.target.value) || 1)))}
+            <LevelInput value={level} onLevel={setLevel}
               className="w-20 rounded-lg border border-line bg-bg px-3 py-2 text-center text-lg font-semibold" aria-label="Niveau (nombre)" />
           </div>
         </div>
