@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Map OU choice opens drawer]]
 - [[2026-12-01 Quest map hidden first load crash]]
 - [[2026-12-01 OU choice branch pick]]
 - [[2026-12-01 Copy quest link]]

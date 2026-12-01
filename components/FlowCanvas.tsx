@@ -182,6 +182,8 @@ export default function FlowCanvas(p: Props) {
   // Frame the first chains (lowest level) at a readable zoom instead of shrinking the whole region.
   const fit = useMemo(() => {
     if (fitIds?.length) return fitIds.filter((id) => layout.pos.has(id));
+    // a deep link: the initial fitView frames that quest (it ran after CenterOn and sent the map back to the first chain)
+    if (centerOn && layout.pos.has(centerOn)) return [centerOn];
     // the start of the first chain (top-left), so a 200-quest region still opens at a readable zoom
     const first = layout.chains[0];
     if (!first) return [];
@@ -190,7 +192,7 @@ export default function FlowCanvas(p: Props) {
     const start = placed.filter((n) => layout.pos.get(n)!.x < left + 900)
       .sort((a, b) => layout.pos.get(a)!.y - layout.pos.get(b)!.y || layout.pos.get(a)!.x - layout.pos.get(b)!.x).slice(0, 6);
     return first.nodes.length <= 24 ? [`chain:${first.id}`, ...layout.chains.slice(1, 3).map((c) => `chain:${c.id}`)] : start;
-  }, [fitIds, layout]);
+  }, [fitIds, layout, centerOn]);
 
   return (
     <ReactFlow

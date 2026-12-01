@@ -32,7 +32,7 @@ Built and tested, on `agent/continuous` unless the commit is older. Read this be
 |---|---|---|
 | One page per region (`/progression/quetes/<slug>`), chains drawn top to bottom, a chain folds by clicking its title | map | `1ab8c09` |
 | Click opens the drawer; right click done / not done; Shift or Ctrl + right click done with all prerequisites; Ctrl + Z undo; « Aide » box lists these | map | `1ab8c09` |
-| Deep link `#quest:<id>` opens the drawer on the right region, map centred | map | `0f9d234` |
+| Deep link `#quest:<id>` opens the drawer on the right region, map centred (the initial framing targets the quest since run 68; before, it overrode the centring) | map | `0f9d234`, run 68 |
 | Quest search across all regions | map toolbar | `1c8b1c3` |
 | Filters: level, class, status, « Masquer les terminées », « Jusqu’à mon niveau »; folded « Filtres » button on phones counts the active ones | map toolbar | `1ab8c09`, `72db524` |
 | Guide filter « Avec guide (n) / Sans guide (n) » | map toolbar | `3553eef` ([[2026-12-01 Quest guide filter]]) |
@@ -44,6 +44,7 @@ Built and tested, on `agent/continuous` unless the commit is older. Read this be
 | Region list in the static HTML; compact graph download | page load | `f702b3a`, `fc8e646`, `3c66e30` |
 | Buttons: « J’ai terminé », « Je l’ai commencée », « Terminer avec ses prérequis », « Annuler » | drawer | `1c8b1c3`, `0f9d234`, `1ab8c09` |
 | « Terminer avec ses prérequis » at a « OU » choice: one select per open choice on the way picks the branch marked done (first option by default); « Il reste N étapes » follows the pick; undo unchanged | drawer | run 66 ([[2026-12-01 OU choice branch pick]]) |
+| Map Shift / Ctrl + right click on a quest whose way crosses an open « OU » choice opens the drawer (branch picker) instead of marking the first option; « Aide » says so | map | run 68 ([[2026-12-01 Map OU choice opens drawer]]) |
 | « Copier le lien »: copies the `#quest:<id>` address of the quest's region page (quests only, not achievements) | drawer | run 65 ([[2026-12-01 Copy quest link]]) |
 | Description, start NPC and zone, objectives, rewards (items, titles, emotes, ornaments linked) | drawer | `2cfed11`, `be3900e`, `4b50465` |
 | Objective monsters and items link to their sheets; « Où trouver » with zones, dungeon of a boss, race when no zone | drawer | `013ef54`, `7cf52ac`, `7a353f8` |

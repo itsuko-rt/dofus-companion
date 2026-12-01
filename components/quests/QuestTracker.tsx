@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import { REGION_GROUPS, completionLabel, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
-import { focusView, preds, prerequisitesToComplete } from '../../src/views.ts';
+import { focusView, preds, prerequisitesToComplete, wayToComplete } from '../../src/views.ts';
 import { nodeName, type GNode, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
@@ -287,8 +287,11 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
       setUndo({ label, ...before });
     }
   };
-  const toggleDone = (id: string, withPrerequisites: boolean) =>
+  const toggleDone = (id: string, withPrerequisites: boolean) => {
+    // a « OU » choice on the way: open the drawer, where the player picks the branch, instead of guessing the first one
+    if (withPrerequisites && wayToComplete(graph, id, ch.progress.done).choices.length) { setSelected(id); return; }
     mark(id, withPrerequisites ? 'with-prerequisites' : status(id) === 'done' ? null : 'done');
+  };
   const sel = selected ? graph.nodes.get(selected) : undefined;
   const pct = completionLabel(totals.done, totals.total);
   const breed = SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed);
@@ -450,7 +453,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               <ul className="flex flex-col gap-1 text-muted">
                 <li><b className="text-text">Clic</b> : détails de la quête</li>
                 <li><b className="text-text">Clic droit</b> : terminée / pas terminée</li>
-                <li><b className="text-text">Maj ou Ctrl + clic droit</b> : terminer avec tous ses prérequis</li>
+                <li><b className="text-text">Maj ou Ctrl + clic droit</b> : terminer avec tous ses prérequis (s’il faut choisir une branche « OU », la fiche s’ouvre pour la choisir)</li>
                 <li><b className="text-text">Ctrl + Z</b> : annuler la dernière action</li>
                 <li>Chaque cadre est une chaîne de quêtes, à lire de haut en bas. Cliquez son titre pour la replier.</li>
               </ul>

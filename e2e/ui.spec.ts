@@ -387,6 +387,21 @@ test('quest drawer: « Terminer avec ses prérequis » marks the branch picked a
   expectNoErrors(errors);
 });
 
+test('quest map: Shift + right click on a quest behind a « OU » choice opens its drawer instead of marking the first branch', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Shift + right click needs a mouse and a keyboard');
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/27#quest:1317'); // the deep link centres the map on « Malédiction ! »
+  await expect(page.getByTestId('way-choices')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('rf__node-quest:1317')).toBeInViewport();
+  await page.locator('aside[role="dialog"]').getByRole('button', { name: 'Fermer' }).click();
+  await expect(page.getByTestId('way-choices')).toBeHidden();
+  await page.getByTestId('rf__node-quest:1317').click({ button: 'right', modifiers: ['Shift'] });
+  await expect(page.getByTestId('way-choices')).toBeVisible();
+  expect((await localStore(page)).characters[0]?.done ?? []).toEqual([]);
+  expectNoErrors(errors);
+});
+
 test('quest tracker: the « En cours » list opens each quest marked in progress, in its own region', async ({ page, isMobile }) => {
   const errors = collectErrors(page);
   await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
