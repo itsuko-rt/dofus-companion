@@ -12,7 +12,7 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | Check | Result | When |
 |---|---|---|
 | `npm run typecheck` | clean | 2026-11-30 |
-| `npm test` | 146/146 (with the quest-target link tests, on `agent/2026-12-01-quest-target-links`) | 2026-12-01 |
+| `npm test` | 146/146 (on `agent/continuous`; E2E 74 passed, 1 skipped) | 2026-12-01 |
 | E2E (Playwright, desktop and mobile) | 72 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
 | Production build | OK | 2026-11-30 |
 

@@ -3,6 +3,7 @@ import SourceLabel from '../professions/SourceLabel';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { objectiveTargets } from '../../src/objective-targets.ts';
+import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { BookOpen, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
@@ -192,7 +193,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
           <ul className="flex flex-wrap gap-1.5 text-sm">
             {rewards.some((r) => r.xp) && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Expérience</li>}
             {rewards.some((r) => r.kamas) && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Kamas</li>}
-            {rewardItems.map((it, i) => <li key={i} className="rounded-sm bg-surface-2 px-2.5 py-1">{it.qty > 1 ? `${it.qty} × ` : ''}{it.name ?? `objet n°${it.id}`}</li>)}
+            {rewardItems.map((it, i) => <li key={i} className="rounded-sm bg-surface-2 px-2.5 py-1">{it.qty > 1 ? `${it.qty} × ` : ''}{it.name ? <Link href={encyHref('item', it.id, it.name)} prefetch={false} className="hover:text-accent hover:underline">{it.name}</Link> : `objet n°${it.id}`}</li>)}
             {rewards.flatMap((r) => r.spells).map((sp, i) => <li key={`s${i}`} className="rounded-sm bg-check/15 px-2.5 py-1 text-check">Sort : {sp}</li>)}
             {rewards.reduce((n, r) => n + r.titles, 0) > 0 && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Titre</li>}
             {rewards.reduce((n, r) => n + r.emotes, 0) > 0 && <li className="rounded-sm bg-surface-2 px-2.5 py-1">Attitude</li>}

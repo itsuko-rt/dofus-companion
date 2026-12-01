@@ -183,11 +183,11 @@ export function AchievementDetails({ a, p, display, root, where, ctx, onClose, i
   const confirm = (how: 'manual' | 'objectives') =>
     ctx.setMark(`ach:${a.id}`, 'done', 'manual', how === 'objectives' ? `« ${a.name} » confirmé (objectifs remplis)` : `« ${a.name} » marqué obtenu`);
   const r = a.rewards;
-  const rewards: { icon: LucideIcon; text: string; sub: string; main?: boolean }[] = [
+  const rewards: { icon: LucideIcon; text: string; sub: string; main?: boolean; href?: string }[] = [
     { icon: Trophy, text: `${a.points} points`, sub: 'de succès', main: true },
     ...(r ? [
       r.xp && { icon: Sparkles, text: 'Expérience', sub: 'selon le niveau' }, r.kamas && { icon: Coins, text: 'Kamas', sub: 'selon le niveau' },
-      ...r.items.map((it) => ({ icon: Gift, text: it.name ?? `objet n°${it.id}`, sub: it.qty > 1 ? `× ${it.qty}` : 'objet' })),
+      ...r.items.map((it) => ({ icon: Gift, text: it.name ?? `objet n°${it.id}`, sub: it.qty > 1 ? `× ${it.qty}` : 'objet', href: it.name ? encyHref('item', it.id, it.name) : undefined })),
       r.titles > 0 && { icon: Star, text: 'Titre', sub: 'cosmétique' }, r.ornaments > 0 && { icon: Star, text: 'Ornement', sub: 'cosmétique' },
       r.emotes > 0 && { icon: Star, text: 'Attitude', sub: 'cosmétique' }, r.spells > 0 && { icon: Star, text: 'Sort', sub: 'nouveau sort' },
     ] : []).filter((x): x is { icon: LucideIcon; text: string; sub: string } => !!x),
@@ -311,10 +311,10 @@ export function AchievementDetails({ a, p, display, root, where, ctx, onClose, i
         <section>
           <h4 className={`${h4} mb-2.5`}>Récompenses</h4>
           <ul className="grid grid-cols-2 gap-1.5">
-            {rewards.map(({ icon: I, text, sub, main }) => (
+            {rewards.map(({ icon: I, text, sub, main, href }) => (
               <li key={text} className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-2 ${main ? 'border-accent/45 bg-accent/10' : 'border-line/80 bg-surface/60'}`}>
                 <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${main ? 'bg-accent text-parchment' : 'bg-surface-2 text-accent'}`}><I size={15} aria-hidden /></span>
-                <span className="min-w-0 leading-tight"><span className="line-clamp-2 font-medium" title={text}>{text}</span><span className="block text-[11px] text-faint">{sub}</span></span>
+                <span className="min-w-0 leading-tight">{href ? <Link href={href} prefetch={false} className="line-clamp-2 font-medium hover:text-accent hover:underline" title={text}>{text}</Link> : <span className="line-clamp-2 font-medium" title={text}>{text}</span>}<span className="block text-[11px] text-faint">{sub}</span></span>
               </li>
             ))}
           </ul>

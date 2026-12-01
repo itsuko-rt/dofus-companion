@@ -226,6 +226,14 @@ test('quest drawer shows where objective monsters live and where items come from
   expectNoErrors(errors);
 });
 
+test('quest drawer: reward items open their item sheet', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/9#quest:1728'); // On se calme
+  await expect(page.getByRole('link', { name: 'La Grosse Évasion', exact: true })).toHaveAttribute('href', /^\/encyclopedie\/objet\/17854-/, { timeout: 20_000 });
+  expectNoErrors(errors);
+});
+
 test('quest drawer: each soul of « L\'éternelle moisson » opens its monster sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
