@@ -25,6 +25,35 @@ verification: VERIFIED
 
 **Start conditions:** each quest's `startCriterion` uses codes such as `PL` (level), `Qf` (quest done), `Qa` (quest active), `OA` (achievement). Meanings: [[Game Mechanics#Condition codes]].
 
+## What the quest menu does (inventory, 2026-12-01)
+Built and tested, on `agent/continuous` unless the commit is older. Read this before proposing quest-menu work: every row below already exists. Map = `components/quests/QuestTracker.tsx`, drawer = `components/quests/QuestDrawer.tsx`.
+
+| Feature | Where | Since |
+|---|---|---|
+| One page per region (`/progression/quetes/<slug>`), chains drawn top to bottom, a chain folds by clicking its title | map | `1ab8c09` |
+| Click opens the drawer; right click done / not done; Shift or Ctrl + right click done with all prerequisites; Ctrl + Z undo; « Aide » box lists these | map | `1ab8c09` |
+| Deep link `#quest:<id>` opens the drawer on the right region, map centred | map | `0f9d234` |
+| Quest search across all regions | map toolbar | `1c8b1c3` |
+| Filters: level, class, status, « Masquer les terminées », « Jusqu’à mon niveau »; folded « Filtres » button on phones counts the active ones | map toolbar | `1ab8c09`, `72db524` |
+| Guide filter « Avec guide (n) / Sans guide (n) » | map toolbar | `3553eef` ([[2026-12-01 Quest guide filter]]) |
+| Notice + « Réinitialiser les filtres » when the filters grey out the whole region | map | `8737ef1` |
+| « Tout ce qui mène à … » chain view (focus), exclusive alternatives shown | map | `1ab8c09`, `c5d1c0a` |
+| Class quests box; other classes' quests hidden; global progress bar | sidebar | `44c8c4d` (progress bar `0f9d234`) |
+| « En cours · N » box (quests marked started), count per region row and per closed group | sidebar | `5e0eb74`, `37e7462`, `eb33c9d` |
+| Recommended regions for the character's level, named with links | sidebar | `9cf9fdd`, `6f62921`, `e7743f9` |
+| Region list in the static HTML; compact graph download | page load | `f702b3a`, `fc8e646`, `3c66e30` |
+| Buttons: « J’ai terminé », « Je l’ai commencée », « Terminer avec ses prérequis », « Annuler » | drawer | `1c8b1c3`, `0f9d234`, `1ab8c09` |
+| Description, start NPC and zone, objectives, rewards (items, titles, emotes, ornaments linked) | drawer | `2cfed11`, `be3900e`, `4b50465` |
+| Objective monsters and items link to their sheets; « Où trouver » with zones, dungeon of a boss, race when no zone | drawer | `013ef54`, `7cf52ac`, `7a353f8` |
+| « Pour la débloquer » and, when locked, « Il reste N étapes … À faire dès maintenant » | drawer | `92c129b` |
+| DPLN guide link (or calendar page for Almanax offerings, or « no guide »), placed after the unlock block, with « vérifié le <date> » from `checkedAt` | drawer | `2cfed11`, `b938667`, `75f088a`, `a2aad8a` |
+| « Ensuite, vous pourrez faire » (no quests it closes) and « Pendant cette quête » | drawer | `240b2d4`, `21f96f9` |
+| « Nouvelles quêtes débloquées » after marking done | drawer | `2cfed11` |
+| Twin quests told apart (« Une seule des deux peut être faite ») | drawer | `497796f` |
+| Almanax offering: today or the next day it is asked | drawer | `0b1d580` |
+| Full screen on phones; WCAG AA text on the parchment | drawer | `3dae54e`, `7b05693` |
+| Locked quest's first doable step also on the home « Prochain Dofus » and the Dofus page | home, `/progression/dofus` | `a76bd6d`, `9bb1868` |
+
 ## Class-specific quests (VERIFIED, 3.7.14.18, checked 2026-11-20)
 40 quests have a class condition (`PG=<breed id>`). Every one of the 19 classes has:
 - an Astrub class quest (level 12–20, after "Conseil de classe", 2009);
@@ -81,5 +110,5 @@ Measured on 3.7.14.18 and the sitemap cached on 2026-12-01 ([[2026-12-01 DPLN co
 
 **Known limits** (`docs/RAPPORT_SUIVI_QUETES.md` §4):
 - Frigost and Vulkania chains are very wide;
-- the 390 Almanax quests aren't linked to dates;
+- the 390 Almanax quests aren't linked to dates (OUTDATED since 2026-12-01: the 373 offerings show their next day, `0b1d580`; the 14 second quests of a day are linked from the home card);
 - "one of" prerequisites can't be auto-ticked.
