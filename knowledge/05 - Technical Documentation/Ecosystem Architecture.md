@@ -59,6 +59,9 @@ See [[Companion Window]] and [[ADR-0008 Companion window in the browser]].
 - The Succès page accepts `&a=<id>` to open one achievement.
 - Names on the level page link to the sheets.
 - The menu entry « Cartes » became « Encyclopédie », which links to `/carte`.
+- On the agent branches of 2026-12-01 (not merged):
+  - Équipement cards link to the item, set and ingredient sheets.
+  - Every « butin : » monster links to its monster sheet (`SourceLabel`, so on the professions, workshop, equipment, quest drawer and Almanax). `DropSource` carries `monsterId` for that.
 
 ## Not built, and why
 See the « Do not build » list in [[Competitor Analysis]]: prices, breaking and runes, the profession XP formula ([[ADR-0007 Profession XP comes from the player's screen]]), breeding, maps, multi-account tools.

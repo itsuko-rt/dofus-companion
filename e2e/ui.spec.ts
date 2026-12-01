@@ -221,6 +221,8 @@ test('quest drawer shows where objective monsters live and where items come from
   await expect(page.getByRole('heading', { name: 'Où trouver' })).toBeVisible();
   await expect(page.getByText(/vit en Champs de Cania/)).toBeVisible();
   await expect(page.getByText(/butin : Sanglier agressif/)).toBeVisible();
+  // the dropping monster opens its encyclopaedia sheet
+  await expect(page.getByRole('link', { name: 'Sanglier agressif' }).first()).toHaveAttribute('href', /^\/encyclopedie\/monstre\/\d+-sanglier-agressif$/);
   expectNoErrors(errors);
 });
 

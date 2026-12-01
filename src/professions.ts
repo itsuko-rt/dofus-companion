@@ -60,10 +60,10 @@ export function itemSources(db: import('node:sqlite').DatabaseSync, path: string
   const { gathered: gatheredBy, crafted: craftedBy } = by;
   // monsters dropping an item (game files, scripts/creatures-import.ts)
   const dropQuery = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'monster_drop'").get()
-    ? db.prepare('SELECT m.name, d.chances, d.criterion FROM monster_drop d JOIN monster m ON m.id = d.monster_id WHERE d.item_id = ?') : null;
+    ? db.prepare('SELECT m.id, m.name, d.chances, d.criterion FROM monster_drop d JOIN monster m ON m.id = d.monster_id WHERE d.item_id = ?') : null;
   const drops = (id: number): DropSource[] => !dropQuery ? [] : (dropQuery.all(id) as Record<string, any>[]).map((r) => {
     const c = (JSON.parse(r.chances) as (number | null)[]).filter((x): x is number => x != null);
-    return { monster: r.name as string, min: c.length ? Math.min(...c) : 0, max: c.length ? Math.max(...c) : 0, conditional: !!r.criterion };
+    return { monsterId: r.id as number, monster: r.name as string, min: c.length ? Math.min(...c) : 0, max: c.length ? Math.max(...c) : 0, conditional: !!r.criterion };
   }).sort((a, b) => b.max - a.max || a.monster.localeCompare(b.monster, 'fr')).slice(0, 3);
   return (id: number): IngredientSource => {
     const g = gatheredBy.get(id);
