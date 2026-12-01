@@ -10,20 +10,22 @@ type: technical
 |---|---|---|
 | `GET /api/graph` | — (nodes, categories, `dofusQuests`, and since 2026-12-01 `guidedQuests`: quest ids with a tutorial of their own, about 20 KB of the 871 KB) | static (built once) |
 | `GET /api/graph/compact` | — (the same data for the browser: nodes as rows per kind, ids rebuilt from kind and refId, `src/graph-wire.ts`; 103 KB gzip instead of 135 KB) | static (built once) |
-| `GET /api/quests/:id` | numeric id | `max-age=3600` |
-| `GET /api/achievements?categories=1,2` | positive integers, at most 200 | `max-age=3600` |
-| `GET /api/achievements?ids=10,11` | positive integers, at most 100; rows returned in the order given (recommendations, deep links) | `max-age=3600` |
-| `GET /api/achievements/search?q=` | text, trimmed to 80 characters, at least 2; accent-insensitive; matches name, dungeon, objective text, category, description; at most 40 results, each with what matched and the full row | `max-age=3600` |
+| `GET /api/quests/:id` | numeric id | `no-cache` + ETag (see below) |
+| `GET /api/achievements?categories=1,2` | positive integers, at most 200 | `no-cache` + ETag (see below) |
+| `GET /api/achievements?ids=10,11` | positive integers, at most 100; rows returned in the order given (recommendations, deep links) | `no-cache` + ETag (see below) |
+| `GET /api/achievements/search?q=` | text, trimmed to 80 characters, at least 2; accent-insensitive; matches name, dungeon, objective text, category, description; at most 40 results, each with what matched and the full row | `no-cache` + ETag (see below) |
 | `GET /api/achievements/objectives` | — | static |
-| `GET /api/encyclopedie/search?q=&kind=` | text trimmed to 80 characters, at least 2; `kind` one of item, monster, dungeon, zone, set (400 otherwise); at most 30 results | `max-age=3600` |
-| `GET /api/atelier?lines=id:qty,…&sub=1` | at most 100 lines, quantities 1–100,000, malformed parts ignored; resources and intermediate crafts from the game recipes | `max-age=3600` |
+| `GET /api/encyclopedie/search?q=&kind=` | text trimmed to 80 characters, at least 2; `kind` one of item, monster, dungeon, zone, set (400 otherwise); at most 30 results | `no-cache` + ETag (see below) |
+| `GET /api/atelier?lines=id:qty,…&sub=1` | at most 100 lines, quantities 1–100,000, malformed parts ignored; resources and intermediate crafts from the game recipes | `no-cache` + ETag (see below) |
 | `GET /api/compagnon/titres` | — ; `{ version, names }`: quest and achievement category, area and subarea names, for the Windows companion's evidence rules | static (built once) |
-| `GET /api/compagnon[?guide=<slug>]` | slug `[a-z0-9-]{1,80}` (400 otherwise, 404 unknown); guide list or one guide's steps | `max-age=3600` |
+| `GET /api/compagnon[?guide=<slug>]` | slug `[a-z0-9-]{1,80}` (400 otherwise, 404 unknown); guide list or one guide's steps | `no-cache` + ETag (see below) |
 
-Achievement rows (since 2026-11-21): each objective may carry `place` (`kind` monster, zone or dungeon; `level` range; `zones`), from an exact name match in the game's monster, zone and dungeon tables; `dofus` is a list of `{ name, slug }` (slug of `/guides/dofus/<slug>`). The page adds `v=2` to these URLs so a browser never reuses a cached response of the former shape.
-| `GET /api/items/search?q=&type=&min=&max=` | text (60 characters), integers | `max-age=3600` |
-| `GET /api/professions/:slug` | `[a-z-]{2,40}` | `max-age=3600` |
+Achievement rows (since 2026-11-21): each objective may carry `place` (`kind` monster, zone or dungeon; `level` range; `zones`), from an exact name match in the game's monster, zone and dungeon tables; `dofus` is a list of `{ name, slug }` (slug of `/guides/dofus/<slug>`). (The page added `v=2` to these URLs until 2026-12-01; the ETag below now covers a payload change.)
+| `GET /api/items/search?q=&type=&min=&max=` | text (60 characters), integers | `no-cache` + ETag (see below) |
+| `GET /api/professions/:slug` | `[a-z-]{2,40}` | `no-cache` + ETag (see below) |
 | `GET /api/builds?breed=9` | class from an allow-list | upstream cached 1 h (see [[Integrations]]) |
+
+Game-data cache (since 2026-12-01, [[ADR-0017 Game-data answers are revalidated with an ETag]]): the dynamic routes above answer through `gameJson` in `src/load.ts` with `Cache-Control: public, no-cache` and an ETag made of the game database's file name, modification time and size and the server's start time. The browser keeps each answer and asks again every time: a bodiless 304 while nothing changed, the new answer right after a re-import or a restart (before, `max-age=3600` could show old DPLN guide links for an hour). `/api/graph` and `/api/graph/compact` are unchanged: built once per `next build`, so a re-import needs a rebuild for them and for the static pages, as before.
 
 ## Accounts (`/api/auth/:action`)
 Every POST requires a same-origin request. Bodies are JSON, at most 16 KB.

@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Game-data cache revalidation]]
 - [[2026-12-01 DPLN coverage closed]]
 - [[2026-12-01 Quest drawer unlocated monsters]]
 - [[2026-12-01 Primary button hover contrast]]

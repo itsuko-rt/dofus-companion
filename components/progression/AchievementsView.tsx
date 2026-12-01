@@ -35,13 +35,11 @@ const pctOf = (done: number, total: number) => {
 };
 
 // responses cached for the page's lifetime: going back to a category or a search is instant.
-// API_V changes with the payload shape: browsers keep these responses an hour (max-age), a new page must not read old ones
-const API_V = 'v=2';
 const listCache = new Map<string, Promise<AchievementInfo[]>>();
 const fetchList = (qs: string) => {
   let p = listCache.get(qs);
   if (!p) {
-    p = fetch(`/api/achievements?${qs}&${API_V}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))).then((d: { achievements: AchievementInfo[] }) => d.achievements);
+    p = fetch(`/api/achievements?${qs}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))).then((d: { achievements: AchievementInfo[] }) => d.achievements);
     p.catch(() => listCache.delete(qs));
     listCache.set(qs, p);
   }
@@ -52,7 +50,7 @@ const searchCache = new Map<string, Promise<Hit[]>>();
 const fetchSearch = (q: string) => {
   let p = searchCache.get(q);
   if (!p) {
-    p = fetch(`/api/achievements/search?q=${encodeURIComponent(q)}&${API_V}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))).then((d: { results: Hit[] }) => d.results);
+    p = fetch(`/api/achievements/search?q=${encodeURIComponent(q)}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))).then((d: { results: Hit[] }) => d.results);
     p.catch(() => searchCache.delete(q));
     searchCache.set(q, p);
   }

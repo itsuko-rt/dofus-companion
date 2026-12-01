@@ -211,3 +211,19 @@ test('achievement link from another page opens it; its dungeon row leads to the 
   await expect(page.getByRole('heading', { level: 1, name: 'Crypte de Kardorim' })).toBeVisible();
   if (isMobile) expect(await noOverflow(page)).toBe(true);
 });
+
+test('game-data answers: the browser revalidates them, a 304 while the database is unchanged, a full answer for another version', async ({ request }) => {
+  const url = '/api/quests/18'; // a quest with a guide link
+  const first = await request.get(url);
+  expect(first.status()).toBe(200);
+  expect(first.headers()['cache-control']).toBe('public, no-cache');
+  const etag = first.headers()['etag'];
+  expect(etag).toMatch(/^"game-.+\.sqlite-/);
+  expect((await first.json()).guides.length).toBeGreaterThan(0);
+  expect((await request.get(url, { headers: { 'if-none-match': etag } })).status()).toBe(304);
+  // what a browser holding an answer from before a re-import sends: it gets the current one
+  const stale = await request.get(url, { headers: { 'if-none-match': '"game-0.sqlite-old"' } });
+  expect(stale.status()).toBe(200);
+  expect(stale.headers()['etag']).toBe(etag);
+  expect((await stale.json()).id).toBe(18);
+});

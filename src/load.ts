@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
+import { basename } from 'node:path';
 import { Graph, type GEdge, type NodeInput } from './graph.ts';
 import type { RenderedEffect } from './effects.ts';
 import { isMetaEffect, itemEffectText, type Item, type ItemEffect, type ItemSet } from './stats.ts';
@@ -21,6 +22,27 @@ export function latestDb(dir = 'data'): string | null {
   const dbs = files.filter((f) => /^game-[\d.]+\.sqlite$/.test(f))
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   return dbs.length ? `${dir}/${dbs.at(-1)}` : null;
+}
+
+// a restart may bring new code and a new payload shape for the same database
+const BOOT = Date.now().toString(36);
+
+/** Validator of game-data answers: changes when the database is re-imported (name, mtime, size) or the server restarts. */
+export function dataEtag(db: string | null, boot = BOOT): string {
+  const s = db ? statSync(db) : null;
+  return `"${s ? `${basename(db!)}-${s.mtimeMs.toString(36)}-${s.size.toString(36)}` : 'none'}-${boot}"`;
+}
+
+/**
+ * JSON answer of a game-data route. The browser keeps it but asks again each time (`no-cache` + ETag): unchanged data
+ * costs a bodiless 304 and no query, while a re-import shows at once instead of after max-age (stale guide links).
+ */
+export function gameJson(req: Request, db: string | null, body: () => unknown, boot?: string): Response {
+  const etag = dataEtag(db, boot);
+  const headers = { 'cache-control': 'public, no-cache', etag };
+  const sent = req.headers.get('if-none-match')?.split(',').map((t) => t.trim().replace(/^W\//, ''));
+  if (sent?.includes(etag) || sent?.includes('*')) return new Response(null, { status: 304, headers });
+  return Response.json(body(), { headers });
 }
 
 /**

@@ -127,7 +127,7 @@ Every character query filters on the session's user id (`src/server/auth.ts`). T
 | Permissions-Policy | camera=(), microphone=(), geolocation=() |
 | Strict-Transport-Security | only with an https `NEXT_PUBLIC_SITE_URL` (absent locally, by design) |
 | X-Powered-By | removed |
-| API cache | `no-store` on auth and character responses; public game data `max-age=3600` |
+| API cache | `no-store` on auth and character responses; public game data `no-cache` with an ETag tied to the game database (ADR-0017) |
 
 ## Dependencies
 - **`npm audit`:** 0 vulnerabilities, production and all.

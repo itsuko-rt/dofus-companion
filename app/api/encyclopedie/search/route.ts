@@ -1,4 +1,4 @@
-import { latestDb } from '../../../../src/load.ts';
+import { gameJson, latestDb } from '../../../../src/load.ts';
 import { searchEncyclopedia, type EncyKind } from '../../../../src/encyclopedia.ts';
 
 const KINDS = new Set<EncyKind>(['item', 'monster', 'dungeon', 'zone', 'set']);
@@ -10,6 +10,5 @@ export function GET(req: Request) {
   const q = (p.get('q') ?? '').trim().slice(0, 80);
   const kind = p.get('kind') as EncyKind | null;
   if (kind && !KINDS.has(kind)) return Response.json({ error: 'type inconnu' }, { status: 400 });
-  return Response.json({ results: q.length >= 2 ? searchEncyclopedia(db, q, kind ? [kind] : undefined) : [] },
-    { headers: { 'cache-control': 'public, max-age=3600' } });
+  return gameJson(req, db, () => ({ results: q.length >= 2 ? searchEncyclopedia(db, q, kind ? [kind] : undefined) : [] }));
 }
