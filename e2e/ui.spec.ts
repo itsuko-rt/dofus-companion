@@ -256,6 +256,9 @@ test('quest drawer: guide link says what kind of page it is, or that there is no
   await page.goto('/progression/quetes/31#quest:955'); // Offrande à Moomoo: the shared Almanax calendar page
   await expect(page.getByRole('link', { name: /Voir le calendrier de l’Almanax/ })).toHaveAttribute('href', 'https://www.dofuspourlesnoobs.com/calendrier-de-lalmanax.html', { timeout: 20_000 });
   await expect(page.getByText(/Pas de page pour cette offrande en particulier/)).toBeVisible();
+  // its day from the game calendar (entry 16, every 1 October), not a hard-coded year
+  await expect(page.getByTestId('offering-day')).toContainText(/(1 octobre \d{4}|d’aujourd’hui)/);
+  await expect(page.getByTestId('offering-day')).toContainText('Bonus du jour');
   await page.goto('/progression/quetes/9#quest:64'); // same title on DPLN
   await expect(page.getByRole('link', { name: /Lire le guide complet/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/page au titre identique/)).toBeVisible();

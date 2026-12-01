@@ -8,7 +8,7 @@ import SourceLabel from './professions/SourceLabel';
 import { Card, SectionTitle } from './ui';
 
 let cache: Promise<AlmanaxEntry[]> | null = null;
-const fetchAlmanax = () => (cache ??= fetch('/api/almanax').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
+export const fetchAlmanax = () => (cache ??= fetch('/api/almanax').then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
   .then((d: { entries: AlmanaxEntry[] }) => d.entries).catch((e) => { cache = null; throw e; }));
 
 const DAYS_AHEAD = 6;

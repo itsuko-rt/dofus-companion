@@ -1,11 +1,13 @@
 'use client';
 import SourceLabel from '../professions/SourceLabel';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { almanaxEntryOf, nextOfferingDay, parisDay, type AlmanaxEntry, type Day } from '../../src/almanax-shared.ts';
+import { fetchAlmanax } from '../AlmanaxCard';
 import { objectiveTargets } from '../../src/objective-targets.ts';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { cosmeticRewards, mergeCosmetics } from '../../src/rewards.ts';
-import { BookOpen, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
+import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
 import { describe } from '../../src/codes.ts';
@@ -35,6 +37,7 @@ function plain(a: Atom, g: Graph): { text: string; link?: string } {
     case 'Pa': return { text: a.op === '>' ? `Niveau d'alignement ${v + 1} ou plus` : `Niveau d'alignement ${v}` };
     case 'PG': return { text: `${a.op === '!' ? 'Ne pas être' : 'Être'} ${SUPPORTED_BREEDS.find((b) => b.id === v)?.name ?? `de la classe n°${v}`}` };
     case 'PZ': return { text: v === 1 ? 'Être abonné' : 'Ne pas être abonné' };
+    case 'Ad': return { text: 'Venir le jour de cette offrande dans l’Almanax (date ci-dessus)' };
     default: return { text: describe(a) };
   }
 }
@@ -46,6 +49,9 @@ function Objective({ text, hrefs }: { text: string; hrefs: Map<string, string> }
   if (i < 0) return <>{text}</>;
   return <>{text.slice(0, i)}<Link href={href!} prefetch={false} className="underline decoration-faint/60 underline-offset-2 hover:text-accent">{name}</Link>{text.slice(i + name!.length)}</>;
 }
+
+const longDate = (d: Day) => new Date(Date.UTC(d.year, d.month - 1, d.day))
+  .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const INTRO: Record<Status, string> = {
   done: 'Vous avez terminé cette quête.',
@@ -87,6 +93,14 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const calendar = guide?.status === 'auto_almanax_calendar';
   const targetHrefs = new Map([...(details?.targets.monsters ?? []), ...(details?.targets.items ?? [])].map((t) => [t.name, t.href]));
   const kind = node.kind === 'quest' ? 'Quête' : node.kind === 'achievement' ? 'Succès' : 'Donjon';
+  // « Offrande à … »: its `Ad=<id>` condition names the game calendar entry, which says on which day it is asked
+  const almanaxId = node.kind === 'quest' ? almanaxEntryOf(node.criterion) : null;
+  const [almanax, setAlmanax] = useState<AlmanaxEntry[] | null>(null);
+  useEffect(() => { if (almanaxId != null) fetchAlmanax().then(setAlmanax, () => {}); }, [almanaxId]);
+  const offering = almanaxId != null ? almanax?.find((e) => e.id === almanaxId) : undefined;
+  const today = useMemo(() => parisDay(), []);
+  const offeringDay = useMemo(() => (offering && almanax ? nextOfferingDay(almanax, offering.id, today) : null), [offering, almanax, today]);
+  const isToday = offeringDay?.day === today.day && offeringDay.month === today.month && offeringDay.year === today.year;
   const twin = node.start ? graph.edges.filter((e) => e.kind === 'excludes' && e.to === node.id).map((e) => graph.nodes.get(e.from)).find((t) => t?.start && t.label === node.label) : undefined;
 
   const row = (n: GNode) => {
@@ -147,6 +161,18 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
         <p className="mt-3 flex items-start gap-2 text-sm"><MapPin size={15} className="mt-0.5 shrink-0 text-accent" />
           <span>Pour commencer : parlez à <b className="font-medium">{details.start.npc ?? 'un PNJ'}</b>{details.start.zone ? <> ({details.start.zone})</> : null}.</span>
         </p>
+      )}
+
+      {offering && (
+        <div data-testid="offering-day" className="mt-3 flex items-start gap-2 text-sm"><CalendarDays size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+          <div>
+            <p>{isToday ? <>C’est l’offrande <b className="font-medium">d’aujourd’hui</b>.</>
+              : offeringDay ? <>Prochain jour de cette offrande : <b className="font-medium">{longDate(offeringDay)}</b>.</>
+              : 'Le calendrier du jeu ne lui donne aucun jour dans les quatre prochaines années.'}</p>
+            {offering.name && <p className="text-xs text-muted">Bonus du jour : {offering.name}{offering.description ? ` (${offering.description})` : ''}</p>}
+            <p className="text-[11px] text-faint">D’après le calendrier de l’Almanax des fichiers du jeu (jour de Paris).</p>
+          </div>
+        </div>
       )}
 
       <section className="mt-5">

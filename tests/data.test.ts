@@ -179,6 +179,26 @@ test('real data: Almanax offering of a day comes from the game calendar', { skip
   assert.ok(r.period.every((e) => e !== r.offering));
 });
 
+test('real data: each « Offrande à » quest names a calendar entry whose item its objective asks, and most get a day', { skip }, async () => {
+  const { loadAlmanax, loadQuestDetails } = await import('../src/load.ts');
+  const { almanaxEntryOf, nextOfferingDay } = await import('../src/almanax-shared.ts');
+  const entries = loadAlmanax(db!)!;
+  const { DatabaseSync } = await import('node:sqlite');
+  const g = new DatabaseSync(db!, { readOnly: true });
+  const quests = g.prepare("SELECT id, criterion_raw c FROM quest WHERE name LIKE 'Offrande à%'").all() as { id: number; c: string }[];
+  g.close();
+  assert.ok(quests.length > 300);
+  let dated = 0;
+  for (const q of quests) {
+    const e = entries.find((x) => x.id === almanaxEntryOf(q.c));
+    assert.ok(e, `quest ${q.id}: ${q.c}`);
+    const first = (loadQuestDetails(db!, q.id)!.steps[0].objectives as string[])[0].replace(/\s/g, '');
+    assert.ok(first.includes(`x${e.qty}${e.item.replace(/\s/g, '')}`), `quest ${q.id}: ${first} / ${e.qty} ${e.item}`);
+    if (nextOfferingDay(entries, e.id, { day: 1, month: 12, year: 2026 })) dated++;
+  }
+  assert.ok(dated >= quests.length - 5, `${dated}/${quests.length} offerings have a day`);
+});
+
 test('real data: game markup never reaches the Almanax bonus or quest objectives', { skip }, async () => {
   const { loadAlmanax, loadQuestDetails } = await import('../src/load.ts');
   const entries = loadAlmanax(db!)!;

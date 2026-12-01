@@ -18,6 +18,7 @@ verification: VERIFIED
 | Quests / steps / categories | 1,984 / 2,233 / 44 |
 | Graph nodes / edges | 5,050 / 5,607 (`requires` 4,427, `excludes` 236, `any_of` 228, `in_dungeon` 716) |
 | Quests whose conditions are fully interpreted | 1,363 / 1,984 |
+| « Offrande à … » condition `Ad=<n>` | VERIFIED 2026-12-01 (3.7.14.18): `n` is the id of an `almanax` calendar entry; for all 373 offerings the first objective asks that entry's quantity and item. The drawer shows the next day that entry is the day's own offering (`nextOfferingDay`, 4 years ahead): 371 get a day; Bryss (a season entry) and Yalpriaf (29 February: the 2028 one goes to an exact-year event entry, so its next day is 29 February 2032, past the window) get none in that window ([[2026-12-01 Almanax offering day]]) |
 | Quests with a Dofus Pour Les Noobs link (title match, ADR-0014) | 1,571 / 1,984 (1,554 / 1,594 outside the Almanax); plus 373 Almanax offerings linked to the calendar page (ADR-0015). The quest map's guide filter uses the same count (`guidedQuests` in `/api/graph`) |
 | Longest `requires` chain | starts at quest 55 "Entraînement avec Tarche" (see `data/report-3.7.14.18.json`) |
 

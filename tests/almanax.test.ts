@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, almanaxFor, parisDay, type AlmanaxEntry } from '../src/almanax-shared.ts';
+import { addDays, almanaxEntryOf, almanaxFor, nextOfferingDay, parisDay, type AlmanaxEntry } from '../src/almanax-shared.ts';
 
 const e = (id: number, dates: string[]): AlmanaxEntry => ({ id, dates, name: `n${id}`, description: null, item: `i${id}`, qty: 1, source: { kind: 'other', drops: [] } });
 
@@ -17,6 +17,21 @@ test('a season listing its days explicitly does not replace the day’s own offe
   const r = almanaxFor(entries, { day: 1, month: 3, year: 2026 });
   assert.equal(r.offering?.id, 193);
   assert.deepEqual(r.period.map((x) => x.id), [130]);
+});
+
+test('an offering quest names its calendar entry; its next day is found, an exact year included, a season never', () => {
+  assert.equal(almanaxEntryOf('PL>19&Ad=16'), 16);
+  assert.equal(almanaxEntryOf('Ad=3'), 3);
+  assert.equal(almanaxEntryOf('PL>19&Pad=16'), null);
+  assert.equal(almanaxEntryOf(undefined), null);
+  const entries = [e(1, ['20/11/*']), e(3, ['20/11/2026']), e(4, ['21/11/*']), e(5, ['*/11/*', '01/12/*', '02/12/*']), e(6, ['01/12/*']), e(7, ['02/12/*'])];
+  const from = { day: 15, month: 11, year: 2026 };
+  assert.deepEqual(nextOfferingDay(entries, 3, from), { day: 20, month: 11, year: 2026 });
+  assert.deepEqual(nextOfferingDay(entries, 1, from), { day: 20, month: 11, year: 2027 }); // 2026's day goes to the exact-year entry
+  assert.deepEqual(nextOfferingDay(entries, 4, { day: 21, month: 11, year: 2026 }), { day: 21, month: 11, year: 2026 }); // today counts
+  assert.equal(nextOfferingDay(entries, 5, from), null); // a season: never a day's own offering
+  assert.equal(nextOfferingDay(entries, 3, { day: 21, month: 11, year: 2026 }), null); // its only year is past
+  assert.equal(nextOfferingDay(entries, 99, from), null);
 });
 
 test('days roll over months and years; Paris time decides the day', () => {

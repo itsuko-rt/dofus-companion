@@ -36,3 +36,20 @@ export function addDays(d: Day, n: number): Day {
   const t = new Date(Date.UTC(d.year, d.month - 1, d.day + n));
   return { day: t.getUTCDate(), month: t.getUTCMonth() + 1, year: t.getUTCFullYear() };
 }
+
+/** The calendar entry an « Offrande à … » quest asks for: its condition `Ad=<entry id>` (the objective names that entry's item). */
+export const almanaxEntryOf = (criterion: string | undefined): number | null => {
+  const m = criterion?.match(/(?:^|[&|(])Ad=(\d+)/);
+  return m ? Number(m[1]) : null;
+};
+
+/** The first day from `from` (included) whose own offering is entry `id`, within `horizon` days (4 years: a 29 February, or a day an event takes some years); null when the calendar
+ *  never makes it a day's offering (a season entry, or event years already past). */
+export function nextOfferingDay(entries: AlmanaxEntry[], id: number, from: Day, horizon = 4 * 366): Day | null {
+  const e = entries.find((x) => x.id === id);
+  if (!e) return null;
+  for (let i = 0, d = from; i < horizon; i++, d = addDays(d, 1)) {
+    if (e.dates.some((p) => precision(p, d) >= 2) && almanaxFor(entries, d).offering?.id === id) return d;
+  }
+  return null;
+}
