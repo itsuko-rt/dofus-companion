@@ -3,7 +3,7 @@
 // One shared store so every component on the page (nav, map, guide) sees the same character instantly.
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Profile, Progress } from '../src/criteria.ts';
-import { mergeChecklist, newCharacterId, sanitizeCharacter, toggleChecklist, type ChangeSource, type Character, type ChecklistKind, type HistoryEntry, type Playstyle, type SavedBuild } from '../src/character.ts';
+import { backupFile, mergeBackup, mergeChecklist, newCharacterId, sanitizeCharacter, toggleChecklist, type ChangeSource, type Character, type ChecklistKind, type HistoryEntry, type Playstyle, type SavedBuild } from '../src/character.ts';
 
 export type { ChangeSource, Character, ChecklistKind, HistoryEntry, Playstyle, SavedBuild };
 export type Mark = 'done' | 'active' | null;
@@ -158,26 +158,13 @@ function withHistory(before: Character, after: Character, source: ChangeSource, 
 }
 
 // ---------- backups (same format for every profile, independent of the account)
-const BACKUP_APP = 'atlas-des-douze';
-
-export function exportBackup(): string {
-  return JSON.stringify({ app: BACKUP_APP, version: 1, exportedAt: new Date().toISOString(), characters: store.characters }, null, 2);
-}
+export const exportBackup = (): string => backupFile(store.characters, new Date().toISOString());
 
 /** Adds the backup's characters; one with the same id is replaced. */
 export function importBackup(text: string): { imported: number; replaced: number } {
-  let data: unknown;
-  try { data = JSON.parse(text); } catch { throw new Error('Ce fichier n’est pas une sauvegarde valide (JSON illisible).'); }
-  const list = (data as { app?: unknown; characters?: unknown })?.characters;
-  if ((data as { app?: unknown })?.app !== BACKUP_APP || !Array.isArray(list)) throw new Error('Ce fichier n’est pas une sauvegarde de ce site.');
-  const now = new Date().toISOString();
-  // stamped now so the imported copy wins over the account's on the next sync
-  const imported = list.map((c) => sanitizeCharacter(c, newCharacterId())).filter((c): c is Character => c !== null).map((c) => ({ ...c, updatedAt: now }));
-  if (!imported.length) throw new Error('Aucun personnage valide dans ce fichier.');
-  const ids = new Set(imported.map((c) => c.id));
-  const replaced = store.characters.filter((c) => ids.has(c.id)).length;
-  set({ activeId: store.activeId ?? imported[0].id, characters: [...store.characters.filter((c) => !ids.has(c.id)), ...imported] });
-  return { imported: imported.length, replaced };
+  const r = mergeBackup(store.characters, text, new Date().toISOString());
+  set({ activeId: store.activeId ?? r.imported[0].id, characters: r.characters });
+  return { imported: r.imported.length, replaced: r.replaced };
 }
 
 // ---------- Windows companion: it writes to the character it saw in DOFUS, which may not be the active one

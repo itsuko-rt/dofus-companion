@@ -129,7 +129,7 @@ export function sanitizeCharacter(raw: unknown, fallbackId: string): Character |
       if (!h || typeof h !== 'object') return [];
       const x = h as Record<string, unknown>;
       const source = x.source as ChangeSource;
-      if (!(source in CHANGE_SOURCES)) return [];
+      if (typeof source !== 'string' || !Object.hasOwn(CHANGE_SOURCES, source)) return []; // not `in`: 'toString' would pass
       const eventId = typeof x.eventId === 'string' && EVENT_ID_RE.test(x.eventId) ? x.eventId : undefined;
       return [{ at: str(x.at, 40), source, added: ids(x.added).slice(0, 2000), removed: ids(x.removed).slice(0, 2000), label: str(x.label, 160), ...(eventId ? { eventId } : {}) }];
     }).slice(-MAX_HISTORY),
@@ -143,3 +143,31 @@ export function sanitizeCharacter(raw: unknown, fallbackId: string): Character |
 }
 
 export const newCharacterId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+// ---------- backup file (same format for every profile, independent of the account)
+export const BACKUP_APP = 'atlas-des-douze';
+
+export const backupFile = (characters: Character[], now: string) =>
+  JSON.stringify({ app: BACKUP_APP, version: 1, exportedAt: now, characters }, null, 2);
+
+/**
+ * Adds a backup's characters to `characters`; one with the same id is replaced by the file's copy.
+ * Throws a message for the player when the file is unusable; `characters` is never changed then.
+ */
+export function mergeBackup(characters: Character[], text: string, now: string): { characters: Character[]; imported: Character[]; replaced: number } {
+  let data: unknown;
+  try { data = JSON.parse(text); } catch { throw new Error('Ce fichier n’est pas une sauvegarde valide (JSON illisible).'); }
+  const list = (data as { characters?: unknown } | null)?.characters;
+  if ((data as { app?: unknown } | null)?.app !== BACKUP_APP || !Array.isArray(list)) throw new Error('Ce fichier n’est pas une sauvegarde de ce site.');
+  // stamped now so the imported copy wins over the account's on the next sync;
+  // a hand-edited file may repeat an id: the last copy wins, so the list never holds two characters with one id
+  const byId = new Map<string, Character>();
+  for (const raw of list) {
+    const c = sanitizeCharacter(raw, newCharacterId());
+    if (c) { byId.delete(c.id); byId.set(c.id, { ...c, updatedAt: now }); }
+  }
+  const imported = [...byId.values()];
+  if (!imported.length) throw new Error('Aucun personnage valide dans ce fichier.');
+  const replaced = characters.filter((c) => byId.has(c.id)).length;
+  return { characters: [...characters.filter((c) => !byId.has(c.id)), ...imported], imported, replaced };
+}

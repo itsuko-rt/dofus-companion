@@ -63,5 +63,6 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
   
   See [[Character Sync OCR]].
 - **Quest conditions:** 621 of 1,984 quests have conditions the engine cannot fully interpret ([[Quests]]). After each patch, `node scripts/profile-codes.ts` shows which codes are still unknown.
+- **Character backup:** importing a file can leave more than 20 characters in the browser; the account accepts 20 (`MAX_CHARACTERS`, `src/server/auth.ts`), so the extra ones fail to sync and the sync shows an error. The import does not warn about it yet.
 - **Scan history:** only the last 8 entries are shown (`components/scan/ScanView.tsx`).
 - **Documentation:** see [[03 - DEVELOPMENT STATUS#Missing documentation]].

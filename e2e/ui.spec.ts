@@ -301,3 +301,22 @@ test('home page shows the Almanax of the day from the game calendar', async ({ p
   await expect(page.getByText('Prochains jours')).toBeVisible();
   expectNoErrors(errors);
 });
+
+test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {
+  await page.addInitScript(([key, c]) => {
+    if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })); }
+  }, [STORE, character('cbackup', 'Sauvegardé', { done: ['quest:1', 'ach:2'], checklists: { archimonstres: [2554] } })] as const);
+  const errors = collectErrors(page);
+  await page.goto('/personnage');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter' }).click();
+  const file = await (await download).path();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Nouveau personnage' })).toBeVisible();
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.getByRole('status').filter({ hasText: '1 personnage importé' })).toBeVisible();
+  const saved = (await localStore(page)).characters as { name: string; done: string[]; checklists?: object }[];
+  expect(saved.map((c) => [c.name, c.done, c.checklists])).toEqual([['Sauvegardé', ['quest:1', 'ach:2'], { archimonstres: [2554] }]]);
+  expectNoErrors(errors);
+});
