@@ -83,6 +83,20 @@ export function prerequisitesToComplete(g: Graph, id: string, done: ReadonlySet<
   return [...out];
 }
 
+/**
+ * On the way to a quest not yet open: the prerequisites (the same ones « Terminer avec ses prérequis » marks)
+ * the character can do right now, how many remain in all, and whether a « OU » choice was crossed
+ * (then only its first option is counted).
+ */
+export function nextOnTheWay(g: Graph, id: string, done: ReadonlySet<string>, status: (id: string) => string): { ready: string[]; remaining: number; choice: boolean } {
+  const all = prerequisitesToComplete(g, id, done).filter((n) => !n.startsWith('gate:'));
+  return {
+    ready: all.filter((n) => status(n) === 'available'),
+    remaining: all.length,
+    choice: [id, ...all].some((n) => preds(g, n).some((e) => e.from.startsWith('gate:'))),
+  };
+}
+
 /** Data checks for the dependency graph: references to unknown quests, and prerequisite cycles. */
 export function validateGraph(g: Graph): { missing: string[]; cycles: string[][] } {
   const missing = [...g.dependents.keys()].filter((k) => !g.nodes.has(k)).sort();

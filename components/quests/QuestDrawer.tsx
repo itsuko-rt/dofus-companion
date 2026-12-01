@@ -11,7 +11,7 @@ import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranc
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
 import { describe } from '../../src/codes.ts';
-import { preds } from '../../src/views.ts';
+import { nextOnTheWay, preds } from '../../src/views.ts';
 import { nodeName, type GNode, type Graph, type Status } from '../../src/graph.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Drawer, STATUS, StatusPill } from '../ui';
@@ -71,6 +71,8 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const next = after.filter((n) => n.kind !== 'achievement');
   const achievements = after.filter((n) => n.kind === 'achievement');
   const prereqCount = st === 'done' ? 0 : preds(graph, node.id).length;
+  // a long chain: the first quests of it the character can do now, so nobody clicks back blocker by blocker
+  const way = st === 'locked' ? nextOnTheWay(graph, node.id, ch.progress.done, status) : null;
   const isActive = ch.progress.active.has(node.id);
   const [details, setDetails] = useState<QuestDetails | null>(null);
   const [unlocked, setUnlocked] = useState<GNode[]>([]);
@@ -189,6 +191,12 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
               );
             })}
           </ul>
+        )}
+        {way && way.remaining > 1 && way.ready.length > 0 && (
+          <div data-testid="next-on-the-way" className="mt-3 rounded-xl border border-accent/40 bg-accent/5 p-3">
+            <p className="text-sm">Il reste <b className="font-medium">{way.remaining} étapes</b> avant cette quête{way.choice ? ' (une seule option comptée à chaque choix « OU »)' : ''}. À faire dès maintenant :</p>
+            <div className="mt-1 flex flex-col">{way.ready.slice(0, 6).map((id) => row(graph.nodes.get(id)!))}</div>
+          </div>
         )}
         {node.level ? (
           <p className="mt-3 text-xs text-muted">Niveau {node.level} conseillé : c&apos;est une indication, pas une obligation.</p>

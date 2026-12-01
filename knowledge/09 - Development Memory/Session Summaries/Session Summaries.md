@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Next step on a locked quest chain]]
 - [[2026-12-01 Compact quest graph download]]
 - [[2026-12-01 Quest region list before the graph]]
 - [[2026-12-01 Quest page first load]]

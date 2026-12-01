@@ -27,6 +27,20 @@ test('complete with prerequisites: whole chain upstream, one alternative per cho
   assert.deepEqual(prerequisitesToComplete(g, 'quest:1', new Set()), []);
 });
 
+import { nextOnTheWay } from '../src/views.ts';
+
+test('next on the way: available prerequisites of a locked quest, remaining count, OR choice flagged', () => {
+  const done = new Set<string>();
+  const st = (id: string) => g.status(id, { level: 200, done, active: new Set() });
+  // quest 4 needs 3, which needs 2 (needs 1) and 7 or 8: 1 and 7 are open now
+  assert.deepEqual(nextOnTheWay(g, 'quest:4', done, st), { ready: ['quest:1', 'quest:7'], remaining: 4, choice: true });
+  // quest 2 only needs 1: no choice on the way
+  assert.deepEqual(nextOnTheWay(g, 'quest:2', done, st), { ready: ['quest:1'], remaining: 1, choice: false });
+  const later = new Set(['quest:1', 'quest:2', 'quest:8']);
+  const st2 = (id: string) => g.status(id, { level: 200, done: later, active: new Set() });
+  assert.deepEqual(nextOnTheWay(g, 'quest:4', later, st2), { ready: ['quest:3'], remaining: 1, choice: true });
+});
+
 test('selection highlight: ancestors and descendants along view edges', () => {
   const edges = [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }, { from: 'x', to: 'c' }, { from: 'c', to: 'd' }];
   const r = connected(edges, 'b');

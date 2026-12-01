@@ -295,6 +295,17 @@ test('quest drawer: reward items open their item sheet', async ({ page }) => {
   expectNoErrors(errors);
 });
 
+test('quest drawer: a locked quest names the first quest of its chain the character can do now', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/3#quest:1976'); // Six pieds sous terre ← Ça tombe à l'eau ← Les principes d'Archie m'aident
+  const way = page.getByTestId('next-on-the-way');
+  await expect(way).toContainText('Il reste 2 étapes', { timeout: 20_000 });
+  await way.getByRole('button', { name: /Les principes d'Archie m'aident/ }).click();
+  await expect(page.getByRole('heading', { name: "Les principes d'Archie m'aident" })).toBeVisible();
+  expectNoErrors(errors);
+});
+
 test('quest drawer: each soul of « L\'éternelle moisson » opens its monster sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
