@@ -7,7 +7,7 @@ import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import { REGION_GROUPS, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
 import { focusView, preds, prerequisitesToComplete } from '../../src/views.ts';
-import { nodeName, type Status } from '../../src/graph.ts';
+import { nodeName, type GNode, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import FlowCanvas from '../FlowCanvas';
@@ -167,6 +167,10 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
     return t;
   }, [graph, regions, status, isActive, breedId]);
   const myClassQuests = useMemo(() => (graph && breedId != null ? classQuests(graph, breedId) : []), [graph, breedId]);
+  // the quests the character marked « en cours » and has not finished, lowest level first
+  const myActiveQuests = useMemo(() => (graph ? [...ch.progress.active].map((id) => graph.nodes.get(id))
+    .filter((n) => n?.kind === 'quest' && status(n.id) !== 'done').map((n) => n!)
+    .sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || nodeName(a).localeCompare(nodeName(b), 'fr')) : []), [graph, ch.progress, status]);
 
   const results = useMemo(() => {
     const q = norm(query.trim());
@@ -234,6 +238,12 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
       <><div className="border-b border-line bg-surface px-4 py-2.5 md:hidden">{railButton}</div>{loading}</>) : loading;
   }
 
+  // search results and the « En cours » list: same region opens the drawer in place, another region opens that region
+  const openQuest = (n: GNode) => {
+    setRailOpen(false);
+    if (n.category === region) { setFocus(null); setSelected(n.id); setCenterOn(n.id); }
+    else router.push(questHref(n));
+  };
   const select = (id: string) => {
     const n = graph.nodes.get(id);
     // a quest from another region opens its region, without reloading the page
@@ -272,6 +282,23 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
         ) : <p className="text-sm text-muted">Progression non enregistrée dans un profil.</p>}
         <Link href="/personnage" className="mt-1.5 block text-xs text-brand hover:underline">{ch.characters.length ? 'Gérer les profils et sauvegardes' : 'Créer un personnage'}</Link>
       </div>
+      {myActiveQuests.length > 0 && (
+        <section aria-label="Mes quêtes en cours" className="rounded-lg border border-line p-2.5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">En cours · {myActiveQuests.length}</h2>
+          <ul className="mt-1.5 flex flex-col gap-0.5">
+            {myActiveQuests.map((n) => (
+              <li key={n.id}>
+                <button onClick={() => openQuest(n)} className="flex w-full items-center gap-1.5 rounded px-1 py-1 text-left text-sm hover:bg-surface-2"
+                  title={n.category === region ? undefined : categoryName.get(n.category ?? -1)}>
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-info" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate text-text">{nodeName(n)}</span>
+                  {n.level != null && <span className="shrink-0 text-[10.5px] text-faint">niv. {n.level}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {breed && myClassQuests.length > 0 && (
         <section aria-label={`Quêtes de classe ${breed.name}`} className="rounded-lg border border-line p-2.5">
           <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">Quêtes de classe · {breed.name}</h2>
@@ -332,11 +359,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               <ul className="absolute z-30 mt-1 w-full min-w-72 overflow-hidden rounded-lg border border-line bg-surface-2 shadow-xl">
                 {results.map((n) => (
                   <li key={n.id}>
-                    <button className="block w-full px-3 py-2 text-left text-sm hover:bg-line" onClick={() => {
-                      setQuery('');
-                      if (n.category === region) { setFocus(null); setSelected(n.id); setCenterOn(n.id); }
-                      else router.push(questHref(n));
-                    }}>
+                    <button className="block w-full px-3 py-2 text-left text-sm hover:bg-line" onClick={() => { setQuery(''); openQuest(n); }}>
                       {nodeName(n)} <span className="text-xs text-muted">· {categoryName.get(n.category ?? -1)}{n.level ? ` · niv. ${n.level}` : ''}</span>
                     </button>
                   </li>

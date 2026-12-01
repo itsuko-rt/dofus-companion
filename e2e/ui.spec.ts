@@ -325,6 +325,25 @@ test('quest drawer: a locked quest names the first quest of its chain the charac
   expectNoErrors(errors);
 });
 
+test('quest tracker: the « En cours » list opens each quest marked in progress, in its own region', async ({ page, isMobile }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
+    [STORE, character('cact', 'Encours', { level: 70, active: ['quest:18', 'quest:1958'] })] as const);
+  await page.goto('/progression/quetes/astrub');
+  const openList = async () => { if (isMobile) await page.getByRole('button', { name: 'Régions' }).click(); return page.getByRole('region', { name: 'Mes quêtes en cours' }); };
+  let list = await openList();
+  await expect(list).toContainText('En cours · 2', { timeout: 20_000 });
+  await list.getByRole('button', { name: /Les principes d'Archie m'aident/ }).click(); // Astrub: the drawer opens in place
+  await expect(page.getByRole('heading', { name: "Les principes d'Archie m'aident" })).toBeVisible();
+  await expect(page).toHaveURL(/\/progression\/quetes\/astrub/);
+  list = await openList();
+  await list.getByRole('button', { name: /Wogew l'hewmite/ }).click(); // another region: that region opens on the quest
+  await expect(page).toHaveURL(/#quest:18$/);
+  await expect(page).not.toHaveURL(/\/astrub/);
+  await expect(page.getByRole('heading', { name: "Wogew l'hewmite" })).toBeVisible({ timeout: 20_000 });
+  expectNoErrors(errors);
+});
+
 test('quest drawer: each soul of « L\'éternelle moisson » opens its monster sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
