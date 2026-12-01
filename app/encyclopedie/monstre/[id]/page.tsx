@@ -4,7 +4,7 @@ import { Castle, MapPin } from 'lucide-react';
 import { AchievementList, DROP_HINT, Empty, QuestList, RefList, Section, SheetLayout, rateText } from '../../../../components/encyclopedia/Sheet';
 import DropOdds from '../../../../components/encyclopedia/DropOdds';
 import { latestDb } from '../../../../src/load.ts';
-import { encyHref, idFromParam, loadMonster } from '../../../../src/encyclopedia.ts';
+import { encyHref, idFromParam, loadMonster, monsterFilterQuery } from '../../../../src/encyclopedia.ts';
 import { pageMeta } from '../../../../src/seo.ts';
 
 const find = async (params: Promise<{ id: string }>) => {
@@ -28,6 +28,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <SheetLayout kind="monster" kicker={m.race ?? 'Monstre'} title={m.name} crumbs={[[m.name, encyHref('monster', m.id, m.name)]]}
       meta={<>{lv.length > 0 && <span>Niveau {Math.min(...lv) === Math.max(...lv) ? lv[0] : `${Math.min(...lv)}–${Math.max(...lv)}`}</span>}
+        {m.race && <a href={`/encyclopedie/monstres${monsterFilterQuery({ race: m.race, min: 1, max: null, page: 1 })}`} className="text-accent hover:underline">Tous les monstres de race « {m.race} »</a>}
         {!m.regular && <span className="text-check">Hors peuplement habituel (quête, invocation, archimonstre, avis de recherche ou Dopeul)</span>}
         {m.race === 'Archimonstres' && <a href="/encyclopedie/archimonstres" className="text-accent hover:underline">Liste des archimonstres à cocher</a>}
         {m.race?.startsWith('Avis de recherche') && <a href="/encyclopedie/avis-de-recherche" className="text-accent hover:underline">Liste des avis de recherche à cocher</a>}</>}

@@ -34,6 +34,7 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
 | L6 | Ankama game text (19 class summaries) is committed in Git | `src/breed-data.json` | Owner decision: accept, or generate at build time |
 | L7 | No index on `monster.name` and `item.name` | import scripts | Disappears with M2; otherwise add indexes |
 | L8 | Real-data tests skip silently without `data/` | `tests/data.test.ts` | Fail in CI when the database is missing |
+| L9 | E2E « search → monster → drop » failed once on mobile at the drop-odds result (« 63,4 % » not shown), then passed 3 times in a row and in the next full run (2026-12-01). Cause not confirmed; likely the fields filled before the page is interactive | `e2e/ecosystem.spec.ts` | Wait for the page to be interactive before filling, or retry the fill until the result shows |
 
 ## Security (accepted or open, from `docs/SECURITY_AUDIT.md`)
 | Id | Problem | State |

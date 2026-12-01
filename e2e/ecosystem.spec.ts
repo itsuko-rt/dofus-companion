@@ -95,6 +95,10 @@ test('monster list: filter by race and level from the encyclopaedia, then a mons
   expect(await noOverflow(page)).toBe(true);
   await page.locator('a[href^="/encyclopedie/monstre/"]').first().click();
   await expect(page.getByText('Tofus').first()).toBeVisible();
+  // the sheet's race leads back to the list of that race
+  await page.getByRole('link', { name: 'Tous les monstres de race « Tofus »' }).click();
+  await expect(page).toHaveURL(/\/encyclopedie\/monstres\?race=Tofus$/);
+  await expect(page.getByRole('status')).toContainText('de race « Tofus », niveau 1 et plus');
   expectNoErrors(errors);
 });
 
