@@ -24,6 +24,14 @@ test('regions sorted by median level, side content last, with progress', () => {
   assert.ok(!isRecommended(r[2], 5)); // Almanax is never "recommended"
 });
 
+test('a questline category (Krosmoz, alignment) is never a recommended region, a divine dimension can be', () => {
+  const base = { total: 10, done: 0, available: 3, levelMin: 1, levelMax: 200, levelMedian: 60, side: false };
+  assert.ok(!isRecommended({ ...base, id: 23, name: 'Krosmoz', group: 'special' }, 60));
+  assert.ok(!isRecommended({ ...base, id: 9, name: 'Alignement Bonta', group: 'alignment' }, 60));
+  assert.ok(isRecommended({ ...base, id: 34, name: 'Enutrosor', group: 'divine' }, 60));
+  assert.ok(isRecommended({ ...base, id: 1, name: 'Incarnam', group: 'regions' }, 60));
+});
+
 test('region layout: linked chain with gate, singles apart, external prerequisites', () => {
   const l = regionLayout(g, 1);
   for (const id of ['quest:1', 'quest:2', 'quest:3', 'quest:4', 'quest:5']) assert.ok(l.linked.has(id), id);

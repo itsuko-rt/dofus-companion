@@ -93,7 +93,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
   const level = ch.character.level;
   const regions = useMemo(() => (graph && data ? regionSummaries(graph, data.categories, status, ch.character.profile.breed) : []), [graph, data, status, ch.character.profile.breed]);
   // Without a region in the URL: the first region recommended for the character's level.
-  const region = regionParam ?? (regions.find((r) => isRecommended(r, level)) ?? regions.find((r) => !r.side))?.id;
+  const region = regionParam ?? (regions.find((r) => isRecommended(r, level)) ?? regions.find((r) => r.group === 'regions') ?? regions.find((r) => !r.side))?.id;
   const summary = regions.find((r) => r.id === region);
   const layout = useMemo(() => (graph && region != null ? regionLayout(graph, region) : null), [graph, region]);
 

@@ -80,9 +80,12 @@ export function regionSummaries(
   }).sort((a, b) => Number(a.side) - Number(b.side) || a.levelMedian - b.levelMedian || a.name.localeCompare(b.name));
 }
 
-/** "Recommended for you": the region's level range covers the character and something is doable there. */
+/**
+ * "Recommended for you": a place (a region or a divine dimension, not a questline such as Krosmoz or
+ * an alignment) whose level range covers the character and where something is doable.
+ */
 export const isRecommended = (r: RegionSummary, level: number) =>
-  !r.side && r.available > 0 && r.levelMin <= level + 5 && level <= r.levelMax + 10;
+  (r.group === 'regions' || r.group === 'divine') && r.available > 0 && r.levelMin <= level + 5 && level <= r.levelMax + 10;
 
 export interface RegionLayout {
   /** Quests linked to at least one other quest of the region, plus the OR gates between them. */
