@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, ScanLine, Swords, Trophy } from 'lucide-react';
 import type { DofusInfo } from '../src/load.ts';
-import { nodeName, type Status } from '../src/graph.ts';
+import { nodeName, type Graph, type Status } from '../src/graph.ts';
+import { nextOnTheWay } from '../src/views.ts';
 import type { Dungeon } from '../src/zones-shared.ts';
 import { dungeonsNow, nextDofus } from '../src/what-now.ts';
 import { encyHref } from '../src/encyclopedia-shared.ts';
@@ -13,7 +14,7 @@ import { SUPPORTED_BREEDS } from './breeds';
 import AdSlot from './AdSlot';
 import Onboarding from './character/Onboarding';
 import AlmanaxCard from './AlmanaxCard';
-import NextSteps, { regionPath } from './quests/NextSteps';
+import NextSteps, { questHref, regionPath } from './quests/NextSteps';
 import { useAchievementProgress } from './progression/useAchievementProgress';
 import { ButtonLink, Card, Diamond, ElementTag, ProgressBar, SectionTitle, StatusPill } from './ui';
 import { PLAYSTYLES } from './useCharacter';
@@ -40,10 +41,13 @@ const SHORTCUTS = [
   { href: '/progression/scan', label: 'Scanner', text: 'Une capture de Dofus, et votre progression se met à jour.', icon: ScanLine, color: 'var(--color-sec-scan)' },
 ];
 
-function WhatNow({ dofus, dungeons, level, done, status }: {
-  dofus: DofusInfo[]; dungeons: Dungeon[]; level: number; done: (id: string) => boolean; status: (id: string) => Status;
+function WhatNow({ dofus, dungeons, level, graph, done, status }: {
+  dofus: DofusInfo[]; dungeons: Dungeon[]; level: number; graph: Graph; done: ReadonlySet<string>; status: (id: string) => Status;
 }) {
-  const step = nextDofus(dofus, done, status);
+  const step = nextDofus(dofus, (id) => done.has(id), status);
+  // a locked Dofus quest: the first quest of its chain the character can do now, as in the quest drawer
+  const way = step?.status === 'locked' ? nextOnTheWay(graph, `${step.kind}:${step.id}`, done, status) : null;
+  const first = way?.ready.map((id) => graph.nodes.get(id)).find((n) => n?.kind === 'quest');
   const near = dungeonsNow(dungeons, level);
   if (!step && !near.length) return null;
   return (
@@ -61,6 +65,15 @@ function WhatNow({ dofus, dungeons, level, done, status }: {
               </span>
               <StatusPill status={step.status} />
             </Link>
+            {first && way && (
+              <Link href={questHref(first)} data-testid="dofus-next-step" className="group ml-2 flex items-center gap-2 rounded-lg border-l-2 border-accent/50 px-2 py-1.5 hover:bg-surface-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs text-muted">À faire dès maintenant{way.remaining > 1 ? ` (${way.remaining} étapes avant le Dofus)` : ''} :</span>
+                  <span className="block truncate text-sm text-text">{nodeName(first)}</span>
+                </span>
+                <ArrowRight size={14} className="text-faint group-hover:text-accent" />
+              </Link>
+            )}
           </div>
         )}
         {near.length > 0 && (
@@ -162,7 +175,7 @@ export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[
 
       <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[1fr_360px]">
         <div className="flex flex-col gap-5">
-          {graph && <WhatNow dofus={dofus} dungeons={dungeons} level={c.level} done={(id) => ch.progress.done.has(id)} status={status} />}
+          {graph && <WhatNow dofus={dofus} dungeons={dungeons} level={c.level} graph={graph} done={ch.progress.done} status={status} />}
           <Card>
             <SectionTitle hint={`${questsDone} / ${questsTotal} quêtes`}>Objectifs du moment</SectionTitle>
             {graph ? <NextSteps graph={graph} status={status} progress={ch.progress} categoryName={categoryName} />

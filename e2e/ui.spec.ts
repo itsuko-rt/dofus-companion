@@ -375,6 +375,19 @@ test('home page shows the Almanax of the day from the game calendar', async ({ p
   expectNoErrors(errors);
 });
 
+test('home « Prochain Dofus »: a locked Dofus quest names the first quest of its chain the character can do now', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/');
+  const next = page.getByTestId('dofus-next-step'); // new character: Dofawa, « On marche sur des œufs » is locked
+  await expect(next).toContainText('À faire dès maintenant', { timeout: 20_000 });
+  const name = (await next.locator('span.text-sm').textContent())!;
+  await next.click();
+  await expect(page).toHaveURL(/\/progression\/quetes\/[^#]+#quest:\d+$/);
+  await expect(page.getByRole('heading', { name })).toBeVisible({ timeout: 20_000 });
+  expectNoErrors(errors);
+});
+
 test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {
   await page.addInitScript(([key, c]) => {
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })); }
