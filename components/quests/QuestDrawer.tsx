@@ -203,6 +203,27 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
         ) : null}
       </section>
 
+      {node.kind === 'quest' && details && (
+        <section data-testid="quest-guide" className="mt-5 rounded-xl border border-line bg-surface-2 p-3">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold"><BookOpen size={15} className="text-accent" /> Besoin d’aide pour cette quête ?</h3>
+          {guide ? (
+            <>
+              <a href={guide.url} target="_blank" rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-ink hover:brightness-110">
+                <BookOpen size={15} /> {calendar ? 'Voir le calendrier de l’Almanax' : 'Lire le guide complet'} <ExternalLink size={13} />
+              </a>
+              <p className="mt-1.5 text-xs text-muted">Sur {guide.site}.</p>
+              {calendar ? (
+                <p className="mt-1 text-xs text-faint">Pas de page pour cette offrande en particulier : c’est la page commune à toutes les offrandes de l’Almanax, qui explique où les rendre et les liste jour par jour. Lien vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
+              ) : <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement ({guide.status === 'auto_series_page' ? 'page commune aux quêtes de cette série'
+                : guide.status === 'auto_title_variant' ? 'page au titre presque identique : un pluriel ou un espace près' : 'page au titre identique'}), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>}
+            </>
+          ) : (
+            <p className="mt-1 text-sm text-muted">Aucun tutoriel n’a été trouvé à ce titre sur Dofus Pour Les Noobs pour cette quête : soit le site n’en a pas, soit sa page porte un autre nom. Nous préférons ne rien lier plutôt qu’un mauvais guide.</p>
+          )}
+        </section>
+      )}
+
       {details && details.steps.some((s) => s.objectives.length) && (
         <section className="mt-5">
           <h3 className="mb-1 text-sm font-semibold">Étapes et objectifs</h3>
@@ -264,27 +285,6 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
         <Button variant="ghost" className="mt-4 -ml-2" onClick={() => onFocusChain(node.id)}>
           <GitBranch size={15} /> Voir toute la chaîne qui mène à cette quête
         </Button>
-      )}
-
-      {node.kind === 'quest' && details && (
-        <section className="mt-6 rounded-xl border border-line bg-surface-2 p-3">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold"><BookOpen size={15} className="text-accent" /> Besoin d’aide pour cette quête ?</h3>
-          {guide ? (
-            <>
-              <a href={guide.url} target="_blank" rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-ink hover:brightness-110">
-                <BookOpen size={15} /> {calendar ? 'Voir le calendrier de l’Almanax' : 'Lire le guide complet'} <ExternalLink size={13} />
-              </a>
-              <p className="mt-1.5 text-xs text-muted">Sur {guide.site}.</p>
-              {calendar ? (
-                <p className="mt-1 text-xs text-faint">Pas de page pour cette offrande en particulier : c’est la page commune à toutes les offrandes de l’Almanax, qui explique où les rendre et les liste jour par jour. Lien vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
-              ) : <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement ({guide.status === 'auto_series_page' ? 'page commune aux quêtes de cette série'
-                : guide.status === 'auto_title_variant' ? 'page au titre presque identique : un pluriel ou un espace près' : 'page au titre identique'}), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>}
-            </>
-          ) : (
-            <p className="mt-1 text-sm text-muted">Aucun tutoriel n’a été trouvé à ce titre sur Dofus Pour Les Noobs pour cette quête : soit le site n’en a pas, soit sa page porte un autre nom. Nous préférons ne rien lier plutôt qu’un mauvais guide.</p>
-          )}
-        </section>
       )}
 
       <details className="mt-5 text-xs text-muted">

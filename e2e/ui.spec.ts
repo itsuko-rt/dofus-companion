@@ -262,6 +262,10 @@ test('quest drawer: guide link says what kind of page it is, or that there is no
   await page.goto('/progression/quetes/9#quest:64'); // same title on DPLN
   await expect(page.getByRole('link', { name: /Lire le guide complet/ })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/page au titre identique/)).toBeVisible();
+  // the guide comes before the steps, so a phone reader finds it without scrolling past them
+  const guideBox = await page.getByTestId('quest-guide').boundingBox();
+  const stepsBox = await page.getByRole('heading', { name: 'Étapes et objectifs' }).boundingBox();
+  expect(guideBox!.y).toBeLessThan(stepsBox!.y);
   await page.goto('/progression/quetes/9#quest:56'); // La serveuse Dame Cloude: no page of that name
   await expect(page.getByText(/Aucun tutoriel n’a été trouvé/)).toBeVisible({ timeout: 20_000 });
   expectNoErrors(errors);
