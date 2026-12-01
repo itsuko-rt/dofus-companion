@@ -226,6 +226,19 @@ test('quest drawer shows where objective monsters live and where items come from
   expectNoErrors(errors);
 });
 
+test('quest drawer: each soul of « L\'éternelle moisson » opens its monster sheet', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/encyclopedie/archimonstres');
+  await page.getByRole('link', { name: 'L\'éternelle moisson' }).first().click();
+  const steps = page.getByRole('heading', { name: 'Étapes et objectifs' }).locator('xpath=following-sibling::ol');
+  // a dungeon boss (regular sheet, not its Expéditions copy) and an archmonster, linked inside the objective text
+  await expect(steps.getByRole('link', { name: 'Bouftou Royal', exact: true })).toHaveAttribute('href', /^\/encyclopedie\/monstre\/147-bouftou-royal$/, { timeout: 20_000 });
+  await expect(steps.getByRole('link', { name: 'Meulou', exact: true })).toHaveAttribute('href', /^\/encyclopedie\/monstre\/232-meulou$/);
+  await expect(steps.getByText('Rapporter 1 âme de Meulou à Assistante d\'Otomaï.')).toBeVisible();
+  expectNoErrors(errors);
+});
+
 test('equipment cards say how to obtain the item (recipe or drops)', async ({ page }) => {
   await seedLocal(page); // level 50: the level-20 item passes the « portable à mon niveau » filter
   await page.goto('/equipement');

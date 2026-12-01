@@ -1,6 +1,8 @@
 'use client';
 import SourceLabel from '../professions/SourceLabel';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { objectiveTargets } from '../../src/objective-targets.ts';
 import { BookOpen, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
@@ -33,6 +35,14 @@ function plain(a: Atom, g: Graph): { text: string; link?: string } {
     case 'PZ': return { text: v === 1 ? 'Être abonné' : 'Ne pas être abonné' };
     default: return { text: describe(a) };
   }
+}
+
+/** An objective with the monster or item it names linked to its encyclopaedia sheet (souls of « L'éternelle moisson » included). */
+function Objective({ text, hrefs }: { text: string; hrefs: Map<string, string> }) {
+  const t = objectiveTargets(text), name = t.monster ?? t.item, href = name ? hrefs.get(name) : undefined;
+  const i = href ? text.indexOf(name!) : -1;
+  if (i < 0) return <>{text}</>;
+  return <>{text.slice(0, i)}<Link href={href!} prefetch={false} className="underline decoration-faint/60 underline-offset-2 hover:text-accent">{name}</Link>{text.slice(i + name!.length)}</>;
 }
 
 const INTRO: Record<Status, string> = {
@@ -72,6 +82,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const rewards = details?.steps.flatMap((s) => s.rewards) ?? [];
   const rewardItems = rewards.flatMap((r) => r.items);
   const guide = details?.guides[0];
+  const targetHrefs = new Map([...(details?.targets.monsters ?? []), ...(details?.targets.items ?? [])].map((t) => [t.name, t.href]));
   const kind = node.kind === 'quest' ? 'Quête' : node.kind === 'achievement' ? 'Succès' : 'Donjon';
 
   const row = (n: GNode) => {
@@ -153,7 +164,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
             {details.steps.map((s, i) => (
               <li key={i} className="rounded-lg border border-line bg-surface-2 p-2.5 text-sm">
                 {details.steps.length > 1 && <p className="mb-1 text-xs font-medium text-muted">Étape {i + 1}{s.name && s.name !== node.label ? ` · ${s.name}` : ''}</p>}
-                <ul className="flex flex-col gap-0.5">{s.objectives.map((o, j) => <li key={j}>• {o}</li>)}</ul>
+                <ul className="flex flex-col gap-0.5">{s.objectives.map((o, j) => <li key={j}>• <Objective text={o} hrefs={targetHrefs} /></li>)}</ul>
               </li>
             ))}
           </ol>
@@ -165,10 +176,10 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
           <h3 className="mb-1 text-sm font-semibold">Où trouver</h3>
           <ul className="flex flex-col gap-1 text-sm">
             {details.targets.monsters.map((m) => (
-              <li key={`m${m.name}`}><span className="text-text">{m.name}</span> <span className="text-xs text-muted">· vit en {m.zones.slice(0, 4).join(', ')}{m.zones.length > 4 ? ` et ${m.zones.length - 4} autres zones` : ''}</span></li>
+              <li key={`m${m.name}`}><Link href={m.href} prefetch={false} className="text-text hover:text-accent hover:underline">{m.name}</Link> <span className="text-xs text-muted">· {m.zones.length ? <>vit en {m.zones.slice(0, 4).join(', ')}{m.zones.length > 4 ? ` et ${m.zones.length - 4} autres zones` : ''}</> : 'zone non renseignée'}</span></li>
             ))}
             {details.targets.items.map((it) => (
-              <li key={`i${it.name}`}><span className="text-text">{it.name}</span> <span className="text-xs">· <SourceLabel source={it.source} /></span></li>
+              <li key={`i${it.name}`}><Link href={it.href} prefetch={false} className="text-text hover:text-accent hover:underline">{it.name}</Link> <span className="text-xs">· <SourceLabel source={it.source} /></span></li>
             ))}
           </ul>
           <p className="mt-1 text-[11px] text-faint">Zones et sources d’après les fichiers du jeu ; chances de base avant prospection.</p>

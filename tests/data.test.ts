@@ -142,9 +142,22 @@ test('real data: level suggestions, zones and dungeons for a level come only fro
 test('real data: quest objectives link to where monsters live and where items come from', { skip }, async () => {
   const { loadQuestDetails } = await import('../src/load.ts');
   const t = loadQuestDetails(db!, 64)!.targets;
-  assert.deepEqual(t.monsters, [{ name: 'Sanglier agressif', zones: ['Champs de Cania'] }]);
+  assert.equal(t.monsters.length, 1);
+  assert.equal(t.monsters[0].name, 'Sanglier agressif');
+  assert.deepEqual(t.monsters[0].zones, ['Champs de Cania']);
+  assert.match(t.monsters[0].href, /^\/encyclopedie\/monstre\/\d+-sanglier-agressif$/);
   assert.equal(t.items[0].name, 'Défense de sanglier agressif');
+  assert.match(t.items[0].href, /^\/encyclopedie\/objet\/\d+-/);
   assert.equal(t.items[0].source.kind, 'other');
+});
+
+test('real data: souls asked by « L\'éternelle moisson » link to their sheets, the regular monster before its Expéditions copy', { skip }, async () => {
+  const { loadQuestDetails } = await import('../src/load.ts');
+  const t = loadQuestDetails(db!, 439)!.targets;
+  const boss = t.monsters.find((m) => m.name === 'Bouftou Royal')!; // a dungeon boss: linked even without a named zone
+  assert.match(boss.href, /^\/encyclopedie\/monstre\/147-/); // 7835 is « Bouftous (Expéditions) »
+  assert.ok(t.monsters.find((m) => m.name === 'Meulou')!.zones.length > 0); // an archmonster
+  assert.ok(t.monsters.length > 300);
 });
 
 test('real data: Almanax offering of a day comes from the game calendar', { skip }, async () => {

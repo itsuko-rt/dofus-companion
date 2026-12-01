@@ -36,6 +36,8 @@ Data quirk: quest 775 is named "Dévotion à Sadida" but is the Zobal one (`PG=1
 
 **Objective links (2026-11-20, `src/objective-targets.ts`):** the quest drawer's « Où trouver » section reads the monsters and items named by the game's objective templates (kill, bring back, show, use, craft). It matches them by exact game name: about 99% resolve (1,369 of 1,382 monster objectives, 2,567 of 2,579 item ones). It shows the zones where each monster lives and where each item comes from (profession, recipe, or dropping monsters). Free-text objectives are not parsed.
 
+**Objective sheet links (2026-12-01, branch `agent/2026-12-01-quest-target-links`, not merged):** each matched monster and item now carries its encyclopaedia sheet, linked in « Où trouver » and inside the objective text of « Étapes et objectifs » (so every soul of « L'éternelle moisson », quest 439, opens its archmonster or boss sheet). A name shared with an « (Expéditions) » copy links the regular monster. Monsters without a named zone (dungeon bosses) are now listed too, as « zone non renseignée ».
+
 **Known limits** (`docs/RAPPORT_SUIVI_QUETES.md` §4):
 - Frigost and Vulkania chains are very wide;
 - the 390 Almanax quests aren't linked to dates;

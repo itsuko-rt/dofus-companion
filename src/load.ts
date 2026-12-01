@@ -10,6 +10,7 @@ import type { AlmanaxEntry } from './almanax-shared.ts';
 import { itemSources } from './professions.ts';
 import { slugify } from './site.ts';
 import type { IngredientSource } from './professions-shared.ts';
+import { encyHref } from './encyclopedia-shared.ts';
 
 /** Latest data/game-<version>.sqlite, or null if the import has not run. */
 export function latestDb(dir = 'data'): string | null {
@@ -137,8 +138,8 @@ export interface QuestDetails {
   start: { npc: string | null; zone: string | null };
   steps: { name: string | null; description: string | null; objectives: string[]; rewards: QuestReward[] }[];
   guides: { site: string; url: string; language: string; status: string; checkedAt: string }[];
-  /** monsters and items named by the objectives (exact game names): where the monsters live, where the items come from */
-  targets: { monsters: { name: string; zones: string[] }[]; items: { name: string; source: IngredientSource }[] };
+  /** monsters and items named by the objectives (exact game names), with their sheets: where the monsters live (empty: no named zone, e.g. dungeon bosses), where the items come from */
+  targets: { monsters: { name: string; href: string; zones: string[] }[]; items: { name: string; href: string; source: IngredientSource }[] };
 }
 
 export function loadQuestDetails(path: string, questId: number): QuestDetails | null {
@@ -162,6 +163,8 @@ function questTargets(db: DatabaseSync, path: string, objectives: string[]): Que
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'monster_subarea'").get()) return { monsters, items }; // creatures import not run
   const zonesOf = db.prepare(`SELECT DISTINCT s.name FROM monster m JOIN monster_subarea ms ON ms.monster_id = m.id
     JOIN world_subarea s ON s.id = ms.subarea_id WHERE m.name = ? ORDER BY s.name`);
+  // a name can be shared by a monster and its « (Expéditions) » copy: the sheet linked is the regular one
+  const monsterId = db.prepare("SELECT id FROM monster WHERE name = ? ORDER BY race LIKE '%(Expéditions)', id LIMIT 1");
   const itemId = db.prepare('SELECT id FROM item WHERE name = ? ORDER BY id LIMIT 1');
   const source = itemSources(db, path);
   const seen = new Set<string>();
@@ -172,12 +175,13 @@ function questTargets(db: DatabaseSync, path: string, objectives: string[]): Que
     seen.add(key);
     if (t.monster) {
       const zones = (zonesOf.all(t.monster) as { name: string }[]).map((z) => z.name);
-      if (zones.length) monsters.push({ name: t.monster, zones });
+      const id = (monsterId.get(t.monster) as { id: number } | undefined)?.id;
+      if (id != null) monsters.push({ name: t.monster, href: encyHref('monster', id, t.monster), zones });
     } else if (t.item) {
       const id = (itemId.get(t.item) as { id: number } | undefined)?.id;
       if (id == null) continue;
       const s = source(id);
-      if (s.kind !== 'other' || s.drops.length) items.push({ name: t.item, source: s });
+      if (s.kind !== 'other' || s.drops.length) items.push({ name: t.item, href: encyHref('item', id, t.item), source: s });
     }
   }
   return { monsters, items };

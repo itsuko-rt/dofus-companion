@@ -66,6 +66,7 @@ export default function ArchmonsterChecklist({ list, kind = 'archimonstres', ver
                 <Link href={a.href} prefetch={false} className="truncate font-medium hover:text-accent">{a.name}</Link>
                 <span className="shrink-0 text-xs tabular-nums text-faint">{lvText(a)}</span>
               </div>
+              {groups.length > 1 && a.group && <p className="text-[11px] text-faint">{a.group}</p>}
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                 <MapPin size={12} aria-hidden />
                 {a.zones.length ? a.zones.map((z, i) => <Link key={z.id} href={z.href} prefetch={false} className="hover:text-accent">{z.name}{i < a.zones.length - 1 ? ',' : ''}</Link>) : <span className="text-faint">zone non renseignée</span>}
