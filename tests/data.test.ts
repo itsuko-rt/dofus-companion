@@ -179,6 +179,17 @@ test('real data: Almanax offering of a day comes from the game calendar', { skip
   assert.ok(r.period.every((e) => e !== r.offering));
 });
 
+test('real data: game markup never reaches the Almanax bonus or quest objectives', { skip }, async () => {
+  const { loadAlmanax, loadQuestDetails } = await import('../src/load.ts');
+  const entries = loadAlmanax(db!)!;
+  // 72 bonus texts in 3.7.14.18 carry « {{monsterRace,173::Goules}} »
+  assert.ok(entries.every((e) => !`${e.name}${e.description}`.includes('{{')));
+  assert.ok(entries.some((e) => e.description?.includes('créatures de type Goules')));
+  const objectives = loadQuestDetails(db!, 2515)!.steps.flatMap((s) => s.objectives as string[]);
+  assert.ok(objectives.some((o) => o.includes('x3 [Lait nourricier]')));
+  assert.ok(objectives.every((o) => !o.includes('{{')));
+});
+
 test('real data: Almanax season entries never replace the day’s own offering (review finding H1)', { skip }, async () => {
   const { loadAlmanax } = await import('../src/load.ts');
   const { almanaxFor, addDays } = await import('../src/almanax-shared.ts');

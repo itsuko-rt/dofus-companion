@@ -159,7 +159,7 @@ export function loadQuestDetails(path: string, questId: number): QuestDetails | 
     if (!db.prepare('SELECT 1 FROM quest WHERE id = ?').get(questId)) return null;
     const start = db.prepare('SELECT npc_name, subarea_name FROM quest_start WHERE quest_id = ?').get(questId) as { npc_name: string | null; subarea_name: string | null } | undefined;
     const steps = (db.prepare('SELECT name, description, objectives, rewards FROM quest_step WHERE quest_id = ? ORDER BY ordinal').all(questId) as Record<string, any>[])
-      .map((s) => ({ name: s.name, description: cleanGameText(s.description), objectives: JSON.parse(s.objectives ?? '[]'), rewards: JSON.parse(s.rewards ?? '[]') }));
+      .map((s) => ({ name: s.name, description: cleanGameText(s.description), objectives: (JSON.parse(s.objectives ?? '[]') as string[]).map((o) => cleanGameText(o)!), rewards: JSON.parse(s.rewards ?? '[]') }));
     const guides = (db.prepare('SELECT site, url, language, status, checked_at FROM external_guide WHERE quest_id = ?').all(questId) as Record<string, any>[])
       .map((g) => ({ site: g.site, url: g.url, language: g.language, status: g.status, checkedAt: g.checked_at }));
     return { id: questId, start: { npc: start?.npc_name ?? null, zone: start?.subarea_name ?? null }, steps, guides, targets: questTargets(db, path, steps.flatMap((s) => s.objectives as string[])) };
@@ -463,7 +463,7 @@ export const loadAlmanax = (path: string) => withDb(path, (db): AlmanaxEntry[] |
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'almanax'").get()) return null;
   const source = itemSources(db, path);
   return (db.prepare('SELECT a.id, a.dates, a.name, a.description, a.item_id, a.qty, i.name item FROM almanax a JOIN item i ON i.id = a.item_id ORDER BY a.id').all() as Record<string, any>[])
-    .map((r) => ({ id: r.id, dates: JSON.parse(r.dates), name: r.name, description: r.description, item: r.item, qty: r.qty, source: source(r.item_id) }));
+    .map((r) => ({ id: r.id, dates: JSON.parse(r.dates), name: cleanGameText(r.name), description: cleanGameText(r.description), item: r.item, qty: r.qty, source: source(r.item_id) }));
 });
 
 /**
