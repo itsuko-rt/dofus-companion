@@ -35,11 +35,15 @@ export function nameKeys(name: string): string[] {
 /** Key that ignores a final « s » on each word and the spaces: "Crocs en jambe" = "crocs-en-jambes". */
 const looseKey = (key: string) => key.split(' ').map((w) => w.replace(/s$/, '')).join('');
 
-/** exact: same title. variant: same words up to a plural « s » or a space. series: one page for a numbered set. */
-export type GuideRule = 'exact' | 'variant' | 'series';
+/**
+ * exact: same title. variant: same words up to a plural « s » or a space. series: one page for a numbered set.
+ * calendar: an Almanax offering (« Offrande à … ») sent to DPLN's Almanax calendar page, which explains the offerings
+ * and lists them by day: a page for all of them, not for that quest (ADR-0015).
+ */
+export type GuideRule = 'exact' | 'variant' | 'series' | 'calendar';
 export interface GuideMatch { questId: number; url: string; rule: GuideRule }
 /** Value stored in external_guide.status / achievement_guide.status for each rule. */
-export const GUIDE_STATUS: Record<GuideRule, string> = { exact: 'auto_title_match', variant: 'auto_title_variant', series: 'auto_series_page' };
+export const GUIDE_STATUS: Record<GuideRule, string> = { exact: 'auto_title_match', variant: 'auto_title_variant', series: 'auto_series_page', calendar: 'auto_almanax_calendar' };
 
 /** Split "a b c" into ["a b", "c"]; null for a one-word key. */
 const lastWord = (key: string): [string, string] | null => {
@@ -65,7 +69,8 @@ function spell(s: string, words: string[]): string[] | null {
  *    quest name shares that loose form;
  * 3. series: one page whose last word glues the last words of sibling quests, e.g.
  *    "kilukru-pour-touristeamateurspecialisteexpert" for « Kilukru pour touriste », « … pour amateur »…
- *    (needs a prefix of at least two words and at least two siblings spelled out exactly).
+ *    (needs a prefix of at least two words and at least two siblings spelled out exactly);
+ * 4. calendar: an unlinked « Offrande à … » quest gets the single « calendrier-de-lalmanax » page, if the sitemap has it.
  */
 export function matchGuides(quests: { id: number; name: string }[], urls: string[]): GuideMatch[] {
   const byKey = new Map<string, string[]>();
@@ -109,5 +114,8 @@ export function matchGuides(quests: { id: number; name: string }[], urls: string
     if (!words || words.length < 2) continue;
     for (const w of words) for (const id of sib.get(w)!) if (!linked.has(id)) add(id, us[0], 'series');
   }
+
+  const calendar = byKey.get('calendrier de lalmanax');
+  if (calendar?.length === 1) for (const q of quests) if (!linked.has(q.id) && nameKey(q.name).startsWith('offrande a ')) add(q.id, calendar[0], 'calendar');
   return out;
 }

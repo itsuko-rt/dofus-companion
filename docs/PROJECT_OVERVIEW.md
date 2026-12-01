@@ -137,7 +137,7 @@ Every table, with row counts: [Database schema](../knowledge/05%20-%20Technical%
 | [dofus-sqlite](https://github.com/ledouxm/dofus-sqlite) | Quests, achievements, spells, monsters, recipes… | Downloaded at import time |
 | [dofusdude](https://github.com/dofusdude/dofus3-main) | Items and sets | Downloaded at import time |
 | [Dofus Fashionista](https://dofusfashionista.gg) | Community builds | Read-only API, cached for one hour on the server |
-| [Dofus Pour Les Noobs](https://www.dofuspourlesnoobs.com/) | Links to quest tutorials: 1,571 of 1,984 quests (exact title, plural variant or one page for a set, ADR-0014) | Sitemap at import; content never copied |
+| [Dofus Pour Les Noobs](https://www.dofuspourlesnoobs.com/) | Links to quest tutorials: 1,571 of 1,984 quests (exact title, plural variant or one page for a set, ADR-0014); the 373 Almanax offerings link its calendar page, said as such (ADR-0015) | Sitemap at import; content never copied |
 | DofusDB, Dofus Maps | Maps | Links only |
 | DofHub, DofusCollection, Doflinks | Prices and profitability, builds from your own items, a directory of fan sites | Links only (DofHub terms forbid reusing its data) |
 | jsDelivr | The OCR model, downloaded on first use | Browser / companion |
@@ -204,7 +204,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 | `agent/2026-12-01-wanted-poster-checklist` | `/encyclopedie/avis-de-recherche`: the 96 wanted-poster targets with series, levels, zones and their « On recherche » quest, ticked per character in the browser (same component and store as the archmonsters), from `agent/2026-12-01-archmonster-checklist` | Pushed, not merged |
 | `agent/2026-12-01-quest-target-links` | Quest drawer: the monsters and items named by objectives link to their encyclopaedia sheets, inside the step list and in « Où trouver » (every soul of « L'éternelle moisson » included; dungeon bosses listed as « zone non renseignée »); series tag on each wanted-poster card, from `agent/2026-12-01-wanted-poster-checklist` | Pushed, not merged |
-| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: DPLN tutorial links for 1,571 of 1,984 quests (1,390 before), counted per region on /guides/quetes; builds the character can wear listed first | Pushed, not merged |
+| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: Almanax offerings link the DPLN calendar page; DPLN tutorial links for 1,571 of 1,984 quests (1,390 before), counted per region on /guides/quetes; builds the character can wear listed first | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -228,8 +228,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 182/182 passed (on `agent/continuous`; the real-data tests skip without `data/`, and fail instead with `CI` or `REQUIRE_GAME_DATA` set) | 2026-12-01 |
-| End to end (`npx playwright test`, desktop and mobile) | 88 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
+| Unit tests (`npm test`) | 183/183 passed (on `agent/continuous`; the real-data tests skip without `data/`, and fail instead with `CI` or `REQUIRE_GAME_DATA` set) | 2026-12-01 |
+| End to end (`npx playwright test`, desktop and mobile) | 90 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 

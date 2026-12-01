@@ -17,7 +17,8 @@ export function guideContext(): Ctx | null {
   if (!db) return (ctx = null);
   const data = loadGraphData(db);
   const d = new DatabaseSync(db, { readOnly: true });
-  const guides = new Map((d.prepare('SELECT quest_id, url FROM external_guide').all() as { quest_id: number; url: string }[]).map((r) => [r.quest_id, r.url]));
+  // the Almanax calendar page is not a guide for one quest: left out of the counts and the quest lists
+  const guides = new Map((d.prepare("SELECT quest_id, url FROM external_guide WHERE status <> 'auto_almanax_calendar'").all() as { quest_id: number; url: string }[]).map((r) => [r.quest_id, r.url]));
   d.close();
   return (ctx = { data, graph: new Graph(data.nodes, data.extraEdges), guides, dofus: loadDofus(db), version: data.version });
 }

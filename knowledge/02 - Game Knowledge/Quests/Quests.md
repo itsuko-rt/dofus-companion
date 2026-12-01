@@ -18,7 +18,7 @@ verification: VERIFIED
 | Quests / steps / categories | 1,984 / 2,233 / 44 |
 | Graph nodes / edges | 5,050 / 5,607 (`requires` 4,427, `excludes` 236, `any_of` 228, `in_dungeon` 716) |
 | Quests whose conditions are fully interpreted | 1,363 / 1,984 |
-| Quests with a Dofus Pour Les Noobs link (title match, ADR-0014) | 1,571 / 1,984 (1,554 / 1,594 outside the Almanax) |
+| Quests with a Dofus Pour Les Noobs link (title match, ADR-0014) | 1,571 / 1,984 (1,554 / 1,594 outside the Almanax); plus 373 Almanax offerings linked to the calendar page (ADR-0015) |
 | Longest `requires` chain | starts at quest 55 "Entraînement avec Tarche" (see `data/report-3.7.14.18.json`) |
 
 **Start conditions:** each quest's `startCriterion` uses codes such as `PL` (level), `Qf` (quest done), `Qa` (quest active), `OA` (achievement). Meanings: [[Game Mechanics#Condition codes]].

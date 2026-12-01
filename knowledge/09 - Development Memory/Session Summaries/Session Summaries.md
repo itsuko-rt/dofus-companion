@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Almanax calendar link]]
 - [[2026-12-01 DPLN guide coverage]]
 - [[2026-12-01 Twin quests told apart]]
 - [[2026-12-01 Suggested regions are places]]

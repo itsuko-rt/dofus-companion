@@ -84,6 +84,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const rewards = details?.steps.flatMap((s) => s.rewards) ?? [];
   const rewardItems = rewards.flatMap((r) => r.items);
   const guide = details?.guides[0];
+  const calendar = guide?.status === 'auto_almanax_calendar';
   const targetHrefs = new Map([...(details?.targets.monsters ?? []), ...(details?.targets.items ?? [])].map((t) => [t.name, t.href]));
   const kind = node.kind === 'quest' ? 'Quête' : node.kind === 'achievement' ? 'Succès' : 'Donjon';
   const twin = node.start ? graph.edges.filter((e) => e.kind === 'excludes' && e.to === node.id).map((e) => graph.nodes.get(e.from)).find((t) => t?.start && t.label === node.label) : undefined;
@@ -238,11 +239,13 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
             <>
               <a href={guide.url} target="_blank" rel="noopener noreferrer"
                 className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-accent-ink hover:brightness-110">
-                <BookOpen size={15} /> Lire le guide complet <ExternalLink size={13} />
+                <BookOpen size={15} /> {calendar ? 'Voir le calendrier de l’Almanax' : 'Lire le guide complet'} <ExternalLink size={13} />
               </a>
               <p className="mt-1.5 text-xs text-muted">Sur {guide.site}.</p>
-              <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement ({guide.status === 'auto_series_page' ? 'page commune aux quêtes de cette série'
-                : guide.status === 'auto_title_variant' ? 'page au titre presque identique : un pluriel ou un espace près' : 'page au titre identique'}), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
+              {calendar ? (
+                <p className="mt-1 text-xs text-faint">Pas de page pour cette offrande en particulier : c’est la page commune à toutes les offrandes de l’Almanax, qui explique où les rendre et les liste jour par jour. Lien vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
+              ) : <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement ({guide.status === 'auto_series_page' ? 'page commune aux quêtes de cette série'
+                : guide.status === 'auto_title_variant' ? 'page au titre presque identique : un pluriel ou un espace près' : 'page au titre identique'}), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>}
             </>
           ) : (
             <p className="mt-1 text-sm text-muted">Aucun tutoriel n’a été trouvé à ce titre sur Dofus Pour Les Noobs pour cette quête : soit le site n’en a pas, soit sa page porte un autre nom. Nous préférons ne rien lier plutôt qu’un mauvais guide.</p>

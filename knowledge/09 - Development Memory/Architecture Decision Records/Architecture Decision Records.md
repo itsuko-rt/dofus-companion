@@ -18,5 +18,6 @@ One note per decision, never rewritten. A change of mind is a new ADR that super
 | [[ADR-0012 atlas-dev runs continuously and decides alone]] | 2026-12-01 | accepted |
 | [[ADR-0013 Checklists are stored on the character]] | 2026-12-01 | accepted |
 | [[ADR-0014 DPLN links accept slug spellings, plural variants and series pages]] | 2026-12-01 | accepted |
+| [[ADR-0015 Almanax offerings link the DPLN calendar page]] | 2026-12-01 | accepted |
 
 Next number: ADR-0015.

@@ -71,6 +71,12 @@ test('series: one page spelling out the sibling quests links each of them, nothi
   assert.deepEqual(linkOf(['Kilukru pour touriste', 'Kilukru pour amateur'], ['kilukru-pour-touristeamateurexpert.html']), {}); // « expert » is no sibling
 });
 
+test('calendar: unlinked Almanax offerings get the single calendar page, nothing else does', () => {
+  assert.deepEqual(linkOf(['Offrande à Moomoo', 'Offrande à Kosal', "L'offrande perdue", 'Le dragon'], ['offrande-agrave-kosal.html', 'calendrier-de-lalmanax.html']), {
+    'Offrande à Moomoo': 'calendar calendrier-de-lalmanax.html', 'Offrande à Kosal': 'exact offrande-agrave-kosal.html' });
+  assert.deepEqual(linkOf(['Offrande à Moomoo'], ['calendrier-de-lalmanax.html', 'calendrier-de-lalmanax-.html']), {}); // two calendar pages: no guess
+});
+
 test('real data: DPLN guide coverage of the quests (sitemap cache and game database)', { skip: dataSkip(latestDb()) || (!existsSync('data/raw/dpln-sitemap.xml') && 'no DPLN sitemap cache') }, () => {
   const db = new DatabaseSync(latestDb()!, { readOnly: true });
   const quests = db.prepare('SELECT id, name FROM quest WHERE name IS NOT NULL').all() as { id: number; name: string }[];

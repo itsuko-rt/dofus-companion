@@ -23,7 +23,7 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | `develop` | +24 commits: game data foundation, all 19 classes, level page, Almanax, profession calculator, PR #2 fixes, Succès redesign | Not merged into `main` (PR #2) |
 | `feature/atlas-ecosystem` | +5 on `develop`: encyclopaedia, atelier, drop odds, companion window, scanner that saves | Pushed; whether its PR is open was not checked (no `gh` here) |
 | **docs/vault-cleanup** | This reorganisation of the vault, from `feature/atlas-ecosystem` | Local, 2026-11-25 |
-| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: DPLN guide coverage 1,390 → 1,571 quests ([[2026-12-01 DPLN guide coverage]]) | Pushed, not merged |
+| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: Almanax offerings link the DPLN calendar page ([[2026-12-01 Almanax calendar link]]) | Pushed, not merged |
 | **docs/system-documentation** | One note on the owner's wider tool ecosystem, out of this project's scope | Not merged, on purpose ([[06 - CLEANUP REPORT]]) |
 
 ## Completed (implemented and tested)
@@ -33,7 +33,7 @@ The modules are listed in [[00 - PROJECT DASHBOARD#What is built (implemented an
 - Player walk ([[2026-12-01 Player walk and game markup]]): Almanax and objective texts without raw `{{…}}`; same-name Dofus merged (31 cards); « Régions conseillées » only suggests places; twin quests 526/527 named by their start NPC, with « une seule des deux ».
 - Counts read from the data: Dofus (31) and achievements (2 777) on `/guides`, `/progression/dofus`, `/progression/succes`.
 - Builds the character can already wear come first on `/builds`, whatever the sort.
-- DPLN tutorial links: 1,571 / 1,984 quests (1,390 before) with slug spellings, plural variants and series pages; drawer says which rule found the link, region cards count their guides ([[ADR-0014 DPLN links accept slug spellings, plural variants and series pages]]).
+- DPLN tutorial links: 1,571 / 1,984 quests (1,390 before) with slug spellings, plural variants and series pages; drawer says which rule found the link, region cards count their guides ([[ADR-0014 DPLN links accept slug spellings, plural variants and series pages]]). The 373 Almanax offerings link DPLN's calendar page instead, said as such in the drawer and not counted as guides ([[ADR-0015 Almanax offerings link the DPLN calendar page]]).
 - Earlier runs: see [[Session Summaries]] (2026-12-01 notes).
 
 ## In progress

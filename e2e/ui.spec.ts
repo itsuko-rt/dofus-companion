@@ -250,6 +250,20 @@ test('quest drawer shows where objective monsters live and where items come from
   expectNoErrors(errors);
 });
 
+test('quest drawer: guide link says what kind of page it is, or that there is none', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/31#quest:955'); // Offrande à Moomoo: the shared Almanax calendar page
+  await expect(page.getByRole('link', { name: /Voir le calendrier de l’Almanax/ })).toHaveAttribute('href', 'https://www.dofuspourlesnoobs.com/calendrier-de-lalmanax.html', { timeout: 20_000 });
+  await expect(page.getByText(/Pas de page pour cette offrande en particulier/)).toBeVisible();
+  await page.goto('/progression/quetes/9#quest:64'); // same title on DPLN
+  await expect(page.getByRole('link', { name: /Lire le guide complet/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/page au titre identique/)).toBeVisible();
+  await page.goto('/progression/quetes/9#quest:56'); // La serveuse Dame Cloude: no page of that name
+  await expect(page.getByText(/Aucun tutoriel n’a été trouvé/)).toBeVisible({ timeout: 20_000 });
+  expectNoErrors(errors);
+});
+
 test('quest drawer: reward items open their item sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

@@ -339,7 +339,7 @@ async function main() {
 
   // ---- Dofus Pour Les Noobs guides: title matches (rules in src/guides.ts) against its public sitemap (cached a week)
   const sitemapPath = 'data/raw/dpln-sitemap.xml';
-  let guideCount = 0;
+  let guideCount = 0, calendarCount = 0;
   try {
     const stale = !existsSync(sitemapPath) || Date.now() - statSync(sitemapPath).mtimeMs > 7 * 864e5;
     if (stale) writeFileSync(sitemapPath, await (await fetchOk(DPLN_SITEMAP)).text());
@@ -349,7 +349,8 @@ async function main() {
     const guides = matchGuides(quests.map((q) => ({ id: q.id as number, name: t(q.nameId) ?? '' })).filter((q) => q.name), urls);
     insert('external_guide', ['quest_id', 'site', 'url', 'language', 'status', 'checked_at'],
       guides.map((g) => [g.questId, 'Dofus Pour Les Noobs', g.url, 'fr', GUIDE_STATUS[g.rule], checked]));
-    guideCount = guides.length;
+    guideCount = guides.filter((g) => g.rule !== 'calendar').length; // the Almanax calendar page is counted apart
+    calendarCount = guides.length - guideCount;
     const achGuides = matchGuides(achievements.map((a) => ({ id: a.id as number, name: t(a.nameId) ?? '' })).filter((a) => a.name), urls);
     insert('achievement_guide', ['achievement_id', 'site', 'url', 'language', 'status', 'checked_at'],
       achGuides.map((g) => [g.questId, 'Dofus Pour Les Noobs', g.url, 'fr', GUIDE_STATUS[g.rule], checked]));
@@ -428,7 +429,7 @@ async function main() {
     inferred_codes: INFERRED,
     spells: { spells: spellRows.length, levels: levels.length, undocumented_effects: undocumentedEffects },
     items: { items: itemRows.length, sets: setRows.length },
-    guides: { dpln_quests_linked: guideCount, of: quests.length },
+    guides: { dpln_quests_linked: guideCount, almanax_calendar_linked: calendarCount, of: quests.length },
     dofus: dofusItems.length,
     documented_not_evaluable_by_kind: notEvaluatedByKind,
     undocumented_codes: Object.fromEntries(Object.entries(unknownCodes).sort((a, b) => b[1] - a[1])),
@@ -446,7 +447,7 @@ async function main() {
   console.log('documented but not evaluable', notEvaluatedByKind);
   console.log('undocumented codes', report.undocumented_codes);
   console.log(`longest chain: ${chain.path.length} quests (${report.longest_requires_chain[0]} … ${report.longest_requires_chain.at(-1)})`);
-  console.log(`items ${itemRows.length} · sets ${setRows.length} · dofus ${dofusItems.length} · DPLN guides ${guideCount}/${quests.length}`);
+  console.log(`items ${itemRows.length} · sets ${setRows.length} · dofus ${dofusItems.length} · DPLN guides ${guideCount}/${quests.length} (+${calendarCount} Almanax calendar)`);
   console.log(`spells ${spellRows.length} · levels ${levels.length} · undocumented effects ${undocumentedEffects}`);
   console.log(`report → data/report-${version}.json`);
 }
