@@ -203,7 +203,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 | `agent/2026-12-01-wanted-poster-checklist` | `/encyclopedie/avis-de-recherche`: the 96 wanted-poster targets with series, levels, zones and their « On recherche » quest, ticked per character in the browser (same component and store as the archmonsters), from `agent/2026-12-01-archmonster-checklist` | Pushed, not merged |
 | `agent/2026-12-01-quest-target-links` | Quest drawer: the monsters and items named by objectives link to their encyclopaedia sheets, inside the step list and in « Où trouver » (every soul of « L'éternelle moisson » included; dungeon bosses listed as « zone non renseignée »); series tag on each wanted-poster card, from `agent/2026-12-01-wanted-poster-checklist` | Pushed, not merged |
-| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: the class page reads the quest graph once instead of twice (debt L3) | Pushed, not merged |
+| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: item effects name the real title or emote (titles and emotes tables imported from the same release) | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -227,7 +227,7 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 161/161 passed (on `agent/continuous`) | 2026-12-01 |
+| Unit tests (`npm test`) | 162/162 passed (on `agent/continuous`) | 2026-12-01 |
 | End to end (`npx playwright test`, desktop and mobile) | 81 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |

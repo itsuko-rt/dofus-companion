@@ -64,3 +64,13 @@ test('game UI markup is removed from texts', async () => {
   assert.equal(cleanGameText('Parlez à {{npc,7581::Ganymède}}'), 'Parlez à Ganymède');
   assert.equal(cleanGameText(null), null);
 });
+
+test('title and emote effects read their id from the dice; an unknown id stays a placeholder', () => {
+  const tpl: Record<number, string> = { 724: 'Titre : #3', 10: 'Attitude #3' };
+  const L2: Lookups = { ...L, template: (a) => tpl[a],
+    title: (id) => (id === 2 ? 'Vampyre' : undefined), emote: (id) => (id === 1 ? 'Assis' : undefined) };
+  assert.equal(renderEffect(fx(724, 2), L2)?.text, 'Titre : Vampyre');
+  assert.equal(renderEffect(fx(10, 1), L2)?.text, 'Attitude Assis');
+  assert.equal(renderEffect(fx(724, 9), L2)?.text, 'Titre : 0');
+  assert.equal(renderEffect(fx(10, 1), { ...L2, emote: undefined })?.text, 'Attitude 0');
+});

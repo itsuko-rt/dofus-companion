@@ -50,7 +50,7 @@ From [[Release Checklist]]:
   - resources are known per zone, not per map, and there are no spot counts;
   - the profession XP table is not in the game files ([[ADR-0007 Profession XP comes from the player's screen]]).
 - XP and kamas routes: no verified data, so not implemented.
-- Item effects that name a title, an emote, a document or a monster show « ? » in its place (« Titre : ? »): the item's static data does not carry it and the title and emote tables are not imported. Lines only a copy of the item fills (« Reçu le », « Échangeable », « Compatible avec ») are hidden. See [[2026-12-01 Item effect placeholders]].
+- Item effects that name a document or a monster show « ? » in its place (« Consulter ? »): the item's static data does not carry it. Titles and emotes are named since 2026-12-01 (`titlesdata`, `emoticonsdata`, see [[2026-12-01 Title and emote names]]). Lines only a copy of the item fills (« Reçu le », « Échangeable », « Compatible avec ») are hidden. See [[2026-12-01 Item effect placeholders]].
 - Monster XP and profession progress are **not verified in game** (findings M5 and M6 in [[04 - TECHNICAL DEBT]]).
 
 ## Missing documentation

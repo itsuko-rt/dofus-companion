@@ -17,6 +17,8 @@ export interface Lookups {
   spell: (id: number) => string | undefined;
   state: (id: number) => string | undefined;
   monster: (id: number) => string | undefined;
+  title?: (id: number) => string | undefined;
+  emote?: (id: number) => string | undefined;
 }
 
 export interface RenderedEffect { text: string; duration?: string; zone?: string }
@@ -42,6 +44,11 @@ export function renderEffect(e: RawEffect, L: Lookups): RenderedEffect | null {
     .replace(/^#1 :/, () => `${name(L.spell(p[1]), p[1], 'Sort')} :`)
     .replace(/([ée]tat )#3/gi, (_, w) => w + name(L.state(p[3]), p[3], '#'))
     .replace(/(Invoque : )#1/, (_, w) => w + name(L.monster(p[1]), p[1], 'monstre'))
+    // title / emote: the template reads #3 but the id sits in the dice (#1); unknown ids keep #3 (→ « ? » on items)
+    .replace(/^(Titre : |Attitude )#3$/, (m, w: string) => {
+      const n = (w === 'Titre : ' ? L.title : L.emote)?.(p[1]);
+      return n ? w + n.replaceAll('#', '\0') : m;
+    })
     // "{{~1~2 à }}": shown only when both #1 and #2 are set (a range)
     .replace(/\{\{~1~2([^}]*)\}\}/g, (_, x) => (p[2] ? x : ''))
     .replace(/\{\{~ps\}\}/g, () => (p[1] > 1 ? 's' : ''))

@@ -19,7 +19,7 @@ const FILES = [
   'dungeonsdata', 'breedsdata', 'i18n_fr',
   // spells (spelllevelsdata ≈ 200 MB, monstersdata ≈ 140 MB: parsed once, filtered, released)
   'spellsdata', 'spellvariantsdata', 'spelllevelsdata', 'effectsdata', 'spellstatesdata', 'monstersdata',
-  'itemtypesdata', 'characteristicsdata',
+  'itemtypesdata', 'characteristicsdata', 'titlesdata', 'emoticonsdata',
   'questobjectivesdata', 'questobjectivetypesdata', 'queststeprewardsdata', 'npcsdata', 'subareasdata', 'achievementrewardsdata',
   // professions (scripts/professions-import.ts)
   ...PROFESSION_FILES,
@@ -187,11 +187,19 @@ async function main() {
   const stateName = new Map(rows('spellstatesdata').map((s) => [s.id as number, t(s.nameId)]));
   const monsterRows = rows('monstersdata');
   const monsterName = new Map(monsterRows.map((m) => [m.id as number, t(m.nameId)]));
+  // titles have a male and a female form: both shown when they differ (« Vampyre Sanglant / Vampyre Sanglante »)
+  const titleName = new Map(rows('titlesdata').map((x) => {
+    const m = t(x.nameMaleId), f = t(x.nameFemaleId);
+    return [x.id as number, m && f && m !== f ? `${m} / ${f}` : m ?? f];
+  }));
+  const emoteName = new Map(rows('emoticonsdata').map((x) => [x.id as number, t(x.nameId)]));
   const lookups = {
     template: (a: number) => templates.get(a),
     spell: (id: number) => spellName.get(id) ?? undefined,
     state: (id: number) => stateName.get(id) ?? undefined,
     monster: (id: number) => monsterName.get(id) ?? undefined,
+    title: (id: number) => titleName.get(id) ?? undefined,
+    emote: (id: number) => emoteName.get(id) ?? undefined,
   };
   let undocumentedEffects = 0;
   const render = (list: unknown) => JSON.stringify((arr(list) as Row[]).flatMap((e) => {

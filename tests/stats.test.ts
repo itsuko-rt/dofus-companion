@@ -73,9 +73,10 @@ test('item effect text: a template field the item does not fill is unknown, a fi
   assert.ok(!isMetaEffect(fx(null, 368, 1, 'Titre : 0')));
 });
 
-test('real data: only the known placeholder templates lose their « 0 », and a title scroll shows « Titre : ? »', { skip: db ? false : 'run `npm run import` first' }, () => {
-  // actions whose template field is not filled in an item's static data (templates checked in effectsdata, 3.7.14.18)
-  const PLACEHOLDER_ACTIONS = new Set([10, 193, 620, 621, 623, 724, 805, 810, 983, 1179, 1185, 2833, 3185]);
+test('real data: only the known placeholder templates lose their « 0 », and titles and emotes are named', { skip: db ? false : 'run `npm run import` first' }, () => {
+  // actions whose template field is not filled in an item's static data (templates checked in effectsdata, 3.7.14.18);
+  // titles (724) and emotes (10) are resolved at import from titlesdata / emoticonsdata, so they no longer change here
+  const PLACEHOLDER_ACTIONS = new Set([193, 620, 621, 623, 805, 810, 983, 1179, 1185, 2833, 3185]);
   const g = new DatabaseSync(db!, { readOnly: true });
   const lists = [
     ...(g.prepare('SELECT effects FROM item').all() as { effects: string }[]).map((r) => JSON.parse(r.effects) as ItemEffect[]),
@@ -85,5 +86,7 @@ test('real data: only the known placeholder templates lose their « 0 », and a 
   const changed = new Set(lists.flat().filter((x) => x.text && itemEffectText(x) !== x.text).map((x) => x.actionId));
   assert.ok(changed.size > 0);
   assert.deepEqual([...changed].filter((a) => !PLACEHOLDER_ACTIONS.has(a)), []);
-  assert.deepEqual(loadItem(db!, 29230)?.effects, ['Titre : ?', 'Lié au personnage']);
+  // title 368 and emote 16 really are named « ... » and « . . . . . » in the game's French text
+  assert.deepEqual(loadItem(db!, 29230)?.effects, ['Titre : ...', 'Lié au personnage']);
+  assert.deepEqual(loadItem(db!, 19296)?.effects, ['Attitude . . . . .', 'Lié au personnage']);
 });

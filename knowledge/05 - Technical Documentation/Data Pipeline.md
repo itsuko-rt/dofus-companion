@@ -5,11 +5,11 @@ type: technical
 
 ## Import (`npm run import`)
 1. **Download:**
-   - the latest **dofus-sqlite** release JSON files (quests, steps, achievements, objectives, dungeons, breeds, spells, effects, monsters, NPCs, subareas, maps information, jobs, skills, recipes, i18n_fr…);
+   - the latest **dofus-sqlite** release JSON files (quests, steps, achievements, objectives, dungeons, breeds, spells, effects, monsters, NPCs, subareas, maps information, jobs, skills, recipes, titles `titlesdata`, emotes `emoticonsdata`, i18n_fr…);
    - the **dofusdude** `items` and `item_sets` of the same version;
    - the **DPLN** sitemap.
 2. **Build:** `data/game-<version>.sqlite`, with Ankama ids as keys.
-3. **Items:** taken from dofusdude, because dofus-sqlite's JSON rounds 64-bit Unity ids, which breaks the item → effect links ([[Bug History]]).
+3. **Items:** taken from dofusdude, because dofus-sqlite's JSON rounds 64-bit Unity ids, which breaks the item → effect links ([[Bug History]]). Effect lines are rendered in French with the game's templates (`src/effects.ts`); a title or emote effect (actions 724 and 10) is named from `titlesdata` / `emoticonsdata`, whose id is the effect's dice, not the `#3` field its template reads. A title shows both forms when they differ (« Vampyre Sanglant / Vampyre Sanglante »).
 4. **Graph:** compiled from the conditions.
 5. **Tutorial links:** only for exact title matches (1,390 quests).
 6. **Professions:** imported by `scripts/professions-import.ts`.
