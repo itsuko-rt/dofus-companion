@@ -273,11 +273,11 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
     if (n?.kind === 'quest' && n.category !== region && !focus) router.push(`${regionPath(n.category)}#${id}`);
     else { setSelected(id); }
   };
-  const mark = (id: string, m: Mark | 'with-prerequisites') => {
+  const mark = (id: string, m: Mark | 'with-prerequisites', picks?: ReadonlyMap<string, string>) => {
     const before = { done: [...ch.character.done], active: [...ch.character.active] };
     const nd = graph.nodes.get(id); const name = nd ? nodeName(nd) : id;
     if (m === 'with-prerequisites') {
-      const ids = [...prerequisitesToComplete(graph, id, ch.progress.done), id];
+      const ids = [...prerequisitesToComplete(graph, id, ch.progress.done, picks), id];
       const label = `« ${name} » et ${ids.length - 1} prérequis marqués terminés`;
       ch.markDone(ids, 'prerequisites', label);
       setUndo({ label, ...before });

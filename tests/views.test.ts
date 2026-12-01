@@ -34,6 +34,20 @@ test('complete with prerequisites: whole chain upstream, one alternative per cho
   assert.deepEqual(prerequisitesToComplete(g, 'quest:1', new Set()), []);
 });
 
+import { wayToComplete } from '../src/views.ts';
+
+test('complete with prerequisites: the player picks the branch of a « OU » choice', () => {
+  const gate = 'gate:quest-3:0';
+  // the open choice is listed with its options, first option picked by default
+  assert.deepEqual(wayToComplete(g, 'quest:4', new Set()).choices, [{ gate, options: ['quest:7', 'quest:8'], picked: 'quest:7' }]);
+  const picked = wayToComplete(g, 'quest:4', new Set(), new Map([[gate, 'quest:8']]));
+  assert.deepEqual(picked.ids.sort(), ['quest:1', 'quest:2', 'quest:3', 'quest:8']);
+  assert.equal(picked.choices[0].picked, 'quest:8');
+  // a pick that is not one of the options falls back to the first; a choice already settled is not offered
+  assert.deepEqual(prerequisitesToComplete(g, 'quest:4', new Set(), new Map([[gate, 'quest:9']])).sort(), ['quest:1', 'quest:2', 'quest:3', 'quest:7']);
+  assert.deepEqual(wayToComplete(g, 'quest:4', new Set(['quest:7'])).choices, []);
+});
+
 import { nextOnTheWay } from '../src/views.ts';
 
 test('next on the way: available prerequisites of a locked quest, remaining count, OR choice flagged', () => {

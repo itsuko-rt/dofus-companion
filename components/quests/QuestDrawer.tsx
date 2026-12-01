@@ -11,7 +11,7 @@ import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranc
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
 import { describe } from '../../src/codes.ts';
-import { nextOnTheWay, preds } from '../../src/views.ts';
+import { nextOnTheWay, preds, wayToComplete } from '../../src/views.ts';
 import { nodeName, type GNode, type Graph, type Status } from '../../src/graph.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Drawer, STATUS, StatusPill } from '../ui';
@@ -63,7 +63,7 @@ const INTRO: Record<Status, string> = {
 
 export default function QuestDrawer({ node, graph, status, ch, region, givesDofus, onMark, onSelect, onFocusChain, onClose }: {
   node: GNode; graph: Graph; status: (id: string) => Status; ch: ReturnType<typeof useCharacter>;
-  region?: string; givesDofus?: boolean; onMark: (id: string, mark: Mark | 'with-prerequisites') => void;
+  region?: string; givesDofus?: boolean; onMark: (id: string, mark: Mark | 'with-prerequisites', picks?: ReadonlyMap<string, string>) => void;
   onSelect: (id: string) => void; onFocusChain?: (id: string) => void; onClose: () => void;
 }) {
   const st = status(node.id);
@@ -75,7 +75,11 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const achievements = after.filter((n) => n.kind === 'achievement');
   const prereqCount = st === 'done' ? 0 : preds(graph, node.id).length;
   // a long chain: the first quests of it the character can do now, so nobody clicks back blocker by blocker
-  const way = st === 'locked' ? nextOnTheWay(graph, node.id, ch.progress.done, status) : null;
+  // « OU » choices on the way: the player picks which branch « Terminer avec ses prérequis » marks (first option by default)
+  const [picks, setPicks] = useState<ReadonlyMap<string, string>>(new Map());
+  useEffect(() => setPicks(new Map()), [node.id]);
+  const choices = st === 'done' || prereqCount === 0 ? [] : wayToComplete(graph, node.id, ch.progress.done, picks).choices;
+  const way = st === 'locked' ? nextOnTheWay(graph, node.id, ch.progress.done, status, picks) : null;
   const isActive = ch.progress.active.has(node.id);
   const [details, setDetails] = useState<QuestDetails | null>(null);
   const [unlocked, setUnlocked] = useState<GNode[]>([]);
@@ -145,7 +149,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
           </Button>
         )}
         {st !== 'done' && prereqCount > 0 && (
-          <Button variant="ghost" onClick={() => onMark(node.id, 'with-prerequisites')} title="Marque aussi terminées toutes les quêtes qui y mènent">
+          <Button variant="ghost" onClick={() => onMark(node.id, 'with-prerequisites', picks)} title="Marque aussi terminées toutes les quêtes qui y mènent">
             <CheckCheck size={15} /> Terminer avec ses prérequis
           </Button>
         )}
@@ -155,6 +159,23 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
           </Button>
         )}
       </div>
+
+      {choices.length > 0 && (
+        <fieldset data-testid="way-choices" className="mt-3 rounded-xl border border-line bg-surface-2 p-3 text-sm">
+          <legend className="px-1 text-xs text-muted">« Terminer avec ses prérequis » passe par {choices.length > 1 ? `${choices.length} choix` : 'un choix'} « OU » : quelle quête avez-vous faite ?</legend>
+          <div className="flex flex-col gap-2">
+            {choices.map((c, i) => (
+              <label key={c.gate} className="flex flex-col gap-1">
+                <span className="text-xs text-faint">Choix {i + 1}</span>
+                <select value={c.picked} onChange={(e) => setPicks(new Map(picks).set(c.gate, e.target.value))}
+                  className="rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-text">
+                  {c.options.map((o) => { const n = graph.nodes.get(o); return <option key={o} value={o}>{n ? nodeName(n) : o}{n?.level ? ` (niv. ${n.level})` : ''}</option>; })}
+                </select>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {twin && (
         <p className="mt-4 rounded-xl border border-line bg-surface-2 p-3 text-sm">
@@ -207,7 +228,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
         )}
         {way && way.remaining > 1 && way.ready.length > 0 && (
           <div data-testid="next-on-the-way" className="mt-3 rounded-xl border border-accent/40 bg-accent/5 p-3">
-            <p className="text-sm">Il reste <b className="font-medium">{way.remaining} étapes</b> avant cette quête{way.choice ? ' (une seule option comptée à chaque choix « OU »)' : ''}. À faire dès maintenant :</p>
+            <p className="text-sm">Il reste <b className="font-medium">{way.remaining} étapes</b> avant cette quête{way.choice ? ' (seule l’option choisie compte à chaque choix « OU »)' : ''}. À faire dès maintenant :</p>
             <div className="mt-1 flex flex-col">{way.ready.slice(0, 6).map((id) => row(graph.nodes.get(id)!))}</div>
           </div>
         )}

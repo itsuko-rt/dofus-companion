@@ -351,6 +351,25 @@ test('quest drawer: a locked quest names the first quest of its chain the charac
   expectNoErrors(errors);
 });
 
+test('quest drawer: « Terminer avec ses prérequis » marks the branch picked at a « OU » choice, and undo restores it', async ({ page, isMobile }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/27#quest:1317'); // Malédiction ! needs La destinée, La fatalité or La rivalité
+  const choices = page.getByTestId('way-choices');
+  await expect(choices).toBeVisible({ timeout: 20_000 });
+  await choices.getByRole('combobox').selectOption('quest:711'); // La fatalité
+  await page.getByRole('button', { name: 'Terminer avec ses prérequis' }).click();
+  const toast = page.getByRole('status').filter({ hasText: 'et 1 prérequis marqués terminés' });
+  await expect(toast).toBeVisible();
+  const saved = async (): Promise<string[]> => (await localStore(page)).characters[0]?.done ?? [];
+  await expect.poll(saved).toEqual(expect.arrayContaining(['quest:711', 'quest:1317']));
+  expect(await saved()).not.toContain('quest:710');
+  if (isMobile) await page.locator('aside[role="dialog"]').getByRole('button', { name: 'Fermer' }).click(); // on a phone the drawer covers the toast
+  await toast.getByRole('button', { name: 'Annuler' }).click();
+  await expect.poll(saved).not.toContain('quest:711');
+  expectNoErrors(errors);
+});
+
 test('quest tracker: the « En cours » list opens each quest marked in progress, in its own region', async ({ page, isMobile }) => {
   const errors = collectErrors(page);
   await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),

@@ -43,6 +43,7 @@ Built and tested, on `agent/continuous` unless the commit is older. Read this be
 | Recommended regions for the character's level, named with links | sidebar | `9cf9fdd`, `6f62921`, `e7743f9` |
 | Region list in the static HTML; compact graph download | page load | `f702b3a`, `fc8e646`, `3c66e30` |
 | Buttons: « J’ai terminé », « Je l’ai commencée », « Terminer avec ses prérequis », « Annuler » | drawer | `1c8b1c3`, `0f9d234`, `1ab8c09` |
+| « Terminer avec ses prérequis » at a « OU » choice: one select per open choice on the way picks the branch marked done (first option by default); « Il reste N étapes » follows the pick; undo unchanged | drawer | run 66 ([[2026-12-01 OU choice branch pick]]) |
 | « Copier le lien »: copies the `#quest:<id>` address of the quest's region page (quests only, not achievements) | drawer | run 65 ([[2026-12-01 Copy quest link]]) |
 | Description, start NPC and zone, objectives, rewards (items, titles, emotes, ornaments linked) | drawer | `2cfed11`, `be3900e`, `4b50465` |
 | Objective monsters and items link to their sheets; « Où trouver » with zones, dungeon of a boss, race when no zone | drawer | `013ef54`, `7cf52ac`, `7a353f8` |

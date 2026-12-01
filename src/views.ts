@@ -59,20 +59,29 @@ export function connected(edges: { from: string; to: string }[], id: string): { 
   return { up: walk((e) => [e.to, e.from]), down: walk((e) => [e.from, e.to]) };
 }
 
+/** A « OU » choice crossed on the way: its options and the one that will be marked done. */
+export interface WayChoice { gate: string; options: string[]; picked: string }
+
 /**
  * What "complete with its prerequisites" marks done: every required quest or achievement upstream.
- * For a choice ("one of"), an alternative already done is kept; otherwise only the first one is taken,
- * never all of them (alternatives are often exclusive in game).
+ * For a choice ("one of"), an alternative already done is kept; otherwise the player's pick (`picks`, gate → option)
+ * or else the first one is taken, never all of them (alternatives are often exclusive in game).
+ * `choices` lists the open choices crossed (two options or more), so the player can pick another branch.
  */
-export function prerequisitesToComplete(g: Graph, id: string, done: ReadonlySet<string>): string[] {
+export function wayToComplete(g: Graph, id: string, done: ReadonlySet<string>, picks: ReadonlyMap<string, string> = new Map()): { ids: string[]; choices: WayChoice[] } {
   const out = new Set<string>();
+  const choices: WayChoice[] = [];
   const visit = (to: string) => {
     for (const e of preds(g, to)) {
       if (e.kind === 'excludes') continue;
       if (e.from.startsWith('gate:')) {
-        const alts = preds(g, e.from).filter((a) => a.kind !== 'excludes').map((a) => a.from);
+        const alts = [...new Set(preds(g, e.from).filter((a) => a.kind !== 'excludes').map((a) => a.from))];
         if (alts.some((a) => done.has(a) || out.has(a))) continue;
-        if (alts[0]) add(alts[0]);
+        const pick = picks.get(e.from);
+        const picked = pick && alts.includes(pick) ? pick : alts[0];
+        if (!picked) continue;
+        if (alts.length > 1) choices.push({ gate: e.from, options: alts, picked });
+        add(picked);
       } else add(e.from);
     }
   };
@@ -82,16 +91,20 @@ export function prerequisitesToComplete(g: Graph, id: string, done: ReadonlySet<
     visit(n);
   };
   visit(id);
-  return [...out];
+  return { ids: [...out], choices };
+}
+
+export function prerequisitesToComplete(g: Graph, id: string, done: ReadonlySet<string>, picks?: ReadonlyMap<string, string>): string[] {
+  return wayToComplete(g, id, done, picks).ids;
 }
 
 /**
  * On the way to a quest not yet open: the prerequisites (the same ones « Terminer avec ses prérequis » marks)
  * the character can do right now, how many remain in all, and whether a « OU » choice was crossed
- * (then only its first option is counted).
+ * (then only the picked option, or the first, is counted).
  */
-export function nextOnTheWay(g: Graph, id: string, done: ReadonlySet<string>, status: (id: string) => string): { ready: string[]; remaining: number; choice: boolean } {
-  const all = prerequisitesToComplete(g, id, done).filter((n) => !n.startsWith('gate:'));
+export function nextOnTheWay(g: Graph, id: string, done: ReadonlySet<string>, status: (id: string) => string, picks?: ReadonlyMap<string, string>): { ready: string[]; remaining: number; choice: boolean } {
+  const all = prerequisitesToComplete(g, id, done, picks).filter((n) => !n.startsWith('gate:'));
   return {
     ready: all.filter((n) => status(n) === 'available'),
     remaining: all.length,
