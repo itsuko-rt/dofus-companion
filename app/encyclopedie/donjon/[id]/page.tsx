@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Gauge, Key, MapPin, Skull } from 'lucide-react';
+import { ExternalLink, Gauge, Key, MapPin, Skull } from 'lucide-react';
+import { DOFHUB } from '../../../../src/community-links.ts';
 import { AchievementList, RefList, Section, SheetLayout } from '../../../../components/encyclopedia/Sheet';
 import { latestDb } from '../../../../src/load.ts';
 import { encyHref, idFromParam, loadDungeon } from '../../../../src/encyclopedia.ts';
@@ -25,7 +26,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <SheetLayout kind="dungeon" kicker="Donjon" title={d.name} crumbs={[[d.name, encyHref('dungeon', d.id, d.name)]]}
       meta={<>{d.level && <span>Niveau conseillé {d.level}</span>}{d.minLevel && d.minLevel !== d.level && <span>accès dès le niveau {d.minLevel}</span>}
-        {d.level && <Link href={`/progression/niveau?niveau=${d.level}`} className="inline-flex items-center gap-1 text-accent underline-offset-2 hover:underline"><Gauge size={14} aria-hidden /> Que faire à ce niveau</Link>}</>}
+        {d.level && <Link href={`/progression/niveau?niveau=${d.level}`} className="inline-flex items-center gap-1 text-accent underline-offset-2 hover:underline"><Gauge size={14} aria-hidden /> Que faire à ce niveau</Link>}
+        <a href={DOFHUB} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent underline-offset-2 hover:underline">Butin, prix et rentabilité sur DofHub <ExternalLink size={13} aria-hidden /><span className="sr-only">(site externe, nouvel onglet)</span></a></>}
       aside={<>
         <Section title="Clé">
           <RefList icon={Key} items={d.keys.map((k) => ({ ...k, right: k.qty > 1 ? <span className="text-xs text-faint">× {k.qty}</span> : undefined }))} empty="Aucune clé requise d’après les données du jeu." />

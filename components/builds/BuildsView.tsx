@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Info, Shirt, Wrench, X } from 'lucide-react';
 import type { Element } from '../../src/spells.ts';
+import { DOFUSCOLLECTION } from '../../src/community-links.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, ButtonLink, Card, ElementTag, EmptyState, PageHero, SECTION, Term } from '../ui';
 import { LevelInput } from '../LevelInput';
@@ -202,6 +203,7 @@ export default function BuildsView() {
           <ButtonLink href="https://dofusfashionista.gg/setup/" target="_blank" rel="noopener noreferrer" variant="secondary"><Wrench size={15} aria-hidden /> Créer un build optimisé (Fashionista)</ButtonLink>
           <ButtonLink href="https://dofusbuilds.com/" target="_blank" rel="noopener noreferrer" variant="ghost">Simuler les dégâts (Dofus Builds) <ExternalLink size={13} /></ButtonLink>
           <ButtonLink href="https://dofuscreator.com/" target="_blank" rel="noopener noreferrer" variant="ghost">Dofus Creator <ExternalLink size={13} /></ButtonLink>
+          <ButtonLink href={DOFUSCOLLECTION}target="_blank" rel="noopener noreferrer" variant="ghost">Build avec vos propres objets (DofusCollection) <ExternalLink size={13} /></ButtonLink>
         </div>
 
         {ch.character.builds.length > 0 && (

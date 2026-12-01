@@ -4,6 +4,7 @@ import Breadcrumbs from '../../components/Breadcrumbs';
 import { PageHero } from '../../components/ui';
 import { BRAND } from '../../src/brand.ts';
 import { pageMeta } from '../../src/seo.ts';
+import { DOFHUB, DOFLINKS, DOFUSCOLLECTION } from '../../src/community-links.ts';
 
 export const metadata: Metadata = pageMeta({
   title: 'À propos', path: '/a-propos',
@@ -35,6 +36,16 @@ export default function Page() {
             <li>Tutoriels : liens vers <a className="underline" href="https://www.dofuspourlesnoobs.com/">Dofus Pour Les Noobs</a> quand le titre correspond exactement ; aucun contenu recopié.</li>
           </ul>
           <p className="mt-2">Quand une information ne peut pas être vérifiée (une condition qui dépend de l’état du jeu, par exemple), le site l’indique au lieu de deviner.</p>
+        </section>
+        <section>
+          <h2 className="mb-1 font-display text-base text-text">D’autres sites de la communauté</h2>
+          <p>Pour ce qu’{BRAND.name} ne fait pas, de simples liens ; rien n’est recopié de ces sites.</p>
+          <ul className="list-disc pl-5">
+            <li><a className="underline" href={DOFHUB} target="_blank" rel="noopener noreferrer">DofHub</a> : prix, rentabilité des donjons, butins et métiers.</li>
+            <li><a className="underline" href={DOFUSCOLLECTION} target="_blank" rel="noopener noreferrer">DofusCollection</a> : builds construits avec vos propres objets.</li>
+            <li><a className="underline" href={DOFLINKS} target="_blank" rel="noopener noreferrer">Doflinks</a> : annuaire des sites de fans DOFUS.</li>
+            <li><Link className="underline" href="/carte">Cartes du monde</Link> : DofusDB et Dofus Maps.</li>
+          </ul>
         </section>
         <section>
           <h2 className="mb-1 font-display text-base text-text">Gratuit</h2>

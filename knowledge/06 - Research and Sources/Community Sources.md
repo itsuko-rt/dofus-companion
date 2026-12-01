@@ -11,5 +11,10 @@ Community content is never presented as game mechanics. The terms of each site d
 | N1ark (Dofus Quests) | https://dofus.n1ark.com | quest graph, local tracking | inspiration for the tracker; possible import of a user's export (format UNVERIFIED) | `robots.txt`: use=reference | COMMUNITY |
 | Mazakiel "Progression Dofus" | GitHub (no licence) | progress tracker | idea only (show the reason for each suggestion); no code copied | no licence | COMMUNITY |
 | DofusBook, Dofus Creator, DofusLab | — | build tools | links only | no API; DofusBook behind Cloudflare | COMMUNITY |
+| DofHub | https://dofhub.com/en | prices, dungeon profitability, drops, professions | link only: dungeon sheets, `/metiers`, `/a-propos` (Atlas has no prices or kamas data) | terms (CGU §4, §6) forbid scraping or reusing its databases; refuses automated fetches (HTTP 403, 2026-12-01) | COMMUNITY |
+| DofusCollection | https://www.dofuscollection.com/accueil | builds made from your own items (game update 3.8 per its page title) | link only: `/builds`, `/a-propos` | no licence or API found | COMMUNITY |
+| Doflinks | https://doflinks.fr/ | French directory of fan sites (Dofus, Wakfu, Retro, Touch) | link only: `/carte`, `/a-propos` | no licence found | COMMUNITY |
+
+All three links live in `src/community-links.ts` (added 2026-12-01, [[2026-12-01 DofHub DofusCollection Doflinks links]]).
 
 **Disagreements:** none recorded yet. When two sources disagree, record both in the topic note and in [[Research Log]].

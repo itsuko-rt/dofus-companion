@@ -139,6 +139,7 @@ Every table, with row counts: [Database schema](../knowledge/05%20-%20Technical%
 | [Dofus Fashionista](https://dofusfashionista.gg) | Community builds | Read-only API, cached for one hour on the server |
 | [Dofus Pour Les Noobs](https://www.dofuspourlesnoobs.com/) | Links to quest tutorials | Sitemap at import; content never copied |
 | DofusDB, Dofus Maps | Maps | Links only |
+| DofHub, DofusCollection, Doflinks | Prices and profitability, builds from your own items, a directory of fan sites | Links only (DofHub terms forbid reusing its data) |
 | jsDelivr | The OCR model, downloaded on first use | Browser / companion |
 
 Ankama publishes no API for game data or player progress. Atlas never copies or scrapes community sites ([ADR-0003](../knowledge/09%20-%20Development%20Memory/Architecture%20Decision%20Records/ADR-0003%20Link%20community%20sites,%20never%20copy%20them.md)). The site's own API routes: [API documentation](../knowledge/05%20-%20Technical%20Documentation/API%20Documentation.md).
@@ -203,7 +204,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 | `agent/2026-12-01-wanted-poster-checklist` | `/encyclopedie/avis-de-recherche`: the 96 wanted-poster targets with series, levels, zones and their « On recherche » quest, ticked per character in the browser (same component and store as the archmonsters), from `agent/2026-12-01-archmonster-checklist` | Pushed, not merged |
 | `agent/2026-12-01-quest-target-links` | Quest drawer: the monsters and items named by objectives link to their encyclopaedia sheets, inside the step list and in « Où trouver » (every soul of « L'éternelle moisson » included; dungeon bosses listed as « zone non renseignée »); series tag on each wanted-poster card, from `agent/2026-12-01-wanted-poster-checklist` | Pushed, not merged |
-| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: each monster sheet links its race to the monster list filtered on that race | Pushed, not merged |
+| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: links to DofHub (dungeon sheets, professions), DofusCollection (builds) and Doflinks (maps), all three on the About page; nothing copied from them | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 

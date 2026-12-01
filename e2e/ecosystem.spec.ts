@@ -40,6 +40,27 @@ test('encyclopaedia: unknown sheets are 404, dungeon sheet links its key, bosses
   await expect(ach).toHaveAttribute('href', /\/progression\/succes\?c=\d+.*&a=\d+/);
 });
 
+test('community links: DofHub, DofusCollection and Doflinks open in a new tab where Atlas has no data', async ({ page }) => {
+  const external = async (name: RegExp, href: string) => {
+    const l = page.getByRole('link', { name }).first();
+    await expect(l).toHaveAttribute('href', href);
+    await expect(l).toHaveAttribute('target', '_blank');
+    await expect(l).toHaveAttribute('rel', 'noopener noreferrer');
+  };
+  await page.goto('/a-propos');
+  await external(/^DofHub$/, 'https://dofhub.com/en');
+  await external(/^DofusCollection$/, 'https://www.dofuscollection.com/accueil');
+  await external(/^Doflinks$/, 'https://doflinks.fr/');
+  await page.goto('/encyclopedie/donjon/1-cour-du-bouftou-royal');
+  await external(/rentabilité sur DofHub/, 'https://dofhub.com/en');
+  await page.goto('/metiers');
+  await external(/^DofHub$/, 'https://dofhub.com/en');
+  await page.goto('/carte');
+  await external(/^Doflinks$/, 'https://doflinks.fr/');
+  await page.goto('/builds');
+  await external(/DofusCollection/, 'https://www.dofuscollection.com/accueil');
+});
+
 test('archmonsters: filter, tick a capture, hide captured, survives a reload', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

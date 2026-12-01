@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import { PageHero } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
+import { DOFLINKS } from '../../src/community-links.ts';
 
 export const metadata: Metadata = pageMeta({
   title: 'Cartes du monde',
@@ -53,6 +54,7 @@ export default function Page() {
         </ul>
         <p className="text-xs leading-relaxed text-faint">
           Sites indépendants, sans lien avec Atlas des Douze ni avec Ankama. Leurs contenus, publicités et règles de confidentialité sont les leurs.
+          D’autres outils de fans sont répertoriés sur <a href={DOFLINKS} target="_blank" rel="noopener noreferrer" className="underline">Doflinks</a>.
         </p>
       </div>
     </div>

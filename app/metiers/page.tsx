@@ -4,6 +4,7 @@ import ProfessionsIndex from '../../components/professions/ProfessionsIndex';
 import { PageHero } from '../../components/ui';
 import { latestDb } from '../../src/load.ts';
 import { pageMeta } from '../../src/seo.ts';
+import { DOFHUB } from '../../src/community-links.ts';
 import { loadJobs } from '../../src/professions.ts';
 
 export const metadata: Metadata = pageMeta({
@@ -22,6 +23,7 @@ export default function Page() {
       </PageHero>
       <div className="mx-auto max-w-4xl px-4 py-6">
         <Breadcrumbs trail={[['Accueil', '/'], ['Métiers', '/metiers']]} />
+        <p className="mt-3 text-sm text-muted">Prix des ressources et rentabilité des fabrications : Atlas ne les calcule pas, voyez <a href={DOFHUB} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">DofHub</a> (site externe, nouvel onglet).</p>
         {jobs.length ? <div className="mt-4"><ProfessionsIndex jobs={jobs} /></div>
           : <p className="mt-4 text-sm text-muted">Données des métiers absentes : lancez <code>npm run import</code>.</p>}
       </div>
