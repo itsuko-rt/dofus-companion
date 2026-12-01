@@ -25,6 +25,8 @@ export function guideContext(): Ctx | null {
 export interface RegionInfo {
   id: number; slug: string; name: string; group: RegionGroup; groupLabel: string;
   quests: number; levelMin: number; levelMax: number; chains: number; standalone: number; dofus: string[];
+  /** quests of the region with a Dofus Pour Les Noobs guide link */
+  guides: number;
 }
 
 export function regions(c: Ctx): RegionInfo[] {
@@ -41,6 +43,7 @@ export function regions(c: Ctx): RegionInfo[] {
       id: cat.id, slug, name: cat.name, group, groupLabel: REGION_GROUPS.find((g) => g.id === group)!.label,
       quests: qs.length, levelMin: levels.length ? Math.min(...levels) : 0, levelMax: levels.length ? Math.max(...levels) : 0,
       chains: countChains(c.graph, [...layout.linked]), standalone: layout.singles.length, dofus,
+      guides: qs.filter((q) => c.guides.has(q.refId)).length,
     }];
   }).sort((a, b) => REGION_GROUPS.findIndex((g) => g.id === a.group) - REGION_GROUPS.findIndex((g) => g.id === b.group) || a.levelMin - b.levelMin || a.name.localeCompare(b.name));
 }

@@ -12,7 +12,7 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | Check | Result | When |
 |---|---|---|
 | `npm run typecheck` | clean | 2026-12-01 |
-| `npm test` | 175/175 (on `agent/continuous`) | 2026-12-01 |
+| `npm test` | 182/182 (on `agent/continuous`) | 2026-12-01 |
 | E2E (Playwright, desktop and mobile) | 88 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
 | Production build | OK | 2026-12-01 |
 
@@ -23,7 +23,7 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | `develop` | +24 commits: game data foundation, all 19 classes, level page, Almanax, profession calculator, PR #2 fixes, Succès redesign | Not merged into `main` (PR #2) |
 | `feature/atlas-ecosystem` | +5 on `develop`: encyclopaedia, atelier, drop odds, companion window, scanner that saves | Pushed; whether its PR is open was not checked (no `gh` here) |
 | **docs/vault-cleanup** | This reorganisation of the vault, from `feature/atlas-ecosystem` | Local, 2026-11-25 |
-| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: twin quests told apart ([[2026-12-01 Twin quests told apart]]) | Pushed, not merged |
+| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: DPLN guide coverage 1,390 → 1,571 quests ([[2026-12-01 DPLN guide coverage]]) | Pushed, not merged |
 | **docs/system-documentation** | One note on the owner's wider tool ecosystem, out of this project's scope | Not merged, on purpose ([[06 - CLEANUP REPORT]]) |
 
 ## Completed (implemented and tested)
@@ -32,6 +32,8 @@ The modules are listed in [[00 - PROJECT DASHBOARD#What is built (implemented an
 ## Done today on `agent/continuous` (built and tested, not merged)
 - Player walk ([[2026-12-01 Player walk and game markup]]): Almanax and objective texts without raw `{{…}}`; same-name Dofus merged (31 cards); « Régions conseillées » only suggests places; twin quests 526/527 named by their start NPC, with « une seule des deux ».
 - Counts read from the data: Dofus (31) and achievements (2 777) on `/guides`, `/progression/dofus`, `/progression/succes`.
+- Builds the character can already wear come first on `/builds`, whatever the sort.
+- DPLN tutorial links: 1,571 / 1,984 quests (1,390 before) with slug spellings, plural variants and series pages; drawer says which rule found the link, region cards count their guides ([[ADR-0014 DPLN links accept slug spellings, plural variants and series pages]]).
 - Earlier runs: see [[Session Summaries]] (2026-12-01 notes).
 
 ## In progress

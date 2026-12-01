@@ -7,7 +7,7 @@ import { atoms } from '../src/criteria.ts';
 import { CODES, EVALUATED, INFERRED } from '../src/codes.ts';
 import { renderEffect, type RawEffect } from '../src/effects.ts';
 import { renderObjective } from '../src/objectives.ts';
-import { matchGuides } from '../src/guides.ts';
+import { GUIDE_STATUS, matchGuides } from '../src/guides.ts';
 import { statSync } from 'node:fs';
 import { importProfessions, PROFESSION_FILES } from './professions-import.ts';
 import { importCreatures, CREATURE_FILES } from './creatures-import.ts';
@@ -337,7 +337,7 @@ async function main() {
     return [id, r[1], r[3], JSON.stringify([...(rewardQuests.get(id) ?? [])]), JSON.stringify([...(rewardAchievements.get(id) ?? [])])];
   }));
 
-  // ---- Dofus Pour Les Noobs guides: exact title matches against its public sitemap (cached a week)
+  // ---- Dofus Pour Les Noobs guides: title matches (rules in src/guides.ts) against its public sitemap (cached a week)
   const sitemapPath = 'data/raw/dpln-sitemap.xml';
   let guideCount = 0;
   try {
@@ -348,11 +348,11 @@ async function main() {
     const checked = statSync(sitemapPath).mtime.toISOString();
     const guides = matchGuides(quests.map((q) => ({ id: q.id as number, name: t(q.nameId) ?? '' })).filter((q) => q.name), urls);
     insert('external_guide', ['quest_id', 'site', 'url', 'language', 'status', 'checked_at'],
-      guides.map((g) => [g.questId, 'Dofus Pour Les Noobs', g.url, 'fr', 'auto_title_match', checked]));
+      guides.map((g) => [g.questId, 'Dofus Pour Les Noobs', g.url, 'fr', GUIDE_STATUS[g.rule], checked]));
     guideCount = guides.length;
     const achGuides = matchGuides(achievements.map((a) => ({ id: a.id as number, name: t(a.nameId) ?? '' })).filter((a) => a.name), urls);
     insert('achievement_guide', ['achievement_id', 'site', 'url', 'language', 'status', 'checked_at'],
-      achGuides.map((g) => [g.questId, 'Dofus Pour Les Noobs', g.url, 'fr', 'auto_title_match', checked]));
+      achGuides.map((g) => [g.questId, 'Dofus Pour Les Noobs', g.url, 'fr', GUIDE_STATUS[g.rule], checked]));
   } catch (e) {
     console.warn(`DPLN sitemap unavailable, no guide links this time: ${(e as Error).message}`);
   }

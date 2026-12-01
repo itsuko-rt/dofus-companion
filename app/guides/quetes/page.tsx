@@ -46,7 +46,10 @@ export default function Page() {
                         {r.quests} quêtes · niveau {r.levelMin === r.levelMax ? r.levelMin : `${r.levelMin} à ${r.levelMax}`} · {r.chains} chaîne{r.chains > 1 ? 's' : ''}
                         {r.standalone ? ` · ${r.standalone} indépendante${r.standalone > 1 ? 's' : ''}` : ''}
                       </p>
-                      {r.dofus.length > 0 && <p className="mt-1 text-xs text-accent">Dofus : {r.dofus.join(', ')}</p>}
+                      <p className="mt-1 text-xs text-muted">
+                        {r.guides === r.quests ? 'Toutes ont' : r.guides ? `${r.guides} sur ${r.quests} ont` : 'Aucune n’a'} un guide lié sur Dofus Pour Les Noobs
+                      </p>
+                      {r.dofus.length > 0 &&<p className="mt-1 text-xs text-accent">Dofus : {r.dofus.join(', ')}</p>}
                     </Card>
                   </li>
                 ))}

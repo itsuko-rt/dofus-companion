@@ -18,7 +18,7 @@ Rebuilt from scratch by the import and read-only at runtime. Primary keys are An
 | `dofus` | 34 | Each Dofus and the quests or achievements that give it |
 | `breed`, `spell`, `spell_level` | 19 / 862 / 1,786 | Classes, spells, grades (AP, range, cooldowns, effects) |
 | `item`, `item_set`, `item_type`, `characteristic` | 21,622 / 941 / 236 / 123 | Items (from dofusdude), sets, types, characteristics |
-| `external_guide`, `achievement_guide` | 1,390 / 334 | Links to Dofus Pour Les Noobs tutorials (exact title match) |
+| `external_guide`, `achievement_guide` | 1,571 / 363 | Links to Dofus Pour Les Noobs tutorials; `status` names the rule: `auto_title_match`, `auto_title_variant`, `auto_series_page` (ADR-0014) |
 | `job`, `gather_skill`, `recipe` | 22 / 125 / 4,743 | Professions, harvested resources with unlock level, recipes |
 | `world_area`, `world_subarea` | 70 / 254 | Regions and zones with their harvestable resources and zaap (professions guide) |
 | `breed_info` | 19 | Official title, description, complexity (1–5) and role scores per class (`scripts/creatures-import.ts`, 2026-11-20) |

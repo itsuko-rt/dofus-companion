@@ -1,6 +1,7 @@
 // External quest guides. Dofus Pour Les Noobs page URLs come from its public sitemap
-// (allowed by its robots.txt); a quest gets a link only when a page title matches its name exactly.
-// We only link: no page content is fetched or copied (DPLN terms forbid reproduction).
+// (allowed by its robots.txt); a quest gets a link only when a page title matches its name
+// (exactly, or by one of the narrow rules below). We only link: no page content is fetched or
+// copied (DPLN terms forbid reproduction).
 
 const ENTITY = /(a|e|i|o|u|y|c|n)(grave|acute|circ|uml|cedil|tilde)/g;
 
@@ -14,27 +15,99 @@ export function nameKey(name: string): string {
 
 /**
  * Same key from a DPLN (Weebly) page slug: "au-delagrave-du-mur" → "au dela du mur".
- * Accented letters are written as HTML entity names in their slugs.
+ * Accented letters are written as HTML entity names in their slugs, a typographic apostrophe as "rsquo".
  */
 export function slugKey(slug: string): string {
-  return slug.toLowerCase().replace(/\.html$/, '').replace(ENTITY, '$1').replace(/oelig/g, 'oe')
+  return slug.toLowerCase().replace(/\.html$/, '').replace(/[lr]squo/g, ' ').replace(ENTITY, '$1').replace(/oelig/g, 'oe')
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-export interface GuideMatch { questId: number; url: string }
+/**
+ * Keys a name may have in a DPLN slug. Their slugs either turn an apostrophe into a hyphen
+ * ("l-artempeth") or drop it ("lelite" for « L'élite »), and drop the dots of initials
+ * ("go-pardi" for « G.O. pardi ! »), so each spelling is tried.
+ */
+export function nameKeys(name: string): string[] {
+  const noApos = name.replace(/['’‘`]/g, '');
+  return [...new Set([name, noApos, name.replace(/\./g, ''), noApos.replace(/\./g, '')].map(nameKey))];
+}
 
-/** Exact title matches only; an ambiguous key (several pages) gives no link rather than a guess. */
+/** Key that ignores a final « s » on each word and the spaces: "Crocs en jambe" = "crocs-en-jambes". */
+const looseKey = (key: string) => key.split(' ').map((w) => w.replace(/s$/, '')).join('');
+
+/** exact: same title. variant: same words up to a plural « s » or a space. series: one page for a numbered set. */
+export type GuideRule = 'exact' | 'variant' | 'series';
+export interface GuideMatch { questId: number; url: string; rule: GuideRule }
+/** Value stored in external_guide.status / achievement_guide.status for each rule. */
+export const GUIDE_STATUS: Record<GuideRule, string> = { exact: 'auto_title_match', variant: 'auto_title_variant', series: 'auto_series_page' };
+
+/** Split "a b c" into ["a b", "c"]; null for a one-word key. */
+const lastWord = (key: string): [string, string] | null => {
+  const i = key.lastIndexOf(' ');
+  return i > 0 ? [key.slice(0, i), key.slice(i + 1)] : null;
+};
+
+/** Words of `words` that, each used once, spell exactly `s` (null if none). */
+function spell(s: string, words: string[]): string[] | null {
+  if (!s) return [];
+  for (const w of words) {
+    if (!s.startsWith(w)) continue;
+    const rest = spell(s.slice(w.length), words.filter((x) => x !== w));
+    if (rest) return [w, ...rest];
+  }
+  return null;
+}
+
+/**
+ * Title matches; an ambiguous name (several pages) gives no link rather than a guess. Three rules, in order:
+ * 1. exact title (with the slug spellings of nameKeys);
+ * 2. variant: same words but for a plural « s » or a space, for names of three words or more, when no other
+ *    quest name shares that loose form;
+ * 3. series: one page whose last word glues the last words of sibling quests, e.g.
+ *    "kilukru-pour-touristeamateurspecialisteexpert" for « Kilukru pour touriste », « … pour amateur »…
+ *    (needs a prefix of at least two words and at least two siblings spelled out exactly).
+ */
 export function matchGuides(quests: { id: number; name: string }[], urls: string[]): GuideMatch[] {
   const byKey = new Map<string, string[]>();
   for (const url of urls) {
-    const slug = url.split('/').pop() ?? '';
-    const k = slugKey(slug);
+    const k = slugKey(url.split('/').pop() ?? '');
     if (k) byKey.set(k, [...(byKey.get(k) ?? []), url]);
   }
   const out: GuideMatch[] = [];
+  const linked = new Set<number>(), claimed = new Set<string>();
+  const add = (questId: number, url: string, rule: GuideRule) => { out.push({ questId, url, rule }); linked.add(questId); claimed.add(url); };
+
   for (const q of quests) {
-    const hits = byKey.get(nameKey(q.name));
-    if (hits?.length === 1) out.push({ questId: q.id, url: hits[0] });
+    const hits = [...new Set(nameKeys(q.name).flatMap((k) => byKey.get(k) ?? []))];
+    if (hits.length === 1) add(q.id, hits[0], 'exact');
+  }
+
+  const byLoose = new Map<string, string[]>();
+  for (const [k, us] of byKey) byLoose.set(looseKey(k), [...(byLoose.get(looseKey(k)) ?? []), ...us]);
+  const namesByLoose = new Map<string, Set<string>>();
+  for (const q of quests) for (const k of nameKeys(q.name)) namesByLoose.set(looseKey(k), (namesByLoose.get(looseKey(k)) ?? new Set()).add(nameKey(q.name)));
+  for (const q of quests) {
+    if (linked.has(q.id) || nameKey(q.name).split(' ').length < 3) continue; // « Pious » ≠ a « piou » page: short names stay exact
+    const loose = [...new Set(nameKeys(q.name).map(looseKey))];
+    if (loose.some((l) => namesByLoose.get(l)!.size > 1)) continue; // another quest reads the same: do not pick
+    const hits = [...new Set(loose.flatMap((l) => byLoose.get(l) ?? []))];
+    if (hits.length === 1 && !claimed.has(hits[0])) add(q.id, hits[0], 'variant');
+  }
+
+  const siblings = new Map<string, Map<string, number[]>>(); // prefix → last word → quest ids
+  for (const q of quests) {
+    const parts = lastWord(nameKey(q.name));
+    if (!parts || !parts[0].includes(' ')) continue;
+    const m = siblings.get(parts[0]) ?? new Map<string, number[]>();
+    m.set(parts[1], [...(m.get(parts[1]) ?? []), q.id]);
+    siblings.set(parts[0], m);
+  }
+  for (const [k, us] of byKey) {
+    const parts = lastWord(k), sib = parts && siblings.get(parts[0]);
+    if (!sib || us.length !== 1 || claimed.has(us[0])) continue;
+    const words = spell(parts[1], [...sib.keys()]);
+    if (!words || words.length < 2) continue;
+    for (const w of words) for (const id of sib.get(w)!) if (!linked.has(id)) add(id, us[0], 'series');
   }
   return out;
 }

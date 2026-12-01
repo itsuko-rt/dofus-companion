@@ -21,7 +21,7 @@ Ankama's own statements are separate from game files (see [[Official Sources]]),
 | `BT` meaning | HYPOTHESIS | 2026-11-19 |
 | 18 undocumented codes (`BI`, `lB`…) | UNVERIFIED | 2026-11-20 |
 | Pandawa states (Porteur, Saoul, Sobre) and which spells set them | VERIFIED | 2026-11-19 |
-| DPLN links match the right quest | UNVERIFIED (exact title match; 5 of 5 sampled correct) | 2026-11-19 |
+| DPLN links match the right quest | UNVERIFIED (title match; 5 of 5 exact sampled correct 2026-11-19; 3 of 3 variant/series pages opened by hand correct 2026-12-01) | 2026-12-01 |
 | Fashionista builds are good builds | COMMUNITY | live |
 | Scanner OCR accuracy | UNVERIFIED | — |
 | Ankama accepts screenshot reading | UNVERIFIED | — |

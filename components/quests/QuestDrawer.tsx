@@ -241,10 +241,11 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
                 <BookOpen size={15} /> Lire le guide complet <ExternalLink size={13} />
               </a>
               <p className="mt-1.5 text-xs text-muted">Sur {guide.site}.</p>
-              <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement (page au titre identique), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
+              <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement ({guide.status === 'auto_series_page' ? 'page commune aux quêtes de cette série'
+                : guide.status === 'auto_title_variant' ? 'page au titre presque identique : un pluriel ou un espace près' : 'page au titre identique'}), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
             </>
           ) : (
-            <p className="mt-1 text-sm text-muted">Aucun tutoriel au titre identique n’a été trouvé sur Dofus Pour Les Noobs pour cette quête.</p>
+            <p className="mt-1 text-sm text-muted">Aucun tutoriel n’a été trouvé à ce titre sur Dofus Pour Les Noobs pour cette quête : soit le site n’en a pas, soit sa page porte un autre nom. Nous préférons ne rien lier plutôt qu’un mauvais guide.</p>
           )}
         </section>
       )}
