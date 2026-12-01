@@ -95,6 +95,13 @@ test('real data: class quests come from the class condition, never from guesses'
   assert.equal(reservedToOtherClass(g.nodes.get('quest:1960')!, 8), false); // per-class branch: open to all
 });
 
+test('real data: a class page lists its class quests with links into their region', { skip }, async () => {
+  const { loadClassExtras } = await import('../src/load.ts');
+  const x = loadClassExtras(db!, 9, 'Crâ');
+  assert.ok(x.quests.some((q) => q.id === 'quest:1971' && /^\/progression\/quetes\/[^/#]+#quest:1971$/.test(q.href)));
+  assert.equal(x.quests.length, 4); // same set as classQuests above, « C'est pour ta pomme » included
+});
+
 test('real data: achievements tied to a class through its class quests, and named after it', { skip }, async () => {
   const { classAchievements } = await import('../src/class-quests.ts');
   const { loadObjectiveIndex } = await import('../src/load.ts');

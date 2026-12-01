@@ -28,7 +28,7 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
 |---|---|---|---|
 | L1 | ~~`itemSources()` reruns two full `GROUP BY` scans on every call~~ **Fixed 2026-12-01** on `agent/2026-12-01-item-sources-cache` (not merged): the scans took about 5.6 ms per call, now 0.1–0.2 ms after the first. Item search measured 35.7 → 31.2 ms (median, in process); the old « 270–320 ms » figure was not reproduced | `src/professions.ts`, `src/load.ts` | Build the maps once per database path |
 | L2 | N+1 queries in `searchItems` (up to 120 rows) | `src/load.ts` | Fine at this scale; batch if the limit grows |
-| L3 | `loadClassExtras` loads the graph data twice | `src/load.ts` | Build the graph from one `loadGraphData` result |
+| L3 | ~~`loadClassExtras` loads the graph data twice~~ **Fixed 2026-12-01** on `agent/continuous` (not merged): the graph is built from the one `loadGraphData` result; a real-data test covers the class page quests and links | `src/load.ts` | Build the graph from one `loadGraphData` result |
 | L4 | ~~`useWarmQuests` does not cancel its idle callback~~ **Fixed 2026-12-01** on `agent/2026-12-01-level-field-idle-cancel` (not merged) | `components/Nav.tsx` | `cancelIdleCallback` |
 | L5 | ~~The level field cannot be emptied while typing~~ **Fixed 2026-12-01** on `agent/2026-12-01-level-field-idle-cancel` (level page), then every level field on `agent/2026-12-01-level-fields-typing` (not merged) | `components/LevelInput.tsx` | Keep the raw text, clamp on blur (`parseLevel` in `src/zones-shared.ts`) |
 | L6 | Ankama game text (19 class summaries) is committed in Git | `src/breed-data.json` | Owner decision: accept, or generate at build time |

@@ -445,8 +445,8 @@ export interface ClassExtras {
 }
 /** Game data tied to a class, for its class page: official description, class quests (PG condition), linked achievements. */
 export function loadClassExtras(path: string, breedId: number, breedName: string): ClassExtras {
-  const g = loadGraph(path);
   const data = loadGraphData(path);
+  const g = new Graph(data.nodes, data.extraEdges);
   const slugs = regionSlugMap(data.categories);
   const info = withDb(path, (db) => db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'breed_info'").get()
     ? db.prepare('SELECT description, complexity FROM breed_info WHERE breed_id = ?').get(breedId) as { description: string | null; complexity: number | null } | undefined : undefined);
