@@ -83,10 +83,11 @@ body {
   --color-surface: #f1e4c6;
   --color-surface-2: #e7d5ad;
   --color-line: #cbb185;
-  --color-accent: #a35f08;
+  --color-accent: #7d4704;   /* ≥ 4.5:1 on parchment-2 under an accent/10 tint (was #a35f08, 3.2:1) */
+  --color-accent-ink: #f1e4c6; /* light ink on the darker paper accent: 6:1 */
   --color-done: #2f7a37;
   --color-info: #1d6894;
-  --color-check: #6a45c2;
+  --color-check: #5f3db3;    /* ≥ 4.5:1 under a check/15 tint (was #6a45c2, 4.2:1) */
   --color-brand: #1e7a70;
   color: var(--color-text);
   background-color: var(--color-parchment);

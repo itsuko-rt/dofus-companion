@@ -304,7 +304,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
       <details className="mt-5 text-xs text-muted">
         <summary className="cursor-pointer select-none">Détails techniques</summary>
         <p className="mt-2">Condition exacte dans les fichiers du jeu :</p>
-        <code className="mt-1 block break-all rounded-lg bg-bg p-2 text-text">{node.criterion || '(aucune)'}</code>
+        <code className="mt-1 block break-all rounded-lg bg-surface-2 p-2 text-text">{node.criterion || '(aucune)'}</code>
       </details>
     </Drawer>
   );
