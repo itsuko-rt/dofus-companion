@@ -33,7 +33,7 @@ export function loadJob(path: string, slug: string): JobDetails | null {
       WHERE g.job_id = ? GROUP BY g.item_id ORDER BY levelMin, i.name`).all(job.id) as Record<string, any>[])
       .map((t) => ({ ...t, zones: zones.filter((z) => z.res.has(t.itemId)).map(({ res: _r, ...z }) => z) })) as GatherTier[];
     const item = db.prepare('SELECT name, icon_id FROM item WHERE id = ?');
-    const source = itemSources(db);
+    const source = itemSources(db, path);
     const recipes = (db.prepare('SELECT r.result_id, r.level, r.ingredients, i.name, i.icon_id FROM recipe r JOIN item i ON i.id = r.result_id WHERE r.job_id = ? ORDER BY r.level, i.name')
       .all(job.id) as Record<string, any>[]).map((r): RecipeInfo => ({
       resultId: r.result_id, name: r.name, iconId: r.icon_id, level: r.level,
@@ -45,13 +45,19 @@ export function loadJob(path: string, slug: string): JobDetails | null {
     return { job, tiers, recipes, version };
   });
 }
+const sourceMaps = new Map<string, { gathered: Map<number, Record<string, any>>; crafted: Map<number, Record<string, any>> }>();
 /** Where an item comes from in the game data: harvested by a profession, crafted, or dropped by monsters (3 best base chances).
  *  Shared by the profession pages and the quest objectives. */
-export function itemSources(db: import('node:sqlite').DatabaseSync): (id: number) => IngredientSource {
-  const gatheredBy = new Map((db.prepare('SELECT g.item_id, MIN(g.level_min) lv, g.job_id, j.name FROM gather_skill g JOIN job j ON j.id = g.job_id GROUP BY g.item_id').all() as Record<string, any>[])
-    .map((r) => [r.item_id as number, r]));
-  const craftedBy = new Map((db.prepare('SELECT r.result_id, MIN(r.level) lv, r.job_id, j.name FROM recipe r JOIN job j ON j.id = r.job_id GROUP BY r.result_id').all() as Record<string, any>[])
-    .map((r) => [r.result_id as number, r]));
+export function itemSources(db: import('node:sqlite').DatabaseSync, path: string): (id: number) => IngredientSource {
+  // the two GROUP BY scans are built once per database file (a game database never changes once imported)
+  let by = sourceMaps.get(path);
+  if (!by) sourceMaps.set(path, by = {
+    gathered: new Map((db.prepare('SELECT g.item_id, MIN(g.level_min) lv, g.job_id, j.name FROM gather_skill g JOIN job j ON j.id = g.job_id GROUP BY g.item_id').all() as Record<string, any>[])
+      .map((r) => [r.item_id as number, r])),
+    crafted: new Map((db.prepare('SELECT r.result_id, MIN(r.level) lv, r.job_id, j.name FROM recipe r JOIN job j ON j.id = r.job_id GROUP BY r.result_id').all() as Record<string, any>[])
+      .map((r) => [r.result_id as number, r])),
+  });
+  const { gathered: gatheredBy, crafted: craftedBy } = by;
   // monsters dropping an item (game files, scripts/creatures-import.ts)
   const dropQuery = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'monster_drop'").get()
     ? db.prepare('SELECT m.name, d.chances, d.criterion FROM monster_drop d JOIN monster m ON m.id = d.monster_id WHERE d.item_id = ?') : null;

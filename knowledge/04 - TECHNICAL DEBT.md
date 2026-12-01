@@ -26,7 +26,7 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
 ## Performance and code (PR #2 review, low priority, unresolved)
 | Id | Problem | Where | Fix |
 |---|---|---|---|
-| L1 | `itemSources()` reruns two full `GROUP BY` scans on every call (item search about 270–320 ms) | `src/professions.ts`, `src/load.ts` | Build the maps once per database path |
+| L1 | ~~`itemSources()` reruns two full `GROUP BY` scans on every call~~ **Fixed 2026-12-01** on `agent/2026-12-01-item-sources-cache` (not merged): the scans took about 5.6 ms per call, now 0.1–0.2 ms after the first. Item search measured 35.7 → 31.2 ms (median, in process); the old « 270–320 ms » figure was not reproduced | `src/professions.ts`, `src/load.ts` | Build the maps once per database path |
 | L2 | N+1 queries in `searchItems` (up to 120 rows) | `src/load.ts` | Fine at this scale; batch if the limit grows |
 | L3 | `loadClassExtras` loads the graph data twice | `src/load.ts` | Build the graph from one `loadGraphData` result |
 | L4 | ~~`useWarmQuests` does not cancel its idle callback~~ **Fixed 2026-12-01** on `agent/2026-12-01-level-field-idle-cancel` (not merged) | `components/Nav.tsx` | `cancelIdleCallback` |

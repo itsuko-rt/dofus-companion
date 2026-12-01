@@ -197,6 +197,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `feature/que-faire-maintenant` | « Que faire maintenant ? » on the home page, from `docs/project-documentation` | Pushed |
 | `agent/2026-12-01-level-field-idle-cancel` | Debt L4 and L5 (level field can be emptied while typing; idle callback cancelled), from `feature/que-faire-maintenant` | Pushed, not merged |
 | `agent/2026-12-01-level-fields-typing` | One shared level field (`LevelInput`) for every page with a level, from `agent/2026-12-01-level-field-idle-cancel` | Pushed, not merged |
+| `agent/2026-12-01-item-sources-cache` | Debt L1: item sources (gathered, crafted) built once per game database, from `agent/2026-12-01-level-fields-typing` | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -220,8 +221,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 141/141 passed (on `agent/2026-12-01-level-fields-typing`) | 2026-12-01 |
-| End to end (`npx playwright test`, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed (on `agent/2026-12-01-level-fields-typing`) | 2026-12-01 |
+| Unit tests (`npm test`) | 142/142 passed (on `agent/2026-12-01-item-sources-cache`) | 2026-12-01 |
+| End to end (`npx playwright test`, desktop and mobile) | 66 passed, 1 skipped by design, 0 failed (on `agent/2026-12-01-item-sources-cache`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 

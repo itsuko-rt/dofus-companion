@@ -30,7 +30,7 @@ export const computeAtelier = (path: string, lines: AtelierLine[], sub: boolean)
   const ids = [...new Set([...lines.map((l) => l.id), ...x.resources.map((r) => r.id), ...x.intermediates.map((r) => r.id)])];
   const names = new Map(ids.length ? (db.prepare(`SELECT id, name FROM item WHERE id IN (${ids.map(() => '?').join(',')})`).all(...ids) as { id: number; name: string }[]).map((r) => [r.id, r.name]) : []);
   const name = (id: number) => names.get(id) ?? `Objet n°${id}`;
-  const source = itemSources(db);
+  const source = itemSources(db, path);
   const need = (n: { id: number; qty: number }): AtelierNeed => ({ id: n.id, name: name(n.id), href: encyHref('item', n.id, name(n.id)), qty: n.qty, source: source(n.id) });
   return {
     items: lines.map((l) => { const r = rec.get(l.id); return { id: l.id, name: name(l.id), href: encyHref('item', l.id, name(l.id)), craftable: !!r, job: r?.job ?? null, level: r?.level ?? null }; }),

@@ -151,19 +151,19 @@ export function loadQuestDetails(path: string, questId: number): QuestDetails | 
       .map((s) => ({ name: s.name, description: cleanGameText(s.description), objectives: JSON.parse(s.objectives ?? '[]'), rewards: JSON.parse(s.rewards ?? '[]') }));
     const guides = (db.prepare('SELECT site, url, language, status, checked_at FROM external_guide WHERE quest_id = ?').all(questId) as Record<string, any>[])
       .map((g) => ({ site: g.site, url: g.url, language: g.language, status: g.status, checkedAt: g.checked_at }));
-    return { id: questId, start: { npc: start?.npc_name ?? null, zone: start?.subarea_name ?? null }, steps, guides, targets: questTargets(db, steps.flatMap((s) => s.objectives as string[])) };
+    return { id: questId, start: { npc: start?.npc_name ?? null, zone: start?.subarea_name ?? null }, steps, guides, targets: questTargets(db, path, steps.flatMap((s) => s.objectives as string[])) };
   } finally {
     db.close();
   }
 }
 
-function questTargets(db: DatabaseSync, objectives: string[]): QuestDetails['targets'] {
+function questTargets(db: DatabaseSync, path: string, objectives: string[]): QuestDetails['targets'] {
   const monsters: QuestDetails['targets']['monsters'] = [], items: QuestDetails['targets']['items'] = [];
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'monster_subarea'").get()) return { monsters, items }; // creatures import not run
   const zonesOf = db.prepare(`SELECT DISTINCT s.name FROM monster m JOIN monster_subarea ms ON ms.monster_id = m.id
     JOIN world_subarea s ON s.id = ms.subarea_id WHERE m.name = ? ORDER BY s.name`);
   const itemId = db.prepare('SELECT id FROM item WHERE name = ? ORDER BY id LIMIT 1');
-  const source = itemSources(db);
+  const source = itemSources(db, path);
   const seen = new Set<string>();
   for (const o of objectives) {
     const t = objectiveTargets(o);
@@ -404,7 +404,7 @@ export const searchItems = (path: string, s: ItemSearch) => withDb(path, (db) =>
     FROM item i JOIN item_type t ON t.id = i.type_id LEFT JOIN item_set s ON s.id = i.set_id
     WHERE ${where.join(' AND ')} ORDER BY i.level DESC, i.name LIMIT ?`).all(...args, Math.min(s.limit ?? 60, 120)) as Record<string, any>[];
   // how to obtain it, from the game data: the recipe (profession, level, ingredients) or the monsters that drop it
-  const source = itemSources(db);
+  const source = itemSources(db, path);
   const recipe = db.prepare('SELECT r.ingredients FROM recipe r WHERE r.result_id = ? ORDER BY r.level LIMIT 1');
   const itemName = db.prepare('SELECT name FROM item WHERE id = ?');
   return rows.map((r) => {
@@ -445,7 +445,7 @@ export function loadClassExtras(path: string, breedId: number, breedName: string
 /** The game's Almanax calendar with each offering's item name and where it comes from (null before the creatures import). */
 export const loadAlmanax = (path: string) => withDb(path, (db): AlmanaxEntry[] | null => {
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'almanax'").get()) return null;
-  const source = itemSources(db);
+  const source = itemSources(db, path);
   return (db.prepare('SELECT a.id, a.dates, a.name, a.description, a.item_id, a.qty, i.name item FROM almanax a JOIN item i ON i.id = a.item_id ORDER BY a.id').all() as Record<string, any>[])
     .map((r) => ({ id: r.id, dates: JSON.parse(r.dates), name: r.name, description: r.description, item: r.item, qty: r.qty, source: source(r.item_id) }));
 });
