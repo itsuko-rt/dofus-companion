@@ -287,6 +287,25 @@ test('quest tracker: the guide filter dims the quests that do not match it', asy
   expectNoErrors(errors);
 });
 
+test('quest tracker: a filter that greys out the whole region says so and resets in one click', async ({ page }) => {
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/9');
+  await expect(page.locator('.react-flow__node-quest').first()).toBeAttached({ timeout: 20_000 });
+  const filters = page.getByRole('button', { name: 'Filtres' });
+  if (await filters.isVisible()) await filters.click();
+  const status = page.locator('select', { has: page.locator('option', { hasText: 'Tous les statuts' }) });
+  await status.selectOption('active'); // the seeded character has no quest in progress
+  const notice = page.getByRole('status').filter({ hasText: 'Aucune quête de cette région ne correspond aux filtres' });
+  await expect(notice).toBeVisible();
+  await page.reload(); // the filter is saved: the notice comes back with it
+  await notice.getByRole('button', { name: 'Réinitialiser les filtres' }).click({ timeout: 20_000 });
+  await expect(notice).toHaveCount(0);
+  if (await filters.isVisible()) await filters.click();
+  await expect(status).toHaveValue('all');
+  expectNoErrors(errors);
+});
+
 test('quest drawer: reward items open their item sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

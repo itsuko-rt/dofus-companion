@@ -135,6 +135,10 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
     const withGuide = ids.filter((id) => guidedQuests.has(id)).length;
     return { with: withGuide, without: ids.length - withGuide };
   }, [view, guidedQuests]);
+  // a status or guide filter saved last week can dim every quest of the region: say so instead of a grey map
+  const noMatch = useMemo(() => !!view && (prefs.status !== 'all' || prefs.guide !== 'all')
+    && ![...view.nodes].some((id) => id.startsWith('quest:') && matches(id)), [view, prefs.status, prefs.guide, matches]);
+  const resetFilters = () => setPrefs({ status: 'all', guide: 'all', hideDone: false, upToLevel: false });
 
   const external = useCallback((id: string) => {
     const ext = layout?.external.get(id);
@@ -400,14 +404,21 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               <Button variant="ghost" className="!px-2 !py-0.5" onClick={() => setFocus(null)}>Revenir à la région</Button>
             </div>
           )}
+          {noMatch && view.nodes.size > 0 && !focus && (
+            <div role="status" className="absolute left-1/2 top-3 z-10 flex max-w-[92%] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface-2/95 px-4 py-1.5 text-sm shadow-lg">
+              <span>Aucune quête de cette région ne correspond aux filtres : elles sont toutes grisées.</span>
+              <Button variant="ghost" className="!px-2 !py-0.5" onClick={resetFilters}>Réinitialiser les filtres</Button>
+            </div>
+          )}
           {view.nodes.size > 0 ? (
             <FlowCanvas graph={graph} nodeIds={view.nodes} edges={view.edges} status={status} isActive={isActive} selected={selected}
               onSelect={select} onToggleDone={toggleDone} viewKey={focus ? `f${focus}` : `r${region}`} external={focus ? undefined : external}
               dofus={isDofus} dim={dim} collapsed={focus ? undefined : collapsed} onToggleChain={focus ? undefined : toggleChain} centerOn={centerOn}
               fitIds={focus ? [focus, ...preds(graph, focus).map((e) => e.from)] : undefined} />
           ) : (
-            <div className="flex h-full items-center justify-center p-8 text-center text-sm text-muted">
+            <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">
               Aucune quête ne correspond aux filtres dans cette région.
+              <Button variant="ghost" onClick={resetFilters}>Réinitialiser les filtres</Button>
             </div>
           )}
           {sel && sel.kind !== 'gate' && (
