@@ -74,38 +74,60 @@ function exactSpan(key: string, catalog: Catalog): CatalogEntry[] | undefined {
  * Best catalog name per OCR line (and per pair of consecutive lines, for names wrapped on two lines).
  * Below `min` similarity nothing is proposed: a wrong match is worse than a missed one.
  */
+function lookup(key: string, catalog: Catalog): { hits?: CatalogEntry[]; sim: number; whole: boolean } {
+  // the whole line is the name, or the name with one stray token of 1–2 characters before or after it: an icon read
+  // as letters ("HE Wogew l'hewmite"), a bullet, a check mark
+  const t = key.split(' ');
+  const whole = catalog.byKey.get(key)
+    ?? (t.length > 1 && t[0].length <= 2 ? catalog.byKey.get(t.slice(1).join(' ')) : undefined)
+    ?? (t.length > 1 && t[t.length - 1].length <= 2 ? catalog.byKey.get(t.slice(0, -1).join(' ')) : undefined);
+  let hits = whole ?? exactSpan(key, catalog);
+  let sim = hits ? 1 : 0;
+  if (!hits) for (const e of catalog.entries) {
+    if (Math.abs(e.key.length - key.length) > key.length * 0.35) continue;
+    const s = similarity(key, e.key);
+    if (s > sim) { sim = s; hits = catalog.byKey.get(e.key); }
+  }
+  return { hits, sim, whole: !!whole };
+}
+
+/**
+ * In the game's lists the level column follows the name ("Le réveil de Pandala Niv.30"), so the words just before
+ * "niv N" are the name whatever precedes them: a capture of the whole window puts the game scene on the same line.
+ * Returns, per level column found, the (at most 8) words before it. OCR also reads "Niv.35" as "Nivs35" or "Niv55".
+ */
+const beforeLevel = (key: string) => key.split(/\bniv[a-z]?\s?\d+\b/).slice(0, -1)
+  .map((s) => s.trim().split(' ').filter(Boolean).slice(-8)).filter((t) => t.length);
+
 export function matchLines(lines: OcrLine[], catalog: Catalog, min = 0.8): Match[] {
-  const texts = lines.map((l) => ({ key: stripColumns(normalize(l.text)), raw: l.text.trim(), conf: Math.max(0, Math.min(100, l.confidence)) / 100 }));
+  const texts = lines.map((l) => ({ norm: normalize(l.text), raw: l.text.trim(), conf: Math.max(0, Math.min(100, l.confidence)) / 100 }))
+    .map((l) => ({ ...l, key: stripColumns(l.norm) }));
   const probes = [
     ...texts,
     ...texts.slice(1).map((t, i) => ({ key: `${texts[i].key} ${t.key}`, raw: `${texts[i].raw} ${t.raw}`, conf: Math.min(texts[i].conf, t.conf) })),
   ].filter((p) => p.key.length >= 3);
 
   const best = new Map<string, Match>();
-  for (const p of probes) {
-    // the whole line is the name, or the name with one stray token of 1–2 characters before or after it: an icon read
-    // as letters ("HE Wogew l'hewmite"), a bullet, a check mark
-    const t = p.key.split(' ');
-    const whole = catalog.byKey.get(p.key)
-      ?? (t.length > 1 && t[0].length <= 2 ? catalog.byKey.get(t.slice(1).join(' ')) : undefined)
-      ?? (t.length > 1 && t[t.length - 1].length <= 2 ? catalog.byKey.get(t.slice(0, -1).join(' ')) : undefined);
-    let hits = whole ?? exactSpan(p.key, catalog);
-    let sim = 1;
-    if (!hits) {
-      sim = 0;
-      for (const e of catalog.entries) {
-        if (Math.abs(e.key.length - p.key.length) > p.key.length * 0.35) continue;
-        const s = similarity(p.key, e.key);
-        if (s > sim) { sim = s; hits = catalog.byKey.get(e.key); }
-      }
-    }
-    if (!hits || sim < min) continue;
+  const add = (p: { raw: string; conf: number }, { hits, sim, whole }: ReturnType<typeof lookup>) => {
+    if (!hits || sim < min) return;
     for (const h of hits) {
       const m: Match = { id: h.id, name: h.name, read: p.raw, confidence: Math.round(sim * p.conf * 100) / 100, ambiguous: hits.length > 1,
-        similarity: Math.round(sim * 100) / 100, ocr: Math.round(p.conf * 100) / 100, exact: !!whole };
+        similarity: Math.round(sim * 100) / 100, ocr: Math.round(p.conf * 100) / 100, exact: whole };
       const prev = best.get(h.id);
       if (!prev || m.confidence > prev.confidence) best.set(h.id, m); // the same name on several screenshots counts once
     }
+  };
+  for (const p of probes) add(p, lookup(p.key, catalog));
+  // one name per level column: the best of the word runs ending at it (longest on a tie, an exact name first)
+  for (const l of texts) for (const words of beforeLevel(l.norm)) {
+    let pick: ReturnType<typeof lookup> | null = null;
+    for (let n = words.length; n >= 1; n--) {
+      const key = words.slice(-n).join(' ');
+      if (key.length < 3) continue;
+      const r = lookup(key, catalog);
+      if (r.hits && r.sim >= min && (!pick || r.sim > pick.sim || (r.sim === pick.sim && r.whole && !pick.whole))) pick = r;
+    }
+    if (pick) add(l, pick);
   }
   return [...best.values()].sort((a, b) => b.confidence - a.confidence);
 }

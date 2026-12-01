@@ -42,6 +42,22 @@ test('other columns on the same line (level, counters, icons) do not hide the na
   assert.deepEqual(m.map((x) => x.id).sort(), ['ach:9', 'quest:1', 'quest:2', 'quest:3']);
 });
 
+test('a whole-window capture: the words just before the level column are the name, whatever noise precedes them', () => {
+  const c = buildCatalog([
+    { id: 'quest:10', name: 'Le réveil de Pandala' }, { id: 'quest:11', name: "L'île des naufragés" },
+    { id: 'quest:12', name: "Sauvegarder l'espèce" }, { id: 'quest:13', name: 'Pandala' },
+  ]);
+  const m = matchLines([
+    L('54 = —=— NIV.26 ; Li > za 7 PAU sf | Le réveil de Pandala Niv.30 _ ;', 54),
+    L("47 . “ ; ' ; ' De <> sr L'ile des naufragés Niv.35 \"2", 47),
+    L("34 E0 RCI Æ a PT me (D Sauvegarder l'espèce Niv.40", 60),
+    L('5m NIV.9: 36; Niveau 1 à 200 D OR % x vb', 36), // the level filter and a side panel: nothing
+  ], c);
+  assert.deepEqual(m.map((x) => x.id).sort(), ['quest:10', 'quest:11', 'quest:12']); // not the shorter « Pandala »
+  assert.ok(m.find((x) => x.id === 'quest:10')!.exact);
+  assert.ok(!m.find((x) => x.id === 'quest:11')!.exact); // misread (« ile » without « L' ») : confirmation needed
+});
+
 test('a short name inside an unrelated longer sentence is not taken', () => {
   const c = buildCatalog([{ id: 'quest:5', name: 'Le village' }]);
   assert.deepEqual(matchLines([L('Retournez voir le maire dans le village de pêcheurs')], c), []);
