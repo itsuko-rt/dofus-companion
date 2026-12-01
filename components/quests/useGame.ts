@@ -1,17 +1,19 @@
 'use client';
-// Game graph for the client: fetched once per page from the static /api/graph, statuses for the active character.
+// Game graph for the client: fetched once per page from the static /api/graph/compact, statuses for the active character.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { preload } from 'react-dom';
 import { Graph, type Status } from '../../src/graph.ts';
 import type { GraphData } from '../../src/load.ts';
+import { unpackGraph, type WireGraph } from '../../src/graph-wire.ts';
 import { useCharacter } from '../useCharacter';
 import { regionSlugMap } from '../../src/regions.ts';
 import { setRegionSlugs } from './NextSteps';
 
 let cache: Promise<GraphData> | null = null;
-const fetchGraph = () => (cache ??= fetch('/api/graph').then(async (r) => {
+const GRAPH_URL = '/api/graph/compact'; // /api/graph in a smaller form (src/graph-wire.ts)
+const fetchGraph = () => (cache ??= fetch(GRAPH_URL).then(async (r) => {
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText);
-  return (r.json() as Promise<GraphData>).then((d) => (loaded = d));
+  return (r.json() as Promise<WireGraph>).then((d) => (loaded = unpackGraph(d)));
 }).catch((e) => { cache = null; throw e; }));
 let loaded: GraphData | null = null; // the resolved download: a later mount renders with it at once, no loading frame
 
@@ -29,9 +31,9 @@ export function warmGame() {
 }
 
 export function useGame() {
-  // Rendered into the static HTML: the browser starts /api/graph with the page's JS instead of after hydration
+  // Rendered into the static HTML: the browser starts the graph download with the page's JS instead of after hydration
   // (Fast 3G + 4x CPU: the fetch began at 4.1 s). Same mode and credentials as fetchGraph's fetch(), so it is reused.
-  preload('/api/graph', { as: 'fetch', crossOrigin: 'anonymous' });
+  preload(GRAPH_URL, { as: 'fetch', crossOrigin: 'anonymous' });
   const [data, setData] = useState<GraphData | null>(() => loaded);
   const [error, setError] = useState<string | null>(null);
   const ch = useCharacter();

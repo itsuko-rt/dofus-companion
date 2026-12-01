@@ -22,7 +22,7 @@ const LINKS = [
 ];
 
 // Once a page is loaded and the browser is idle, fetch and build the quest graph and load the graph view's code
-// (~130 KB of data and the flow-graph chunk, both compressed): the first visit to Quêtes was mostly spent there.
+// (~100 KB of data and the flow-graph chunk, both compressed): the first visit to Quêtes was mostly spent there.
 // Skipped with data saver on, and on the pages that load them anyway.
 function useWarmQuests(path: string) {
   useEffect(() => {

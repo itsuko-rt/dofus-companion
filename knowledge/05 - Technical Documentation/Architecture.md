@@ -84,6 +84,8 @@ The graph download used to start only after hydration. `useGame` now renders `<l
 
 The list is in the DOM at 0.7 s and painted with the rest of the page at first paint (about 1.8 s throttled, unchanged). The map's time is unchanged within noise. A per-region graph would not shrink much as built: the region list's counts and the header's totals need every quest's status, hence the whole graph ([[2026-12-01 Quest region list before the graph]]).
 
+**Compact graph download (2026-12-01, run 39).** The browser downloads `/api/graph/compact` (`packGraph` / `unpackGraph` in `src/graph-wire.ts`: rows per node kind, ids rebuilt from kind and refId) and unpacks it to the same `GraphData`; `/api/graph` stays plain for the companion and scripts. 134.8 → 103.4 KB gzip, 871 → 396 KB decoded; the download ends 0.3 s sooner on Fast 3G + 4x CPU, but the map's time is unchanged within noise. A CPU profile at 4x shows why: after the graph arrives, our code (unpack, `new Graph` ~110 ms, statuses, layout, `FlowCanvas`) takes about 0.3 s; hydration and module evaluation about 1.2 s; and the map waits for the flow-graph chunk (104 KB gzip), the last file to arrive (4.5 s) on `next start`. Building the graph as soon as it arrives, before that chunk, made the map 0.1 s slower and was dropped ([[2026-12-01 Compact quest graph download]]).
+
 ## Where state lives
 - **No account:** everything in the browser (`localStorage` key `dofus-companion:characters:v2`).
 - **With an account:** characters are synced to `data/app.sqlite` through `/api/characters`. A newer copy from another device wins (409).
