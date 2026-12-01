@@ -1,13 +1,32 @@
 'use client';
 import Link from 'next/link';
-import { Egg, ExternalLink } from 'lucide-react';
+import { Fragment } from 'react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { DofusInfo } from '../../src/load.ts';
+import { nodeName } from '../../src/graph.ts';
+import { nextOnTheWay } from '../../src/views.ts';
 import { useGame } from '../quests/useGame';
-import { regionPath } from '../quests/NextSteps';
+import { questHref, regionPath } from '../quests/NextSteps';
 import { Card, PageHero, ProgressBar, StatusPill } from '../ui';
 
 export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
   const { status, ch, graph } = useGame();
+  // a locked source: the first quest of its chain the character can do now, as on the home page and in the quest drawer
+  const nextStep = (id: string) => {
+    if (!graph || status(id) !== 'locked') return null;
+    const way = nextOnTheWay(graph, id, ch.progress.done, status);
+    const first = way.ready.map((r) => graph.nodes.get(r)).find((n) => n?.kind === 'quest');
+    if (!first) return null;
+    return (
+      <Link href={questHref(first)} data-testid="dofus-card-next-step" className="group ml-2 flex items-center gap-2 rounded-lg border-l-2 border-accent/50 px-2 py-1 hover:bg-surface-2">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-xs text-muted">À faire dès maintenant{way.remaining > 1 ? ` (${way.remaining} étapes avant)` : ''} :</span>
+          <span className="block truncate">{nodeName(first)}</span>
+        </span>
+        <ArrowRight size={14} className="shrink-0 text-faint group-hover:text-accent" />
+      </Link>
+    );
+  };
   const obtained = (d: DofusInfo) =>
     d.quests.some((q) => ch.progress.done.has(`quest:${q.id}`)) || d.achievements.some((a) => ch.progress.done.has(`ach:${a.id}`));
   const owned = dofus.filter(obtained).length;
@@ -43,14 +62,20 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                   </div>
                   <div className="flex flex-col gap-1 text-sm">
                     {d.quests.map((q) => (
-                      <Link key={`q${q.id}`} href={`${regionPath(q.category)}#quest:${q.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
-                        <span className="truncate">Quête : {q.name}</span>{graph && <StatusPill status={status(`quest:${q.id}`)} />}
-                      </Link>
+                      <Fragment key={`q${q.id}`}>
+                        <Link href={`${regionPath(q.category)}#quest:${q.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
+                          <span className="truncate">Quête : {q.name}</span>{graph && <StatusPill status={status(`quest:${q.id}`)} />}
+                        </Link>
+                        {!has && nextStep(`quest:${q.id}`)}
+                      </Fragment>
                     ))}
                     {d.achievements.map((a) => (
-                      <Link key={`a${a.id}`} href="/progression/succes" className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
-                        <span className="truncate">Succès : {a.name}</span>{graph && <StatusPill status={status(`ach:${a.id}`)} />}
-                      </Link>
+                      <Fragment key={`a${a.id}`}>
+                        <Link href="/progression/succes" className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
+                          <span className="truncate">Succès : {a.name}</span>{graph && <StatusPill status={status(`ach:${a.id}`)} />}
+                        </Link>
+                        {!has && nextStep(`ach:${a.id}`)}
+                      </Fragment>
                     ))}
                     {d.quests.length + d.achievements.length === 0 && (
                       <p className="text-xs text-faint">Aucune quête ni succès ne le donne dans les données du jeu (butin, échange ou évènement).</p>
