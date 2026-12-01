@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Recommended regions by startable quest]]
 - [[2026-12-01 Recommended regions by typical level]]
 - [[2026-12-01 Recommended regions named]]
 - [[2026-12-01 Quest menu filter count and summary line]]

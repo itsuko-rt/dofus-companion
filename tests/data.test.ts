@@ -38,11 +38,15 @@ test('real data: every level gets a recommended region, and a new character is n
   const cats = loadGraphData(db!).categories;
   const recommended = (level: number) => regionSummaries(g, cats, (id) => g.status(id, prog(level)), 1)
     .filter((r) => isRecommended(r, level)).map((r) => r.name);
-  for (const level of [1, 20, 60, 120, 180, 200]) assert.ok(recommended(level).length > 0, `level ${level}: no recommendation`);
+  for (let level = 1; level <= 200; level++) assert.ok(recommended(level).length > 0, `level ${level}: no recommendation`);
   assert.deepEqual(recommended(1), ['Incarnam']);
   assert.ok(recommended(20).includes('Astrub'));
   assert.ok(!recommended(20).includes('Île de Frigost'));
   assert.ok(recommended(180).includes('Île de Frigost'));
+  // wide-range regions: offered where a quest the new character can start is near its level, not at 120
+  assert.ok(recommended(60).includes('Archipel de Valonia'));
+  for (const name of ['Archipel de Valonia', 'Sufokia', 'Eliocalypse']) assert.ok(!recommended(120).includes(name), name);
+  assert.ok(!recommended(200).includes('Eliocalypse'));
 });
 
 test('real data: quest chains stay compact (no endless row)', { skip }, async () => {

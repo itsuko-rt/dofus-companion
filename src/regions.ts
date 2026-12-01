@@ -50,6 +50,8 @@ export interface RegionSummary {
   levelMin: number; levelMax: number; levelMedian: number;
   /** First and third quartile of its quest levels: the middle half of its quests, used for « recommended ». */
   levelLow: number; levelHigh: number;
+  /** Levels of its quests the character can start now (known levels only), used for « recommended ». */
+  availableLevels: number[];
   side: boolean; group: RegionGroup;
 }
 
@@ -78,10 +80,12 @@ export function regionSummaries(
   return categories.filter((c) => byCat.has(c.id)).map((c) => {
     const qs = byCat.get(c.id)!;
     const levels = qs.map((q) => q.level ?? 0).filter((l) => l > 0);
+    const available = qs.filter((q) => status(q.id) === 'available');
     return {
       id: c.id, name: c.name, total: qs.length,
       done: qs.filter((q) => status(q.id) === 'done').length,
-      available: qs.filter((q) => status(q.id) === 'available').length,
+      available: available.length,
+      availableLevels: available.map((q) => q.level ?? 0).filter((l) => l > 0),
       levelMin: levels.length ? Math.min(...levels) : 0,
       levelMax: levels.length ? Math.max(...levels) : 0,
       levelMedian: quantile(levels, 0.5),
@@ -103,12 +107,15 @@ export function regionOutline(g: Graph, categories: { id: number; name: string }
 
 /**
  * "Recommended for you": a place (a region or a divine dimension, not a questline such as Krosmoz or
- * an alignment) where something is doable and whose middle half of quest levels (quartiles) covers the
- * character, give or take 5 below and 10 above. Not the full min–max range: Frigost's quests span 1–200
- * but half of them are 120–190, so it is not offered at level 1.
+ * an alignment) whose middle half of quest levels (quartiles) covers the character, give or take 5 below
+ * and 10 above, and where a quest the character can start now is near its level (30 below to 10 above).
+ * Not the full min–max range: Frigost's quests span 1–200 but half of them are 120–190, so it is not
+ * offered at level 1. The startable quest: Valonia's quartiles are 50–200, but a new character can only
+ * start its level-50 quest until level 200, so it is not offered at level 120.
  */
 export const isRecommended = (r: RegionSummary, level: number) =>
-  (r.group === 'regions' || r.group === 'divine') && r.available > 0 && r.levelLow <= level + 5 && level <= r.levelHigh + 10;
+  (r.group === 'regions' || r.group === 'divine') && r.levelLow <= level + 5 && level <= r.levelHigh + 10
+  && r.availableLevels.some((l) => l >= level - 30 && l <= level + 10);
 
 export interface RegionLayout {
   /** Quests linked to at least one other quest of the region, plus the OR gates between them. */
