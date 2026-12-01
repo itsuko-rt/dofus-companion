@@ -171,3 +171,14 @@ export function mergeBackup(characters: Character[], text: string, now: string):
   const replaced = characters.filter((c) => byId.has(c.id)).length;
   return { characters: [...characters.filter((c) => !byId.has(c.id)), ...imported], imported, replaced };
 }
+
+/** How many characters one account keeps on the server (`saveCharacter` refuses a new one beyond it). */
+export const MAX_CHARACTERS = 20;
+
+/** What the player reads after an import; warns when the browser now holds more characters than an account keeps. */
+export function backupImportMessage(imported: number, replaced: number, total: number): string {
+  const s = (n: number) => (n > 1 ? 's' : '');
+  let msg = `${imported} personnage${s(imported)} importé${s(imported)}${replaced ? ` (dont ${replaced} remplacé${s(replaced)} par la version du fichier)` : ''}.`;
+  if (total > MAX_CHARACTERS) msg += ` Attention : ce navigateur contient maintenant ${total} personnages, un compte en garde ${MAX_CHARACTERS} au plus. Les ${total - MAX_CHARACTERS} en trop restent dans ce navigateur et ne se synchronisent pas avec le compte ; supprimez-en pour revenir à ${MAX_CHARACTERS}.`;
+  return msg;
+}

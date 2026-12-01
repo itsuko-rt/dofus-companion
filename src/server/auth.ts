@@ -4,7 +4,7 @@ import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'no
 import { asPlan, type Plan } from '../plans.ts';
 import { promisify } from 'node:util';
 import type { DatabaseSync } from 'node:sqlite';
-import { sanitizeCharacter, type Character } from '../character.ts';
+import { MAX_CHARACTERS, sanitizeCharacter, type Character } from '../character.ts';
 import { SITE_URL } from '../site.ts';
 
 const scryptRaw = promisify(scryptCb) as (pw: string, salt: Buffer, len: number, opts: object) => Promise<Buffer>;
@@ -31,7 +31,6 @@ const SESSION_DAYS = 30;
 const RESET_MINUTES = 60;
 const MAX_FAILURES = 8;        // per e-mail + IP, per 15 minutes
 const MAX_EMAIL_FAILURES = 30; // per e-mail from any address (spread-out guessing), per 15 minutes
-const MAX_CHARACTERS = 20;
 const AUTH_BODY = 16 * 1024;            // e-mail + password
 const CHARACTER_BODY = 2 * 1024 * 1024; // a full character with history is ~100 KB
 // Client address, only from the header the reverse proxy sets (cf-connecting-ip behind Cloudflare).

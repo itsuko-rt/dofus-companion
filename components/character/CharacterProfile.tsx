@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { ELEMENTS, type Element } from '../../src/spells.ts';
+import { backupImportMessage } from '../../src/character.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Card, PageHero, SECTION, SectionTitle, Term } from '../ui';
 import { LevelInput } from '../LevelInput';
@@ -30,8 +31,8 @@ export default function CharacterProfile() {
     if (!file) return;
     try {
       if (file.size > 5_000_000) throw new Error('Fichier trop volumineux pour une sauvegarde.');
-      const { imported: n, replaced } = importBackup(await file.text());
-      setBackupMsg(`${n} personnage${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''}${replaced ? ` (dont ${replaced} remplacé${replaced > 1 ? 's' : ''} par la version du fichier)` : ''}.`);
+      const { imported, replaced, total } = importBackup(await file.text());
+      setBackupMsg(backupImportMessage(imported, replaced, total));
     } catch (e) { setBackupMsg((e as Error).message); }
     if (fileRef.current) fileRef.current.value = '';
   };

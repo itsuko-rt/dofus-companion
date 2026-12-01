@@ -161,10 +161,10 @@ function withHistory(before: Character, after: Character, source: ChangeSource, 
 export const exportBackup = (): string => backupFile(store.characters, new Date().toISOString());
 
 /** Adds the backup's characters; one with the same id is replaced. */
-export function importBackup(text: string): { imported: number; replaced: number } {
+export function importBackup(text: string): { imported: number; replaced: number; total: number } {
   const r = mergeBackup(store.characters, text, new Date().toISOString());
   set({ activeId: store.activeId ?? r.imported[0].id, characters: r.characters });
-  return { imported: r.imported.length, replaced: r.replaced };
+  return { imported: r.imported.length, replaced: r.replaced, total: r.characters.length };
 }
 
 // ---------- Windows companion: it writes to the character it saw in DOFUS, which may not be the active one

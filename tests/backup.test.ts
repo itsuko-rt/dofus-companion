@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backupFile, mergeBackup, sanitizeCharacter, type Character } from '../src/character.ts';
+import { MAX_CHARACTERS, backupFile, backupImportMessage, mergeBackup, sanitizeCharacter, type Character } from '../src/character.ts';
+
+test('backup message: counts, replacements, and a warning only past the account limit', () => {
+  assert.equal(backupImportMessage(1, 0, 1), '1 personnage importé.');
+  assert.equal(backupImportMessage(3, 2, 5), '3 personnages importés (dont 2 remplacés par la version du fichier).');
+  assert.doesNotMatch(backupImportMessage(5, 0, MAX_CHARACTERS), /Attention/, 'exactly the limit is fine');
+  const over = backupImportMessage(5, 0, MAX_CHARACTERS + 3);
+  assert.match(over, new RegExp(`contient maintenant ${MAX_CHARACTERS + 3} personnages`));
+  assert.match(over, /Les 3 en trop/);
+});
 
 const NOW = '2026-12-01T12:00:00.000Z';
 const ch = (id: string, extra: object = {}) => sanitizeCharacter({ id, name: id, done: ['quest:1'], updatedAt: '2026-01-01T00:00:00.000Z', ...extra }, 'cx')!;
