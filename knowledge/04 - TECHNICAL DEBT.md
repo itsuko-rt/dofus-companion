@@ -20,7 +20,7 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
 | M4 | Drop fields are not imported; there are duplicates | Data foundation work |
 | M5 | Profession progress % | **Not verified in game** |
 | M6 | What monster XP means | **Not verified in game.** The level page shows « valeur de base… » and never computes earned XP |
-| M7 | Static routes bake in a 503 when the data is missing at build time | Small fix, planned for the next PR |
+| M7 | ~~Static routes bake in a 503 when the data is missing at build time~~ **Fixed 2026-12-01** on `agent/continuous` (not merged): the five game-data `force-static` routes call `staticDataMissing()` (`src/load.ts`), which throws during `next build`, so a build without `data/` fails instead of shipping a 503 file | Done |
 | M8 | Importer structure | Architectural work (review §7, §11) |
 
 ## Performance and code (PR #2 review, low priority, unresolved)

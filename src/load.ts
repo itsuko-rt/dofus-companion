@@ -22,6 +22,15 @@ export function latestDb(dir = 'data'): string | null {
   return dbs.length ? `${dir}/${dbs.at(-1)}` : null;
 }
 
+/**
+ * The « no game data » answer of a `force-static` route. During `next build` it throws instead, so a build without
+ * `data/` fails loudly rather than shipping a 503 baked in as a static file (debt M7). Dynamic routes keep their own 503.
+ */
+export function staticDataMissing(phase = process.env.NEXT_PHASE): Response {
+  if (phase === 'phase-production-build') throw new Error('no game database: run `npm run import` before `next build`');
+  return Response.json({ error: 'données absentes : lancez `npm run import`' }, { status: 503 });
+}
+
 export interface GraphData {
   version: string;
   categories: { id: number; name: string }[];

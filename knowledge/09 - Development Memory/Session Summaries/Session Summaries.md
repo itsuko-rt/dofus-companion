@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Static routes fail the build without data]]
 - [[2026-12-01 Checklists sync with the account]]
 - [[2026-12-01 Reward items link to sheets]]
 - [[2026-12-01 Quest objectives link to sheets]]
