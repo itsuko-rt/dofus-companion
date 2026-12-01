@@ -56,7 +56,7 @@ function WhatNow({ dofus, dungeons, level, done, status }: {
             <Link href={step.kind === 'quest' ? `${regionPath(step.category)}#quest:${step.id}` : '/progression/succes'}
               className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-text">{step.dofus.name} <span className="text-muted">· niv. {step.dofus.level}</span></span>
+                <span className="block truncate text-sm text-text">{step.dofus.name} <span className="text-muted">· niv. {step.dofus.levels.join(' ou ')}</span></span>
                 <span className="block truncate text-xs text-muted">{step.kind === 'quest' ? 'Quête' : 'Succès'} : {step.name}</span>
               </span>
               <StatusPill status={step.status} />

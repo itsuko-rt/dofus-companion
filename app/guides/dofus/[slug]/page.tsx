@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const src = [...f.d.quests.map((q) => `la quête « ${q.name} »`), ...f.d.achievements.map((a) => `le succès « ${a.name} »`)].join(' ou ');
   return pageMeta({
     title: `${f.d.name} : comment l’obtenir`, path: `/guides/dofus/${f.slug}`,
-    description: `${f.d.name} (niveau ${f.d.level}) dans DOFUS : ${src ? `obtenu en terminant ${src}` : 'ni quête ni succès ne le donne'}. Liste complète des étapes à faire avant.`,
+    description: `${f.d.name} (niveau ${f.d.levels.join(' ou ')}) dans DOFUS : ${src ? `obtenu en terminant ${src}` : 'ni quête ni succès ne le donne'}. Liste complète des étapes à faire avant.`,
   });
 }
 
@@ -38,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const icon = d.iconId != null ? `/ankama/items/${d.iconId}.png` : null;
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="#7a4a12" kicker={`Dofus · niveau ${d.level}`} title={d.name}>
+      <PageHero color="#7a4a12" kicker={`Dofus · niveau ${d.levels.join(' ou ')}`} title={d.name}>
         {icon && <img src={icon} alt={`Icône du ${d.name}`} width={64} height={64} />}
       </PageHero>
       <article className="mx-auto max-w-4xl px-4 py-6">

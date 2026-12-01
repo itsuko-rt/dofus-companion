@@ -13,7 +13,7 @@ What the site does, page by page. Status and next steps are in [[00 - PROJECT DA
 |---|---|---|
 | Quests | `/progression/quetes`, `/progression/quetes/[région]` | All 1,984 quests by region, real prerequisites computed from the game's conditions, chain graph, quest sheet (text, start NPC, objectives, rewards, tutorial link), progress tracking with undo |
 | Achievements | `/progression/succes` | 2,777 achievements, objectives deduced from official conditions or ticked by hand, provenance history |
-| Dofus | `/progression/dofus` | The 34 Dofus and the quest or achievement that gives each |
+| Dofus | `/progression/dofus` | The 31 Dofus (same-name game items merged) and the quest or achievement that gives each |
 | Level page | `/progression/niveau` | Game suggestions, zones, monsters and dungeons for a level; no rates or prices |
 | Scanner | `/progression/scan` | Read a screenshot, or a shared DOFUS window, in the browser (OCR). Names read with certainty are saved at once and can be undone; the rest are proposed. Not measured on real screens yet. See [[Character Sync OCR]] |
 | Encyclopaedia | `/encyclopedie` | Monster, item, dungeon, zone and set sheets, linked both ways, with one search and exact drop odds ([[Ecosystem Architecture]]) |

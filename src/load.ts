@@ -292,11 +292,12 @@ function placeIndex(db: DatabaseSync, path: string) {
 }
 
 const baseSlug = (name: string) => slugify(name.replace(/^Dofus\s+/i, '')) || slugify(name);
-/** item id → slug; the game has a few Dofus sharing a name (two "Dofus Cacao"…): those get their item id appended. */
+/** item id → slug. Items sharing a name (the game has two "Dofus Cacao"…) are one Dofus and share its slug;
+ *  only different names that slugify alike get their item id appended. */
 export function dofusSlugs(list: { itemId: number; name: string }[]): Map<number, string> {
-  const count = new Map<string, number>();
-  for (const d of list) count.set(baseSlug(d.name), (count.get(baseSlug(d.name)) ?? 0) + 1);
-  return new Map(list.map((d) => [d.itemId, count.get(baseSlug(d.name))! > 1 ? `${baseSlug(d.name)}-${d.itemId}` : baseSlug(d.name)]));
+  const names = new Map<string, Set<string>>();
+  for (const d of list) names.set(baseSlug(d.name), (names.get(baseSlug(d.name)) ?? new Set()).add(d.name));
+  return new Map(list.map((d) => [d.itemId, names.get(baseSlug(d.name))!.size > 1 ? `${baseSlug(d.name)}-${d.itemId}` : baseSlug(d.name)]));
 }
 
 function buildAchievements(db: DatabaseSync, path: string, idsSql: string, args: number[], order: string): AchievementInfo[] {
@@ -388,15 +389,31 @@ export const loadObjectiveIndex = (path: string) => withDb(path, (db) => {
   return out;
 });
 
-export interface DofusInfo { itemId: number; iconId: number | null; name: string; level: number; quests: { id: number; name: string; category: number }[]; achievements: { id: number; name: string; categoryId: number }[] }
+/** One Dofus. `level` is the lowest of `levels`: the game items sharing its name can differ in level (Dofus Vulbis 100 and 180). */
+export interface DofusInfo { itemId: number; iconId: number | null; name: string; level: number; levels: number[]; quests: { id: number; name: string; category: number }[]; achievements: { id: number; name: string; categoryId: number }[] }
+/** Game items with the same name are one Dofus for the player: one entry, their levels and sources combined, in list order. */
+export function mergeDofusByName(list: DofusInfo[]): DofusInfo[] {
+  const byName = new Map<string, DofusInfo>();
+  const union = <T extends { id: number }>(a: T[], b: T[]) => [...a, ...b.filter((x) => !a.some((y) => y.id === x.id))];
+  for (const d of list) {
+    const m = byName.get(d.name);
+    if (!m) { byName.set(d.name, { ...d }); continue; }
+    m.levels = [...new Set([...m.levels, ...d.levels])].sort((x, y) => x - y);
+    m.level = m.levels[0];
+    m.iconId ??= d.iconId;
+    m.quests = union(m.quests, d.quests);
+    m.achievements = union(m.achievements, d.achievements);
+  }
+  return [...byName.values()];
+}
 export const loadDofus = (path: string) => withDb(path, (db) => {
   const q = db.prepare('SELECT id, name, category_id AS category FROM quest WHERE id = ?');
   const a = db.prepare('SELECT id, name, category_id AS categoryId FROM achievement WHERE id = ?');
-  return (db.prepare('SELECT d.item_id, d.name, d.level, d.quest_ids, d.achievement_ids, i.icon_id FROM dofus d LEFT JOIN item i ON i.id = d.item_id ORDER BY d.level, d.name').all() as Record<string, any>[]).map((d) => ({
-    itemId: d.item_id, iconId: d.icon_id ?? null, name: d.name, level: d.level,
+  return mergeDofusByName((db.prepare('SELECT d.item_id, d.name, d.level, d.quest_ids, d.achievement_ids, i.icon_id FROM dofus d LEFT JOIN item i ON i.id = d.item_id ORDER BY d.level, d.name').all() as Record<string, any>[]).map((d) => ({
+    itemId: d.item_id, iconId: d.icon_id ?? null, name: d.name, level: d.level, levels: [d.level],
     quests: (JSON.parse(d.quest_ids) as number[]).map((id) => q.get(id)).filter(Boolean).map((r) => ({ ...(r as object) })) as DofusInfo['quests'],
     achievements: (JSON.parse(d.achievement_ids) as number[]).map((id) => a.get(id)).filter(Boolean).map((r) => ({ ...(r as object) })) as DofusInfo['achievements'],
-  }));
+  })));
 });
 
 /** Equipment types only (super types of wearable items), for the encyclopedia filter. */

@@ -5,10 +5,13 @@ import { PageHero } from '../../../components/ui';
 import { dofusChain, dofusSlugs, guideContext } from '../../../src/guides-data.ts';
 import { pageMeta } from '../../../src/seo.ts';
 
-export const metadata: Metadata = pageMeta({
-  title: 'Guide des Dofus : comment obtenir les 34 Dofus', path: '/guides/dofus',
-  description: 'Les 34 Dofus de DOFUS classés par niveau, avec la quête ou le succès qui donne chacun et le nombre d’étapes à terminer avant, d’après les fichiers du jeu.',
-});
+export function generateMetadata(): Metadata {
+  const n = guideContext()?.dofus.length;
+  return pageMeta({
+    title: `Guide des Dofus : comment obtenir ${n ? `les ${n}` : 'chaque'} Dofus`, path: '/guides/dofus',
+    description: `${n ? `Les ${n}` : 'Les'} Dofus de DOFUS classés par niveau, avec la quête ou le succès qui donne chacun et le nombre d’étapes à terminer avant, d’après les fichiers du jeu.`,
+  });
+}
 
 export default function Page() {
   const c = guideContext();
@@ -44,7 +47,7 @@ export default function Page() {
                 return (
                   <tr key={d.itemId} className="border-t border-line">
                     <th scope="row" className="px-3 py-2 text-left font-medium"><Link href={`/guides/dofus/${slugs.get(d.itemId)}`} className="hover:underline">{d.name}</Link></th>
-                    <td className="px-3 py-2 tabular-nums">{d.level}</td>
+                    <td className="px-3 py-2 tabular-nums">{d.levels.join(' ou ')}</td>
                     <td className="px-3 py-2 text-muted">{source || 'Ni quête ni succès (butin, échange, évènement)'}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{steps ?? '—'}</td>
                   </tr>

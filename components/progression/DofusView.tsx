@@ -37,7 +37,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                     </span>
                     <div className="min-w-0 flex-1">
                       <h2 className="font-display">{d.name}</h2>
-                      <p className="text-xs text-muted">niveau {d.level}</p>
+                      <p className="text-xs text-muted">niveau {d.levels.join(' ou ')}</p>
                     </div>
                     {has && <StatusPill status="done" />}
                   </div>

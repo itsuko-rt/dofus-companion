@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Same-name Dofus merged]]
 - [[2026-12-01 Player walk and game markup]]
 - [[2026-12-01 Real-data tests fail when required]]
 - [[2026-12-01 Text typed before hydration]]

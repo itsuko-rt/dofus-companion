@@ -5,7 +5,7 @@ import type { DofusInfo } from '../src/load.ts';
 import type { Status } from '../src/graph.ts';
 
 const dofus = (name: string, level: number, quests: number[], achs: number[] = []): DofusInfo => ({
-  itemId: level, iconId: null, name, level,
+  itemId: level, iconId: null, name, level, levels: [level],
   quests: quests.map((id) => ({ id, name: `Q${id}`, category: 1 })),
   achievements: achs.map((id) => ({ id, name: `A${id}`, categoryId: 2 })),
 });
