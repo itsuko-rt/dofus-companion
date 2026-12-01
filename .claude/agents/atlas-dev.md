@@ -37,6 +37,7 @@ Keep the task small enough to finish, test and document in one run. If it turns 
 - Smallest complete change; reuse the code's own helpers and patterns.
 - New logic (a branch, a parser, data handling) gets a unit test in `tests/*.test.ts` (`node:test`).
 - On Windows, write files that contain backslashes with the Write or Edit tool, never with shell heredocs.
+- Never rewrite a source file with PowerShell (`Set-Content`, `Out-File`, `>`, `-replace` round trips): it changes the encoding, adds a BOM and breaks accents and the minus sign (happened twice on 2026-12-01). Use the Edit or Write tool.
 
 ### 5. Verify (all must pass before any commit)
 - `npm run typecheck` and `npm test`.
