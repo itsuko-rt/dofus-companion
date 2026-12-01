@@ -7,6 +7,7 @@
 //   node --max-old-space-size=8192 scripts/creatures-import.ts
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { staleBuildNotice } from '../src/load.ts';
 
 type Row = Record<string, any>;
 const arr = (x: any): any[] => x?.Array ?? [];
@@ -118,4 +119,6 @@ if (import.meta.main) {
   conn.exec('VACUUM');
   conn.close();
   console.log(res);
+  const stale = staleBuildNotice(`data/${db}`);
+  if (stale) console.log(stale);
 }

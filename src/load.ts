@@ -34,6 +34,18 @@ export function dataEtag(db: string | null, boot = BOOT): string {
 }
 
 /**
+ * Warning for the end of an import: a production build (`.next/BUILD_ID`) older than the game database still serves
+ * the previous data in its static routes and pages (graph, zones, objectives, quest pages) until `next build`.
+ */
+export function staleBuildNotice(db: string, buildDir = '.next'): string | null {
+  let built: number;
+  try { built = statSync(`${buildDir}/BUILD_ID`).mtimeMs; } catch { return null; } // no production build: nothing stale
+  return built < statSync(db).mtimeMs
+    ? `⚠ ${buildDir} was built from an older database: run \`npm run build\` (then restart \`next start\`) so the static graph, zones and pages show this import.`
+    : null;
+}
+
+/**
  * JSON answer of a game-data route. The browser keeps it but asks again each time (`no-cache` + ETag): unchanged data
  * costs a bodiless 304 and no query, while a re-import shows at once instead of after max-age (stale guide links).
  */

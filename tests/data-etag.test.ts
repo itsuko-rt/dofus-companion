@@ -3,7 +3,22 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dataEtag, gameJson } from '../src/load.ts';
+import { mkdirSync } from 'node:fs';
+import { dataEtag, gameJson, staleBuildNotice } from '../src/load.ts';
+
+test('staleBuildNotice: only a production build older than the database is reported', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stale-'));
+  const db = join(dir, 'game-1.sqlite'), build = join(dir, '.next');
+  writeFileSync(db, 'a');
+  utimesSync(db, 2000, 2000);
+  assert.equal(staleBuildNotice(db, build), null, 'no build at all');
+  mkdirSync(build);
+  writeFileSync(join(build, 'BUILD_ID'), 'x');
+  utimesSync(join(build, 'BUILD_ID'), 3000, 3000);
+  assert.equal(staleBuildNotice(db, build), null, 'built after the import');
+  utimesSync(join(build, 'BUILD_ID'), 1000, 1000);
+  assert.match(staleBuildNotice(db, build)!, /npm run build/);
+});
 
 const req = (inm?: string) => new Request('http://x/api/quests/1', inm ? { headers: { 'if-none-match': inm } } : {});
 

@@ -9,6 +9,7 @@ import { renderEffect, type RawEffect } from '../src/effects.ts';
 import { renderObjective } from '../src/objectives.ts';
 import { GUIDE_STATUS, matchGuides } from '../src/guides.ts';
 import { statSync } from 'node:fs';
+import { staleBuildNotice } from '../src/load.ts';
 import { importProfessions, PROFESSION_FILES } from './professions-import.ts';
 import { importCreatures, CREATURE_FILES } from './creatures-import.ts';
 
@@ -450,6 +451,8 @@ async function main() {
   console.log(`items ${itemRows.length} · sets ${setRows.length} · dofus ${dofusItems.length} · DPLN guides ${guideCount}/${quests.length} (+${calendarCount} Almanax calendar)`);
   console.log(`spells ${spellRows.length} · levels ${levels.length} · undocumented effects ${undocumentedEffects}`);
   console.log(`report → data/report-${version}.json`);
+  const stale = staleBuildNotice(dbPath);
+  if (stale) console.log(`\n${stale}`);
 }
 
 /** Longest path over requires/any_of edges (gates collapsed out of the result), plus any cycles met. */

@@ -47,7 +47,7 @@ La provenance de chaque jeu de données est enregistrée dans la table `data_sou
 ```sh
 npm test             # tests unitaires + tests sur les vraies données (ignorés sans import ; en échec avec CI=1 ou REQUIRE_GAME_DATA=1)
 npm run typecheck
-npm run import -- --tag v6.0_3.7.14.18   # réimporte une version précise
+npm run import -- --tag v6.0_3.7.14.18   # réimporte une version précise (signale si .next date d'avant : relancer npm run build)
 npm run build && npm start               # serveur de production (Node requis : routes API et comptes)
 node scripts/smoke.ts http://localhost:3000   # test de bout en bout d'un serveur lancé
 node scripts/check-links.ts http://localhost:3000   # liens cassés, canoniques, descriptions, JSON-LD (pages du sitemap)
