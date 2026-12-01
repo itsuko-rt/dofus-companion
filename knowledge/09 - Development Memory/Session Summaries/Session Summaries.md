@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Equipment cards link to the sheets]]
 - [[2026-12-01 Item sources built once per database]]
 - [[2026-12-01 One level field for every page]]
 - [[2026-12-01 Level field and idle callback debt]]

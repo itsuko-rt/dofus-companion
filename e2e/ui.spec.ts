@@ -231,6 +231,10 @@ test('equipment cards say how to obtain the item (recipe or drops)', async ({ pa
   const card = page.locator('li', { has: page.getByRole('heading', { name: 'Coiffe du Bouftou', exact: true }) });
   await expect(card.getByText(/fabriqué par/)).toBeVisible();
   await expect(card.getByRole('link', { name: /Tailleur niv\. 20/ })).toBeVisible();
+  // the name, the set and the ingredients open their encyclopaedia sheets
+  await expect(card.getByRole('link', { name: 'Coiffe du Bouftou', exact: true })).toHaveAttribute('href', /^\/encyclopedie\/objet\/\d+-coiffe-du-bouftou$/);
+  await expect(card.getByRole('link', { name: /Panoplie du Bouftou/ })).toHaveAttribute('href', /^\/encyclopedie\/panoplie\/\d+-/);
+  await expect(card.locator('a[href^="/encyclopedie/objet/"]')).toHaveCount(3); // the name and its 2 recipe ingredients
 });
 
 test('class page: official description, class quests with links, linked achievements', async ({ page }) => {

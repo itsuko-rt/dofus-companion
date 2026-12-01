@@ -2,11 +2,13 @@
 import type { IngredientSource } from '../../src/professions-shared.ts';
 import SourceLabel from '../professions/SourceLabel';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { Search, Shirt } from 'lucide-react';
 import { useCharacter } from '../useCharacter';
 import { Card, EmptyState, PageHero, SECTION } from '../ui';
 
-interface ItemRow { id: number; name: string; type: string; level: number; setName: string | null; effects: string[]; obtain: IngredientSource; ingredients: { qty: number; name: string }[] }
+interface ItemRow { id: number; name: string; type: string; level: number; setId: number | null; setName: string | null; effects: string[]; obtain: IngredientSource; ingredients: { id: number; qty: number; name: string; known: boolean }[] }
 
 export default function EquipmentView({ types }: { types: { id: number; name: string; count: number }[] }) {
   const ch = useCharacter();
@@ -58,13 +60,13 @@ export default function EquipmentView({ types }: { types: { id: number; name: st
               {items.map((it) => (
                 <li key={it.id}>
                   <Card className="h-full p-3">
-                    <h2 className="font-medium leading-snug">{it.name}</h2>
-                    <p className="text-xs text-muted">{it.type} · niveau {it.level}{it.setName ? ` · ${it.setName}` : ''}</p>
+                    <h2 className="font-medium leading-snug"><Link href={encyHref('item', it.id, it.name)} className="hover:text-accent hover:underline">{it.name}</Link></h2>
+                    <p className="text-xs text-muted">{it.type} · niveau {it.level}{it.setName && <> · {it.setId ? <Link href={encyHref('set', it.setId, it.setName)} className="hover:text-accent hover:underline">{it.setName}</Link> : it.setName}</>}</p>
                     <ul className="mt-2 grid gap-0.5 text-[13px] text-text">{it.effects.slice(0, 12).map((e, i) => <li key={i}>{e}</li>)}</ul>
                     {(it.obtain.kind !== 'other' || it.obtain.drops.length > 0) && (
                       <p className="mt-2 border-t border-line pt-2 text-xs text-muted">
                         <span className="font-semibold text-text">Obtention :</span> {it.obtain.kind === 'crafted' ? 'fabriqué par ' : it.obtain.kind === 'gathered' ? 'récolté par ' : ''}<SourceLabel source={it.obtain} />
-                        {it.ingredients.length > 0 && <span className="block text-faint">{it.ingredients.map((g) => `${g.qty} × ${g.name}`).join(', ')}</span>}
+                        {it.ingredients.length > 0 && <span className="block text-faint">{it.ingredients.map((g, i) => <span key={i}>{i > 0 && ', '}{g.qty} × {g.known ? <Link href={encyHref('item', g.id, g.name)} className="hover:text-accent hover:underline">{g.name}</Link> : g.name}</span>)}</span>}
                       </p>
                     )}
                   </Card>
