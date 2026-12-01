@@ -81,6 +81,23 @@ test('item list: filter by type and level from the encyclopaedia, next page, the
   expectNoErrors(errors);
 });
 
+test('monster list: filter by race and level from the encyclopaedia, then a monster sheet', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/encyclopedie');
+  await page.getByRole('link', { name: 'Monstres par race et niveau' }).click();
+  await expect(page.getByRole('status')).toContainText('niveau 1 et plus · page 1 sur');
+  const form = page.getByRole('form', { name: 'Filtrer les monstres' });
+  await form.getByLabel('Race').selectOption('Tofus');
+  await form.getByLabel('Niveau max.').fill('60');
+  await form.getByRole('button', { name: 'Filtrer' }).click();
+  await expect(page).toHaveURL(/race=Tofus&min=1&max=60|race=Tofus.*max=60/);
+  await expect(page.getByRole('status')).toContainText('de race « Tofus », niveaux 1 à 60');
+  expect(await noOverflow(page)).toBe(true);
+  await page.locator('a[href^="/encyclopedie/monstre/"]').first().click();
+  await expect(page.getByText('Tofus').first()).toBeVisible();
+  expectNoErrors(errors);
+});
+
 test('wanted posters: series filter, tick a target, kept apart from archmonsters', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);

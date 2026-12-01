@@ -9,7 +9,7 @@ import { regionSlugMap } from './regions.ts';
 import { slugify } from './site.ts';
 import { itemEffectText } from './stats.ts';
 import { NOT_REGULAR } from './zones.ts';
-import { ITEMS_PER_PAGE, encyHref, type EncyKind, type ItemFilter, type SearchEntry } from './encyclopedia-shared.ts';
+import { ITEMS_PER_PAGE, MONSTER_LEVEL_CAP, encyHref, type EncyKind, type ItemFilter, type MonsterFilter, type SearchEntry } from './encyclopedia-shared.ts';
 
 export * from './encyclopedia-shared.ts';
 
@@ -363,4 +363,24 @@ export const loadItemList = (path: string, f: ItemFilter) => withDb(path, (db) =
     'SELECT t.id, t.name, COUNT(i.id) n FROM item_type t JOIN item i ON i.type_id = t.id WHERE t.name IS NOT NULL GROUP BY t.id')
     .map((t) => ({ ...t })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   return { total, items, types };
+});
+
+// ---- monster list ------------------------------------------------------------------------------------------------
+export interface MonsterRow extends Ref { lo: number | null; hi: number | null; race: string | null }
+/** Monsters of one game race (or all) with a grade between two levels, by lowest level then name, one page; plus every
+ *  race with its monster count. « All races » leaves out quest monsters, archmonsters, wanted targets, dopples and
+ *  summons (NOT_REGULAR); choosing one of those races shows them. */
+export const loadMonsterList = (path: string, f: MonsterFilter) => withDb(path, (db) => {
+  const races = rows<{ name: string; n: number }>(db, 'SELECT race name, COUNT(*) n FROM monster WHERE race IS NOT NULL GROUP BY race')
+    .map((r) => ({ ...r, regular: !NOT_REGULAR.test(r.name) })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  const shown = f.race ? [f.race] : races.filter((r) => r.regular).map((r) => r.name);
+  const where = `m.race IN (${shown.map(() => '?').join(',') || 'NULL'})
+    AND EXISTS (SELECT 1 FROM monster_grade g WHERE g.monster_id = m.id AND g.level BETWEEN ? AND ?)`;
+  const args = [...shown, f.min, f.max ?? MONSTER_LEVEL_CAP];
+  const total = row<{ n: number }>(db, `SELECT COUNT(*) n FROM monster m WHERE ${where}`, ...args)!.n;
+  const monsters = rows<{ id: number; name: string; race: string | null; lo: number | null; hi: number | null }>(db,
+    `SELECT m.id, m.name, m.race, (SELECT MIN(level) FROM monster_grade WHERE monster_id = m.id) lo, (SELECT MAX(level) FROM monster_grade WHERE monster_id = m.id) hi
+     FROM monster m WHERE ${where} ORDER BY lo, m.name LIMIT ${ITEMS_PER_PAGE} OFFSET ${(f.page - 1) * ITEMS_PER_PAGE}`, ...args)
+    .map((m): MonsterRow => ({ id: m.id, name: m.name, race: m.race, lo: m.lo, hi: m.hi, href: encyHref('monster', m.id, m.name) }));
+  return { total, monsters, races };
 });

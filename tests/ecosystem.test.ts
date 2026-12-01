@@ -1,7 +1,7 @@
 // Encyclopaedia, atelier, drop odds and companion guides: pure logic with fixtures, then checks on the real game DB.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ITEMS_PER_PAGE, dropOdds, encyHref, itemFilterQuery, parseItemFilter } from '../src/encyclopedia-shared.ts';
+import { ITEMS_PER_PAGE, MONSTER_LEVEL_CAP, dropOdds, encyHref, itemFilterQuery, monsterFilterQuery, parseItemFilter, parseMonsterFilter } from '../src/encyclopedia-shared.ts';
 import { expand, formatLines, parseLines, type RecipeRow } from '../src/atelier-shared.ts';
 import { nextStep, startStep } from '../src/companion-shared.ts';
 import { latestDb } from '../src/load.ts';
@@ -149,6 +149,30 @@ test('real data: item list filters by game type and level, one page at a time', 
   const p2 = E.loadItemList(db!, parseItemFilter({ page: '2' }));
   assert.notEqual(p2.items[0].id, all.items[0].id);
   assert.equal(E.loadItemList(db!, parseItemFilter({ page: '9999' })).items.length, 0);
+});
+
+test('monster list: the URL filter is clamped, has no upper level by default and round-trips', () => {
+  assert.deepEqual(parseMonsterFilter({}), { race: null, min: 1, max: null, page: 1 });
+  assert.deepEqual(parseMonsterFilter({ race: ' Tofus ', min: '120', max: '40', page: '2' }), { race: 'Tofus', min: 40, max: 120, page: 2 });
+  assert.deepEqual(parseMonsterFilter({ race: '', min: 'x', max: '99999', page: '-1' }), { race: null, min: 1, max: MONSTER_LEVEL_CAP, page: 1 });
+  assert.equal(parseMonsterFilter({ min: '300' }).max, null);
+  assert.equal(monsterFilterQuery(parseMonsterFilter({})), '');
+  assert.equal(monsterFilterQuery({ race: 'Bouftous', min: 1, max: 50, page: 3 }), '?race=Bouftous&max=50&page=3');
+});
+
+test('real data: monster list filters by race and grade level, quest monsters only when their race is chosen', { skip }, async () => {
+  const E = await import('../src/encyclopedia.ts');
+  const all = E.loadMonsterList(db!, parseMonsterFilter({}));
+  assert.ok(all.total > 500 && all.monsters.length === ITEMS_PER_PAGE);
+  assert.ok(all.monsters.every((m) => m.race && !/^(Archimonstres|Monstres de quête|Invocations)/.test(m.race)));
+  assert.ok(all.monsters.every((m, n, l) => n === 0 || (l[n - 1].lo ?? 0) <= (m.lo ?? 0)));
+  const quest = all.races.find((r) => r.name === 'Monstres de quête')!;
+  assert.equal(quest.regular, false);
+  assert.equal(E.loadMonsterList(db!, parseMonsterFilter({ race: quest.name })).total, quest.n);
+  const tofus = E.loadMonsterList(db!, parseMonsterFilter({ race: 'Tofus', min: '1', max: '30' }));
+  assert.ok(tofus.total > 0 && tofus.monsters.every((m) => m.race === 'Tofus' && m.lo! <= 30 && m.href.startsWith('/encyclopedie/monstre/')));
+  assert.ok(E.loadMonsterList(db!, parseMonsterFilter({ min: '201' })).total > 0); // grades past 200 exist
+  assert.equal(E.loadMonsterList(db!, parseMonsterFilter({ race: 'Race inconnue' })).total, 0);
 });
 
 test('wanted posters: a quest name and its target share one key', async () => {

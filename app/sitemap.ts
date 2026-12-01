@@ -27,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...rs.map((r) => url(`/guides/quetes/${r.slug}`, 0.7)),
     ...rs.map((r) => url(`/progression/quetes/${r.slug}`, 0.5)),
     ...(c ? [...dofusSlugs(c.dofus).values()].map((s) => url(`/guides/dofus/${s}`, 0.7)) : []),
-    url('/encyclopedie', 0.8), url('/encyclopedie/objets', 0.6), url('/encyclopedie/archimonstres', 0.6), url('/encyclopedie/avis-de-recherche', 0.6), url('/metiers/atelier', 0.6), url('/compagnon', 0.6),
+    url('/encyclopedie', 0.8), url('/encyclopedie/objets', 0.6), url('/encyclopedie/monstres', 0.6), url('/encyclopedie/archimonstres', 0.6), url('/encyclopedie/avis-de-recherche', 0.6), url('/metiers/atelier', 0.6), url('/compagnon', 0.6),
     ...(ency ? ency.dungeons.map((d) => url(d.href, 0.6, 'monthly')) : []),
     ...(ency ? ency.areas.flatMap(([, zones]) => zones.map((z) => url(z.href, 0.5, 'monthly'))) : []),
     url('/a-propos', 0.3, 'monthly'), url('/confidentialite', 0.2, 'monthly'), url('/mentions-legales', 0.1, 'monthly'),

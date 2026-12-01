@@ -67,6 +67,7 @@ export default function Page() {
             </div>
             <p className="mt-4 flex items-center gap-2 text-sm text-muted"><MapIcon size={15} aria-hidden /> Cartes interactives : <Link href="/carte" className="text-accent underline-offset-2 hover:underline">DofusDB et Dofus Maps</Link></p>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Package size={15} aria-hidden /> <Link href="/encyclopedie/objets" className="text-accent underline-offset-2 hover:underline">Objets par type et niveau</Link> : anneaux, chapeaux, ressources, armes…</p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Skull size={15} aria-hidden /> <Link href="/encyclopedie/monstres" className="text-accent underline-offset-2 hover:underline">Monstres par race et niveau</Link> : Bouftous, Tofus, Kwaks…</p>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted"><Skull size={15} aria-hidden /> <Link href="/encyclopedie/archimonstres" className="text-accent underline-offset-2 hover:underline">Archimonstres</Link> et <Link href="/encyclopedie/avis-de-recherche" className="text-accent underline-offset-2 hover:underline">avis de recherche</Link> : les listes du jeu, à cocher par personnage</p>
           </section>
         </div>
