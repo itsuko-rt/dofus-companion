@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Info, Shirt, Wrench, X } from 'lucide-react';
 import type { Element } from '../../src/spells.ts';
 import { DOFUSCOLLECTION } from '../../src/community-links.ts';
+import { sortBuilds, type BuildSort } from '../../src/build-order.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, ButtonLink, Card, ElementTag, EmptyState, PageHero, SECTION, Term } from '../ui';
 import { LevelInput } from '../LevelInput';
@@ -43,7 +44,7 @@ const GROUPS: { title: string; stats: [string, string, string?][] }[] = [
 ];
 const KEY_STATS = ['actionPoints', 'movementPoints', 'range', 'vitality'];
 
-type Sort = 'match' | 'likes' | 'views' | 'recent';
+type Sort = BuildSort;
 const SORTS: { id: Sort | 'budget' | 'damage'; label: string; disabled?: string }[] = [
   { id: 'match', label: 'Meilleure correspondance' },
   { id: 'likes', label: 'Plus appréciés (j’aime)' },
@@ -75,15 +76,7 @@ export default function BuildsView() {
 
   const groups = useMemo(() => {
     if (!data) return null;
-    // "match": prefer builds you can already wear, closest level, element focus, then popularity
-    const score = (b: ApiBuild) => Math.abs(b.level - lvl) + (b.level > lvl ? 15 : 0) - Math.min(b.likes, 10) * 0.3;
-    const cmp: Record<Sort, (a: ApiBuild, b: ApiBuild) => number> = {
-      match: (a, b) => score(a) - score(b),
-      likes: (a, b) => b.likes - a.likes || b.views - a.views,
-      views: (a, b) => b.views - a.views,
-      recent: (a, b) => (b.updated ?? '').localeCompare(a.updated ?? ''),
-    };
-    const list = data.builds.filter((b) => element === 'all' || b.elements.includes(element)).sort(cmp[sort]);
+    const list = sortBuilds(data.builds.filter((b) => element === 'all' || b.elements.includes(element)), lvl, sort);
     const [maj, min] = (data.patch ?? '0.0').split('.').map(Number);
     const prev = min > 0 ? `${maj}.${min - 1}` : null;
     return {
