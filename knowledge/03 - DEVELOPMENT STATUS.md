@@ -23,7 +23,7 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | `develop` | +24 commits: game data foundation, all 19 classes, level page, Almanax, profession calculator, PR #2 fixes, Succès redesign | Not merged into `main` (PR #2) |
 | `feature/atlas-ecosystem` | +5 on `develop`: encyclopaedia, atelier, drop odds, companion window, scanner that saves | Pushed; whether its PR is open was not checked (no `gh` here) |
 | **docs/vault-cleanup** | This reorganisation of the vault, from `feature/atlas-ecosystem` | Local, 2026-11-25 |
-| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: the home Almanax card links the day's quests ([[2026-12-01 Almanax card quest links]]) | Pushed, not merged |
+| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: the quest pages preload /api/graph, map shown after 5.4 s instead of 6.3 s on Fast 3G + 4x CPU ([[2026-12-01 Quest page first load]]) | Pushed, not merged |
 | **docs/system-documentation** | One note on the owner's wider tool ecosystem, out of this project's scope | Not merged, on purpose ([[06 - CLEANUP REPORT]]) |
 
 ## Completed (implemented and tested)

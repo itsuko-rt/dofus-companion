@@ -1,6 +1,7 @@
 'use client';
 // Game graph for the client: fetched once per page from the static /api/graph, statuses for the active character.
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { preload } from 'react-dom';
 import { Graph, type Status } from '../../src/graph.ts';
 import type { GraphData } from '../../src/load.ts';
 import { useCharacter } from '../useCharacter';
@@ -28,6 +29,9 @@ export function warmGame() {
 }
 
 export function useGame() {
+  // Rendered into the static HTML: the browser starts /api/graph with the page's JS instead of after hydration
+  // (Fast 3G + 4x CPU: the fetch began at 4.1 s). Same mode and credentials as fetchGraph's fetch(), so it is reused.
+  preload('/api/graph', { as: 'fetch', crossOrigin: 'anonymous' });
   const [data, setData] = useState<GraphData | null>(() => loaded);
   const [error, setError] = useState<string | null>(null);
   const ch = useCharacter();

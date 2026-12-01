@@ -63,6 +63,18 @@ API routes: [[API Documentation]].
 
 Current counts are in [[Quests]].
 
+## Quest page first load (measured 2026-12-01)
+The quest pages are static HTML; the map needs the static `/api/graph` (871 KB decoded, 135 KB gzip) and 12 JS files (287 KB transferred, 880 KB decoded). Measured with Playwright (Edge, cold cache, medians of 3) on `next start` port 3100, `/progression/quetes` and `/progression/quetes/astrub`:
+
+| Profile | First paint | « Chargement des quêtes… » replaced by the map | `/api/graph` (start → end) | Main-thread script / all tasks |
+|---|---|---|---|---|
+| Unthrottled, before | 152 / 104 ms | 361 / 331 ms | 185 → 224 ms | 166 / 336 ms |
+| Unthrottled, with preload | 128 / 100 ms | 342 / 310 ms | 20 → 63 ms | 163 / 323 ms |
+| Fast 3G + 4x CPU, before | 1,732 / 1,724 ms | 6,289 / 6,402 ms | 4,146 → 5,549 ms | 1,436 / 2,849 ms |
+| Fast 3G + 4x CPU, with preload | 1,712 / 1,732 ms | 5,378 / 5,483 ms | 628 → 3,646 ms | 1,405 / 2,649 ms |
+
+The graph download used to start only after hydration. `useGame` now renders `<link rel="preload" href="/api/graph" as="fetch" crossorigin>` into the static HTML, so it starts with the JS (one request, reused by `fetchGraph`, no console warning). What remains on the throttled profile is shared bandwidth (422 KB in all) and about 1.4 s of script at 4x CPU. A per-region payload is the next lever if this matters ([[2026-12-01 Quest page first load]]).
+
 ## Where state lives
 - **No account:** everything in the browser (`localStorage` key `dofus-companion:characters:v2`).
 - **With an account:** characters are synced to `data/app.sqlite` through `/api/characters`. A newer copy from another device wins (409).
