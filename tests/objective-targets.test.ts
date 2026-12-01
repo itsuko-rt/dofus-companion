@@ -22,3 +22,10 @@ test('identical consecutive objectives of a step are shown once with their count
   assert.deepEqual(groupObjectives(['A', 'B', 'A', 'A', 'C']), [{ text: 'A', count: 1 }, { text: 'B', count: 1 }, { text: 'A', count: 2 }, { text: 'C', count: 1 }]);
   assert.deepEqual(groupObjectives([]), []);
 });
+
+import { unlocatedLabel } from '../src/objective-targets.ts';
+test('a monster with no zone and no dungeon is described by its game race, never a guessed place', () => {
+  assert.equal(unlocatedLabel("Monstres de quête d'alignement"), "monstre de quête (Monstres de quête d'alignement), sans zone fixe dans les fichiers du jeu");
+  assert.equal(unlocatedLabel('Dopeuls de Temple'), 'Dopeuls de Temple, zone non renseignée');
+  assert.equal(unlocatedLabel(null), 'zone non renseignée');
+});

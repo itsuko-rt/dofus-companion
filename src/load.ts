@@ -160,8 +160,8 @@ export interface QuestDetails {
   start: { npc: string | null; zone: string | null };
   steps: { name: string | null; description: string | null; objectives: string[]; rewards: QuestReward[] }[];
   guides: { site: string; url: string; language: string; status: string; checkedAt: string }[];
-  /** monsters and items named by the objectives (exact game names), with their sheets: where the monsters live (empty: no named zone, e.g. dungeon bosses), the dungeons they guard, where the items come from */
-  targets: { monsters: { name: string; href: string; zones: string[]; dungeons: { name: string; href: string }[] }[]; items: { name: string; href: string; source: IngredientSource }[] };
+  /** monsters and items named by the objectives (exact game names), with their sheets: where the monsters live (empty: no named zone, e.g. dungeon bosses), the dungeons they guard, their game race (« Monstres de quête », « Dopeuls de Temple »…), where the items come from */
+  targets: { monsters: { name: string; href: string; zones: string[]; dungeons: { name: string; href: string }[]; race: string | null }[]; items: { name: string; href: string; source: IngredientSource }[] };
 }
 
 export function loadQuestDetails(path: string, questId: number): QuestDetails | null {
@@ -186,7 +186,7 @@ function questTargets(db: DatabaseSync, path: string, objectives: string[]): Que
   const zonesOf = db.prepare(`SELECT DISTINCT s.name FROM monster m JOIN monster_subarea ms ON ms.monster_id = m.id
     JOIN world_subarea s ON s.id = ms.subarea_id WHERE m.name = ? ORDER BY s.name`);
   // a name can be shared by a monster and its « (Expéditions) » copy: the sheet linked is the regular one
-  const monsterId = db.prepare("SELECT id FROM monster WHERE name = ? ORDER BY race LIKE '%(Expéditions)', id LIMIT 1");
+  const monsterId = db.prepare("SELECT id, race FROM monster WHERE name = ? ORDER BY race LIKE '%(Expéditions)', id LIMIT 1");
   const bossOf = db.prepare(`SELECT DISTINCT d.id, d.name FROM monster m JOIN dungeon_boss b ON b.monster_id = m.id
     JOIN dungeon d ON d.id = b.dungeon_id WHERE m.name = ? ORDER BY d.optimal_level, d.name`);
   const itemId = db.prepare('SELECT id FROM item WHERE name = ? ORDER BY id LIMIT 1');
@@ -199,9 +199,9 @@ function questTargets(db: DatabaseSync, path: string, objectives: string[]): Que
     seen.add(key);
     if (t.monster) {
       const zones = (zonesOf.all(t.monster) as { name: string }[]).map((z) => z.name);
-      const id = (monsterId.get(t.monster) as { id: number } | undefined)?.id;
+      const { id, race } = (monsterId.get(t.monster) as { id: number; race: string | null } | undefined) ?? {};
       const dungeons = (bossOf.all(t.monster) as { id: number; name: string }[]).map((d) => ({ name: d.name, href: encyHref('dungeon', d.id, d.name) }));
-      if (id != null) monsters.push({ name: t.monster, href: encyHref('monster', id, t.monster), zones, dungeons });
+      if (id != null) monsters.push({ name: t.monster, href: encyHref('monster', id, t.monster), zones, dungeons, race: race ?? null });
     } else if (t.item) {
       const id = (itemId.get(t.item) as { id: number } | undefined)?.id;
       if (id == null) continue;

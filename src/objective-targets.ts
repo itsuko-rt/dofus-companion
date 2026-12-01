@@ -32,3 +32,10 @@ export function groupObjectives(objectives: string[]): { text: string; count: nu
   }
   return out;
 }
+
+/** « Où trouver » text for a monster the game places in no zone and no dungeon: its game race says why when it is a
+ *  quest monster (spawned for quests, no fixed zone in the files); any other race is named as is, never a guessed place. */
+export function unlocatedLabel(race: string | null): string {
+  if (race && /^Monstres de quête/.test(race)) return `monstre de quête (${race}), sans zone fixe dans les fichiers du jeu`;
+  return race ? `${race}, zone non renseignée` : 'zone non renseignée';
+}

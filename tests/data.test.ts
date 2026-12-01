@@ -188,6 +188,13 @@ test('real data: souls asked by « L\'éternelle moisson » link to their sheets
   assert.ok(t.monsters.length > 300);
 });
 
+test('real data: a quest-only monster with no zone carries its game race', { skip }, async () => {
+  const { loadQuestDetails } = await import('../src/load.ts');
+  const m = loadQuestDetails(db!, 164)!.targets.monsters.find((x) => x.name === 'Krazybwork')!; // « Bienvenue au Krazybwork saloon »
+  assert.deepEqual([m.zones, m.dungeons, m.race], [[], [], 'Monstres de quête']);
+  assert.equal(loadQuestDetails(db!, 460)!.targets.monsters[0].race, 'Dopeuls de Temple'); // « Chasse au Dopeul Iop »
+});
+
 test('real data: Almanax offering of a day comes from the game calendar', { skip }, async () => {
   const { loadAlmanax } = await import('../src/load.ts');
   const { almanaxFor, addDays } = await import('../src/almanax-shared.ts');

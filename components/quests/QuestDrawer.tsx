@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { almanaxEntryOf, nextOfferingDay, parisDay, type AlmanaxEntry, type Day } from '../../src/almanax-shared.ts';
 import { fetchAlmanax } from '../AlmanaxCard';
-import { groupObjectives, objectiveTargets } from '../../src/objective-targets.ts';
+import { groupObjectives, objectiveTargets, unlocatedLabel } from '../../src/objective-targets.ts';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { cosmeticRewards, mergeCosmetics } from '../../src/rewards.ts';
 import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranch, MapPin, RotateCcw, Timer, Trophy, Unlock } from 'lucide-react';
@@ -248,7 +248,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
               <li key={`m${m.name}`}><Link href={m.href} prefetch={false} className="text-text hover:text-accent hover:underline">{m.name}</Link> <span className="text-xs text-muted">
                 {m.zones.length > 0 && <>· vit en {m.zones.slice(0, 4).join(', ')}{m.zones.length > 4 ? ` et ${m.zones.length - 4} autres zones` : ''} </>}
                 {m.dungeons.length > 0 && <>· boss {m.dungeons.length > 1 ? 'des donjons' : 'du donjon'} {m.dungeons.map((d, i) => <span key={d.href}>{i > 0 && ', '}<Link href={d.href} prefetch={false} className="hover:text-accent hover:underline">{d.name}</Link></span>)}</>}
-                {!m.zones.length && !m.dungeons.length && '· zone non renseignée'}
+                {!m.zones.length && !m.dungeons.length && `· ${unlocatedLabel(m.race)}`}
               </span></li>
             ))}
             {details.targets.items.map((it) => (
