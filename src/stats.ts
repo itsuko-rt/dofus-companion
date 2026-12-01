@@ -19,8 +19,22 @@ export type MainStat = 'vitality' | 'wisdom' | 'strength' | 'intelligence' | 'ch
 const MAIN_STATS: MainStat[] = ['vitality', 'wisdom', 'strength', 'intelligence', 'chance', 'agility'];
 const ELEMENT_OF: Partial<Record<MainStat, Element>> = { strength: 'Terre', intelligence: 'Feu', chance: 'Eau', agility: 'Air' };
 
+// a standalone « 0 » left by a template field the item's static data does not fill
+const PLACEHOLDER_ZERO = /(^|[\s:])0(?=$|[\s)])/g;
+/**
+ * An item effect line as it can honestly be shown. The game's templates fill some fields only on a copy of the item
+ * (« Reçu le : #1 », « Échangeable : #1 ») or read the referenced title, emote or document from a field the item's
+ * static data leaves at 0 (« Titre : #3 »), so the imported text says « 0 » where the game says nothing.
+ * Nothing static at all (min and max 0): the line is about a copy, null. Otherwise the 0 becomes « ? » (unknown).
+ * In 3.7.14.18 no item or set effect shows a real standalone zero (checked in tests/stats.test.ts).
+ */
+export const itemEffectText = (e: { text?: string | null; min?: number; max?: number }): string | null => {
+  if (!e.text || !e.text.match(PLACEHOLDER_ZERO)) return e.text || null;
+  return !e.min && !e.max ? null : e.text.replace(PLACEHOLDER_ZERO, '$1?');
+};
+
 /** Meta effects with no stat value (tradability, emote, account binding…), hidden on item cards. */
-export const isMetaEffect = (e: ItemEffect) => !e.text || /^(Échangeable|Attitude|Effet non documenté)/.test(e.text);
+export const isMetaEffect = (e: ItemEffect) => !itemEffectText(e) || /^(Échangeable|Attitude|Effet non documenté)/.test(e.text!);
 
 export interface BuildStats {
   totals: Record<string, number>; // characteristic keyword → value

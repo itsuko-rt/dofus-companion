@@ -7,6 +7,7 @@ import { dofusSlugs, foldText, withDb } from './load.ts';
 import { objectiveTargets } from './objective-targets.ts';
 import { regionSlugMap } from './regions.ts';
 import { slugify } from './site.ts';
+import { itemEffectText } from './stats.ts';
 import { NOT_REGULAR } from './zones.ts';
 import { ITEMS_PER_PAGE, encyHref, type EncyKind, type ItemFilter, type SearchEntry } from './encyclopedia-shared.ts';
 
@@ -191,7 +192,7 @@ export const loadItem = (path: string, id: number) => withDb(path, (db): ItemShe
   const dofus = i.type === 'Dofus' ? dofusSlugs(rows<{ itemId: number; name: string }>(db, 'SELECT item_id itemId, name FROM dofus')).get(id) ?? null : null;
   return {
     id: i.id, name: i.name, type: i.type, level: i.level || null, iconId: hasIcon(i.icon_id) ? i.icon_id : null,
-    effects: json<{ text?: string }[]>(i.effects, []).map((e) => e.text).filter((t): t is string => !!t),
+    effects: json<{ text?: string }[]>(i.effects, []).map(itemEffectText).filter((t): t is string => !!t),
     set: set ? { id: set.id, name: set.name, href: encyHref('set', set.id, set.name) } : null,
     recipe: r ? { job: r.job, jobSlug: r.job ? slugify(r.job) : null, level: r.level,
       ingredients: ing.map(([x, qty]) => { const n = ingNames.get(x)?.name ?? `Objet n°${x}`; return { id: x, name: n, qty, href: encyHref('item', x, n) }; }) } : null,
@@ -282,7 +283,7 @@ export const loadSet = (path: string, id: number) => withDb(path, (db): SetSheet
       `SELECT i.id, i.name, i.level, t.name type FROM item i LEFT JOIN item_type t ON t.id = i.type_id WHERE i.id IN (${ids.map(() => '?').join(',')}) ORDER BY i.level, i.name`, ...ids)
       .map((i) => ({ ...i, href: encyHref('item', i.id, i.name) })),
     // bonuses[n] applies with n + 1 items worn (index 0, one item, is empty in the game data)
-    bonuses: json<{ text?: string }[][]>(s.bonuses, []).map((b, n) => ({ count: n + 1, effects: b.map((e) => e.text).filter((t): t is string => !!t) })).filter((b) => b.effects.length),
+    bonuses: json<{ text?: string }[][]>(s.bonuses, []).map((b, n) => ({ count: n + 1, effects: b.map(itemEffectText).filter((t): t is string => !!t) })).filter((b) => b.effects.length),
   };
 });
 

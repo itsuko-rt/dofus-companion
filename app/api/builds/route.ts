@@ -1,5 +1,5 @@
 import { latestDb, loadClass, loadItems } from '../../../src/load.ts';
-import { computeBuild, isMetaEffect, type FashionistaBuild } from '../../../src/stats.ts';
+import { computeBuild, isMetaEffect, itemEffectText, type FashionistaBuild } from '../../../src/stats.ts';
 import { spellElements, type Element } from '../../../src/spells.ts';
 import { SUPPORTED_BREEDS } from '../../../components/breeds';
 
@@ -72,7 +72,7 @@ export async function GET(req: Request) {
       items: (stats?.items ?? []).filter((it) => it.superTypeId === st).map((it) => ({
         id: it.id, name: it.name, type: it.typeName, level: it.level,
         set: it.setId ? sets.get(it.setId)?.name ?? null : null,
-        effects: it.effects.filter((e) => !isMetaEffect(e)).map((e) => e.text),
+        effects: it.effects.filter((e) => !isMetaEffect(e)).map(itemEffectText),
       })),
     })).filter((s) => s.items.length);
     return {
@@ -83,7 +83,7 @@ export async function GET(req: Request) {
       elements: stats?.elements ?? [],
       totals: stats?.totals ?? null,
       slots,
-      sets: stats?.sets.map((s) => ({ name: s.set.name, pieces: s.pieces, total: s.set.itemIds.length, bonus: s.bonus.filter((e) => !isMetaEffect(e)).map((e) => e.text) })) ?? [],
+      sets: stats?.sets.map((s) => ({ name: s.set.name, pieces: s.pieces, total: s.set.itemIds.length, bonus: s.bonus.filter((e) => !isMetaEffect(e)).map(itemEffectText) })) ?? [],
       missing: stats?.missing ?? [],
     };
   });

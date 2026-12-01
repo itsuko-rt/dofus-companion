@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBuild, isMetaEffect, type Item, type ItemEffect, type ItemSet } from '../src/stats.ts';
+import { DatabaseSync } from 'node:sqlite';
+import { computeBuild, isMetaEffect, itemEffectText, type Item, type ItemEffect, type ItemSet } from '../src/stats.ts';
 import { latestDb, loadItems } from '../src/load.ts';
+import { loadItem } from '../src/encyclopedia.ts';
 
 const fx = (characteristic: number | null, max: number, sign = 1, text = 'x'): ItemEffect =>
   ({ actionId: 0, min: max, max, text, characteristic, sign });
@@ -55,4 +57,33 @@ test('real data: a Fashionista Cra build resolves every item', { skip: db ? fals
   assert.deepEqual(s.missing, []);
   assert.ok(s.totals.actionPoints >= 9);
   assert.ok(s.elements.includes('Feu'));
+});
+
+test('item effect text: a template field the item does not fill is unknown, a field only a copy has is hidden', () => {
+  const e = (text: string | null, min: number, max = min) => itemEffectText({ text, min, max });
+  assert.equal(e('Titre : 0', 368), 'Titre : ?');                 // title id in the dice, template reads another field
+  assert.equal(e('Affronte : 0 (grade 5)', 5), 'Affronte : ? (grade 5)');
+  assert.equal(e('Reçu le : 0', 0), null);                        // date of a copy
+  assert.equal(e('0 ()', 0), null);
+  assert.equal(e('10 Vitalité', 10), '10 Vitalité');
+  assert.equal(e('-20 Puissance', -20), '-20 Puissance');
+  assert.equal(e('Gagne 10 points', 10), 'Gagne 10 points');
+  assert.equal(e(null, 3), null);
+  assert.ok(isMetaEffect(fx(null, 0, 1, 'Compatible avec : 0')));
+  assert.ok(!isMetaEffect(fx(null, 368, 1, 'Titre : 0')));
+});
+
+test('real data: only the known placeholder templates lose their « 0 », and a title scroll shows « Titre : ? »', { skip: db ? false : 'run `npm run import` first' }, () => {
+  // actions whose template field is not filled in an item's static data (templates checked in effectsdata, 3.7.14.18)
+  const PLACEHOLDER_ACTIONS = new Set([10, 193, 620, 621, 623, 724, 805, 810, 983, 1179, 1185, 2833, 3185]);
+  const g = new DatabaseSync(db!, { readOnly: true });
+  const lists = [
+    ...(g.prepare('SELECT effects FROM item').all() as { effects: string }[]).map((r) => JSON.parse(r.effects) as ItemEffect[]),
+    ...(g.prepare('SELECT bonuses FROM item_set').all() as { bonuses: string }[]).flatMap((r) => JSON.parse(r.bonuses) as ItemEffect[][]),
+  ];
+  g.close();
+  const changed = new Set(lists.flat().filter((x) => x.text && itemEffectText(x) !== x.text).map((x) => x.actionId));
+  assert.ok(changed.size > 0);
+  assert.deepEqual([...changed].filter((a) => !PLACEHOLDER_ACTIONS.has(a)), []);
+  assert.deepEqual(loadItem(db!, 29230)?.effects, ['Titre : ?', 'Lié au personnage']);
 });

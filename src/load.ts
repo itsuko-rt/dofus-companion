@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readdirSync } from 'node:fs';
 import { Graph, type GEdge, type NodeInput } from './graph.ts';
 import type { RenderedEffect } from './effects.ts';
-import type { Item, ItemSet } from './stats.ts';
+import { isMetaEffect, itemEffectText, type Item, type ItemEffect, type ItemSet } from './stats.ts';
 import { objectiveTargets } from './objective-targets.ts';
 import { classAchievements, classQuests } from './class-quests.ts';
 import { regionSlugMap } from './regions.ts';
@@ -423,7 +423,7 @@ export const searchItems = (path: string, s: ItemSearch) => withDb(path, (db) =>
   return rows.map((r) => {
     const rec = recipe.get(r.id) as { ingredients: string } | undefined;
     return { id: r.id, name: r.name, type: r.type, level: r.level, setId: r.setId as number | null, setName: r.setName,
-      effects: (JSON.parse(r.effects) as { text: string | null; characteristic: number | null }[]).filter((e) => e.text && !/^(Échangeable|Attitude|Effet non documenté)/.test(e.text)).map((e) => e.text!),
+      effects: (JSON.parse(r.effects) as ItemEffect[]).filter((e) => !isMetaEffect(e)).map((e) => itemEffectText(e)!),
       obtain: source(r.id) as IngredientSource,
       ingredients: rec ? (JSON.parse(rec.ingredients) as [number, number][]).map(([id, qty]) => {
         const name = (itemName.get(id) as { name: string } | undefined)?.name;
