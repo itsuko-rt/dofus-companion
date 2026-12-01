@@ -52,14 +52,18 @@ function Stat({ label, value, tone }: { label: string; value: number | string; t
   );
 }
 
+const ACTIVE_SHOWN = 10; // the « En cours » box shows this many quests before « Voir les N autres »
+
 // An outline row (static HTML, before the graph) has no counts yet: names, links and level ranges only.
-function RegionRow({ r, current, recommended }: { r: RegionSummary | RegionOutline; current: boolean; recommended: boolean }) {
+function RegionRow({ r, current, recommended, active = 0 }: { r: RegionSummary | RegionOutline; current: boolean; recommended: boolean; active?: number }) {
   const counts = 'done' in r ? r : null;
+  const activeLabel = `${active} quête${active > 1 ? 's' : ''} en cours`;
   return (
     <Link href={regionPath(r.id)} aria-current={current ? 'page' : undefined}
       className={`group block rounded-lg px-2.5 py-1.5 ${current ? 'bg-brand/15 text-text' : 'text-muted hover:bg-surface-2 hover:text-text'}`}>
       <span className="flex items-center gap-2 text-sm">
         <span className="min-w-0 flex-1 truncate">{r.name}</span>
+        {active > 0 && <span className="shrink-0 text-[11px] tabular-nums text-info" title={activeLabel}><span aria-hidden>● {active}</span><span className="sr-only">, {activeLabel}</span></span>}
         {recommended && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" title="Conseillée pour votre niveau" />}
         {counts && <span className="shrink-0 text-[11px] tabular-nums text-faint">{counts.done}/{counts.total}</span>}
       </span>
@@ -171,6 +175,12 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   const myActiveQuests = useMemo(() => (graph ? [...ch.progress.active].map((id) => graph.nodes.get(id))
     .filter((n) => n?.kind === 'quest' && status(n.id) !== 'done').map((n) => n!)
     .sort((a, b) => (a.level ?? 0) - (b.level ?? 0) || nodeName(a).localeCompare(nodeName(b), 'fr')) : []), [graph, ch.progress, status]);
+  const activeByRegion = useMemo(() => {
+    const m = new Map<number, number>();
+    for (const n of myActiveQuests) if (n.category != null) m.set(n.category, (m.get(n.category) ?? 0) + 1);
+    return m;
+  }, [myActiveQuests]);
+  const [allActive, setAllActive] = useState(false);
 
   const results = useMemo(() => {
     const q = norm(query.trim());
@@ -207,7 +217,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
           <span className="flex-1">{g.label}</span>
           {counts && <span className="font-normal normal-case tabular-nums">{counts.reduce((s, r) => s + r.done, 0)}/{counts.reduce((s, r) => s + r.total, 0)}</span>}
         </button>
-        {open && <div className="mt-1 flex flex-col gap-0.5">{rs.map((r) => <RegionRow key={r.id} r={r} current={r.id === region} recommended={'done' in r && isRecommended(r, level)} />)}</div>}
+        {open && <div className="mt-1 flex flex-col gap-0.5">{rs.map((r) => <RegionRow key={r.id} r={r} current={r.id === region} recommended={'done' in r && isRecommended(r, level)} active={activeByRegion.get(r.id)} />)}</div>}
       </section>
     );
   });
@@ -286,7 +296,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
         <section aria-label="Mes quêtes en cours" className="rounded-lg border border-line p-2.5">
           <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">En cours · {myActiveQuests.length}</h2>
           <ul className="mt-1.5 flex flex-col gap-0.5">
-            {myActiveQuests.map((n) => (
+            {(allActive ? myActiveQuests : myActiveQuests.slice(0, ACTIVE_SHOWN)).map((n) => (
               <li key={n.id}>
                 <button onClick={() => openQuest(n)} className="flex w-full items-center gap-1.5 rounded px-1 py-1 text-left text-sm hover:bg-surface-2"
                   title={n.category === region ? undefined : categoryName.get(n.category ?? -1)}>
@@ -297,6 +307,11 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               </li>
             ))}
           </ul>
+          {myActiveQuests.length > ACTIVE_SHOWN && (
+            <button onClick={() => setAllActive(!allActive)} aria-expanded={allActive} className="mt-1 px-1 text-xs text-brand hover:underline">
+              {allActive ? 'Réduire la liste' : `Voir les ${myActiveQuests.length - ACTIVE_SHOWN} autres`}
+            </button>
+          )}
         </section>
       )}
       {breed && myClassQuests.length > 0 && (

@@ -333,6 +333,7 @@ test('quest tracker: the « En cours » list opens each quest marked in progress
   const openList = async () => { if (isMobile) await page.getByRole('button', { name: 'Régions' }).click(); return page.getByRole('region', { name: 'Mes quêtes en cours' }); };
   let list = await openList();
   await expect(list).toContainText('En cours · 2', { timeout: 20_000 });
+  await expect(page.getByRole('link', { name: /^Astrub.*1 quête en cours/ })).toBeVisible(); // the region row counts it
   await list.getByRole('button', { name: /Les principes d'Archie m'aident/ }).click(); // Astrub: the drawer opens in place
   await expect(page.getByRole('heading', { name: "Les principes d'Archie m'aident" })).toBeVisible();
   await expect(page).toHaveURL(/\/progression\/quetes\/astrub/);
