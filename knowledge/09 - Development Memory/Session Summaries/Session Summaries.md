@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Quest menu phone review]]
 - [[2026-12-01 In-progress count per region]]
 - [[2026-12-01 In-progress count on closed groups]]
 - [[2026-12-01 Next step on the Dofus cards]]

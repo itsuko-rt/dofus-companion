@@ -52,7 +52,9 @@ function Stat({ label, value, tone }: { label: string; value: number | string; t
   );
 }
 
-const ACTIVE_SHOWN = 10; // the « En cours » box shows this many quests before « Voir les N autres »
+// the « En cours » box shows this many quests before « Voir les N autres »: with more, the region list (the sidebar's
+// job, the « Régions » sheet on a phone) started below the first screen. Never folds a single quest behind the button.
+const ACTIVE_SHOWN = 5;
 
 // An outline row (static HTML, before the graph) has no counts yet: names, links and level ranges only.
 function RegionRow({ r, current, recommended, active = 0 }: { r: RegionSummary | RegionOutline; current: boolean; recommended: boolean; active?: number }) {
@@ -181,6 +183,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
     return m;
   }, [myActiveQuests]);
   const [allActive, setAllActive] = useState(false);
+  const activeFolds = myActiveQuests.length > ACTIVE_SHOWN + 1;
 
   const results = useMemo(() => {
     const q = norm(query.trim());
@@ -300,7 +303,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
         <section aria-label="Mes quêtes en cours" className="rounded-lg border border-line p-2.5">
           <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">En cours · {myActiveQuests.length}</h2>
           <ul className="mt-1.5 flex flex-col gap-0.5">
-            {(allActive ? myActiveQuests : myActiveQuests.slice(0, ACTIVE_SHOWN)).map((n) => (
+            {(allActive || !activeFolds ? myActiveQuests : myActiveQuests.slice(0, ACTIVE_SHOWN)).map((n) => (
               <li key={n.id}>
                 <button onClick={() => openQuest(n)} className="flex w-full items-center gap-1.5 rounded px-1 py-1 text-left text-sm hover:bg-surface-2"
                   title={n.category === region ? undefined : categoryName.get(n.category ?? -1)}>
@@ -311,7 +314,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               </li>
             ))}
           </ul>
-          {myActiveQuests.length > ACTIVE_SHOWN && (
+          {activeFolds && (
             <button onClick={() => setAllActive(!allActive)} aria-expanded={allActive} className="mt-1 px-1 text-xs text-brand hover:underline">
               {allActive ? 'Réduire la liste' : `Voir les ${myActiveQuests.length - ACTIVE_SHOWN} autres`}
             </button>

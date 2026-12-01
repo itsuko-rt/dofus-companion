@@ -345,7 +345,7 @@ test('quest tracker: the « En cours » list opens each quest marked in progress
   expectNoErrors(errors);
 });
 
-test('quest tracker: the « En cours » box shows 10 quests, and a closed group header counts its quests in progress', async ({ page, isMobile }) => {
+test('quest tracker: the « En cours » box shows 5 quests, and a closed group header counts its quests in progress', async ({ page, isMobile }) => {
   const errors = collectErrors(page);
   // 6 Almanax quests (« Annexes et événements », closed by default) and 6 Alignement Bonta quests (levels 31–36)
   const active = [1066, 953, 954, 955, 956, 957, 55, 56, 57, 58, 59, 60].map((id) => `quest:${id}`);
@@ -355,9 +355,10 @@ test('quest tracker: the « En cours » box shows 10 quests, and a closed group 
   if (isMobile) await page.getByRole('button', { name: 'Régions' }).click();
   const list = page.getByRole('region', { name: 'Mes quêtes en cours' });
   await expect(list).toContainText('En cours · 12', { timeout: 20_000 });
-  await expect(list.getByRole('listitem')).toHaveCount(10); // the two highest levels wait behind the button
+  await expect(list.getByRole('listitem')).toHaveCount(5); // the seven highest levels wait behind the button
   await expect(list.getByRole('button', { name: /Cartes spéciales d'Amayiro/ })).toHaveCount(0);
-  await list.getByRole('button', { name: 'Voir les 2 autres' }).click();
+  await expect(page.getByRole('link', { name: /^Incarnam/ })).toBeInViewport(); // the region list starts on the first screen
+  await list.getByRole('button', { name: 'Voir les 7 autres' }).click();
   await expect(list.getByRole('button', { name: /Cartes spéciales d'Amayiro/ })).toBeVisible();
   await expect(list.getByRole('button', { name: 'Réduire la liste' })).toBeVisible();
   const side = page.getByRole('button', { name: /^Annexes et événements.*6 quêtes en cours/ });
