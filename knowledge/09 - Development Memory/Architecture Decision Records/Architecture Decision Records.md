@@ -16,5 +16,6 @@ One note per decision, never rewritten. A change of mind is a new ADR that super
 | [[ADR-0010 Changelog written by a workflow on main]] | 2026-11-25 | accepted |
 | [[ADR-0011 Autonomous agent pushes to its own branches]] | 2026-12-01 | accepted, extended by ADR-0012 |
 | [[ADR-0012 atlas-dev runs continuously and decides alone]] | 2026-12-01 | accepted |
+| [[ADR-0013 Checklists are stored on the character]] | 2026-12-01 | accepted |
 
 Next number: ADR-0013.

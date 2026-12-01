@@ -30,6 +30,24 @@ test('register, wrong password, duplicate, logout through the account page', asy
   await expect(formAlert(page)).toHaveText('Un compte existe déjà avec cette adresse.');
 });
 
+test('checklists: strict server validation, old browser ticks move to the character, ticks reach the account', async ({ page }) => {
+  await page.goto('/compte');
+  expect((await api(page, '/api/auth/register', 'POST', { email: uniqueEmail('chk'), password: PASSWORD })).status).toBe(201);
+  expect((await api(page, '/api/characters/ccheck', 'PUT', character('ccheck', 'Chasseur', { checklists: { archimonstres: [1, 'x', -2, 1.5], evil: [3] } }))).status).toBe(200);
+  expect((await api(page, '/api/characters', 'GET')).data.characters[0].checklists).toEqual({ archimonstres: [1] });
+  await page.evaluate(() => localStorage.setItem('atlas:avis-de-recherche:ccheck', '[424242]'));
+
+  await page.goto('/encyclopedie/avis-de-recherche');
+  await page.getByRole('searchbox', { name: 'Nom ou zone' }).fill('qil bil');
+  await page.getByRole('checkbox', { name: 'Qil Bil vaincu' }).check();
+  await expect(page.getByText(/enregistrés avec votre compte/)).toBeVisible();
+  await expect.poll(async () => (await api(page, '/api/characters', 'GET')).data.characters[0].checklists?.['avis-de-recherche']?.length).toBe(2);
+  const saved = (await api(page, '/api/characters', 'GET')).data.characters[0].checklists;
+  expect(saved.archimonstres).toEqual([1]);
+  expect(saved['avis-de-recherche']).toContain(424242);
+  expect(await page.evaluate(() => localStorage.getItem('atlas:avis-de-recherche:ccheck'))).toBeNull();
+});
+
 test('shared computer: characters of account A are never merged into account B', async ({ page }) => {
   const a = uniqueEmail('a'), b = uniqueEmail('b');
   await page.goto('/compte');

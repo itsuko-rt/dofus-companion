@@ -40,7 +40,7 @@ DOFUS has about 2,000 quests and 2,800 achievements, linked by conditions that a
 | ✅ | **Characters** | Several characters, with their class, level, professions and saved builds. Progress can sync across devices with an optional account. |
 | ✅ | **Classes and spells** | The 19 classes and all their spells, with effects in French. |
 | ✅ | **Builds** | Community builds from Dofus Fashionista, with stats recomputed from the item data. |
-| ✅ | **Encyclopaedia** | Sheets for monsters, items, dungeons, zones and sets, all linked to each other, with exact drop chances. Archmonster and wanted-poster checklists per character (built and tested on agent branches, not merged). |
+| ✅ | **Encyclopaedia** | Sheets for monsters, items, dungeons, zones and sets, all linked to each other, with exact drop chances. Archmonster and wanted-poster checklists per character, synced with the account (built and tested on agent branches, not merged). |
 | ✅ | **Professions and Atelier** | What each profession can gather or craft, and a shopping list of resources for what you want to craft. |
 | ✅ | **« Que faire à mon niveau »** | Zones, monsters and dungeons for a given level. |
 | ✅ | **« Que faire maintenant ? »** | On the home page: the next Dofus to aim for and the dungeons at your level, next to the quests you can start and the achievements you have almost finished. |
@@ -203,7 +203,7 @@ Full design, phase reports, install guide and troubleshooting: [Game companion d
 | `agent/2026-12-01-archmonster-checklist` | `/encyclopedie/archimonstres`: the 306 archmonsters with levels, zones and the « L'éternelle moisson » step, ticked per character in the browser, from `agent/2026-12-01-drop-monster-links` | Pushed, not merged |
 | `agent/2026-12-01-wanted-poster-checklist` | `/encyclopedie/avis-de-recherche`: the 96 wanted-poster targets with series, levels, zones and their « On recherche » quest, ticked per character in the browser (same component and store as the archmonsters), from `agent/2026-12-01-archmonster-checklist` | Pushed, not merged |
 | `agent/2026-12-01-quest-target-links` | Quest drawer: the monsters and items named by objectives link to their encyclopaedia sheets, inside the step list and in « Où trouver » (every soul of « L'éternelle moisson » included; dungeon bosses listed as « zone non renseignée »); series tag on each wanted-poster card, from `agent/2026-12-01-wanted-poster-checklist` | Pushed, not merged |
-| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: quest and achievement reward items link to their item sheets | Pushed, not merged |
+| `agent/continuous` | Continuous agent runs (ADR-0012), one commit per task, from `agent/2026-12-01-quest-target-links`. Latest: archmonster and wanted-poster ticks stored on the character and synced with the account (ADR-0013) | Pushed, not merged |
 
 Merge order: `feature/atlas-ecosystem` → `develop` → `main`, then `docs/vault-cleanup`, `feature/game-companion` and `docs/project-documentation`. The changelog workflow starts working once it reaches `main`.
 
@@ -227,8 +227,8 @@ Full lists: [Development status](../knowledge/03%20-%20DEVELOPMENT%20STATUS.md#k
 | Check | Last result | When |
 |---|---|---|
 | Typecheck (`npm run typecheck`) | clean | 2026-11-25 |
-| Unit tests (`npm test`) | 146/146 passed (on `agent/continuous`) | 2026-12-01 |
-| End to end (`npx playwright test`, desktop and mobile) | 74 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
+| Unit tests (`npm test`) | 148/148 passed (on `agent/continuous`) | 2026-12-01 |
+| End to end (`npx playwright test`, desktop and mobile) | 75 passed, 1 skipped by design, 0 failed (on `agent/continuous`) | 2026-12-01 |
 | Dependency audit (`npm audit`, site and companion) | 0 vulnerabilities | 2026-11-25 |
 | Security audits | Pre-launch audit and fixes F1–F4 done; open findings F5–F12 listed | 2026-11-20 |
 

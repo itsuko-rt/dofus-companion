@@ -15,8 +15,8 @@ const lvText = (a: Archmonster) => (a.lo == null ? 'niv. ?' : a.lo === a.hi ? `n
 interface Props { list: Archmonster[]; kind?: 'archimonstres' | 'avis-de-recherche'; verb?: string; placeholder?: string; questLabel?: string }
 
 export default function ArchmonsterChecklist({ list, kind = 'archimonstres', verb = 'capturé', placeholder = 'Ex. Ratlbol, Cryptes…', questLabel = 'Âme demandée' }: Props) {
-  const { character } = useCharacter();
-  const { ids, toggle } = useCaptured(kind, character.id);
+  const { character, sync } = useCharacter();
+  const { ids, toggle } = useCaptured(kind);
   const [q, setQ] = useState('');
   const [band, setBand] = useState('');
   const [group, setGroup] = useState('');
@@ -55,7 +55,7 @@ export default function ArchmonsterChecklist({ list, kind = 'archimonstres', ver
         <label className="flex items-center gap-2 py-2 text-sm"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} className="accent-[var(--color-accent)]" /> Masquer les {verb}s</label>
       </div>
       <p className="mt-3 text-sm text-muted" aria-live="polite">
-        <strong className="font-display text-accent">{done} / {list.length}</strong> {verb}s par {character.name || 'ce personnage'}, enregistrés dans ce navigateur. {shown.length} affichés.
+        <strong className="font-display text-accent">{done} / {list.length}</strong> {verb}s par {character.name || 'ce personnage'}, {sync === 'local' ? 'enregistrés dans ce navigateur' : 'enregistrés avec votre compte'}. {shown.length} affichés.
       </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((a) => (

@@ -32,7 +32,43 @@ export interface Character {
   account?: string;
   /** when the companion last saw this character in the DOFUS window */
   lastSeenAt?: string;
+  /** monster ids ticked on the archmonster and wanted-poster checklists; left out when all are empty */
+  checklists?: Checklists;
 }
+
+export const CHECKLIST_KINDS = ['archimonstres', 'avis-de-recherche'] as const;
+export type ChecklistKind = typeof CHECKLIST_KINDS[number];
+export type Checklists = Partial<Record<ChecklistKind, number[]>>;
+const MAX_CHECKLIST = 2000;
+const checklistIds = (x: unknown) => (Array.isArray(x)
+  ? [...new Set(x.filter((v): v is number => Number.isInteger(v) && v > 0 && v < 1e9))].slice(0, MAX_CHECKLIST) : []);
+
+/** Only known lists with valid monster ids; undefined when nothing is ticked, so older characters keep the same JSON. */
+export function sanitizeChecklists(raw: unknown): Checklists | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Checklists = {};
+  for (const k of CHECKLIST_KINDS) {
+    const ids = checklistIds((raw as Record<string, unknown>)[k]);
+    if (ids.length) out[k] = ids;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function withChecklist(c: Character, kind: ChecklistKind, ids: number[]): Character {
+  const { checklists: old, ...rest } = c;
+  const checklists = sanitizeChecklists({ ...old, [kind]: ids });
+  return checklists ? { ...rest, checklists } : rest;
+}
+
+/** Ticks or unticks one monster on one list. */
+export function toggleChecklist(c: Character, kind: ChecklistKind, id: number): Character {
+  const cur = c.checklists?.[kind] ?? [];
+  return withChecklist(c, kind, cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
+}
+
+/** Adds ids (ticks kept in the browser before checklists moved onto the character); nothing is removed. */
+export const mergeChecklist = (c: Character, kind: ChecklistKind, ids: unknown): Character =>
+  withChecklist(c, kind, [...(c.checklists?.[kind] ?? []), ...checklistIds(ids)]);
 
 /** Where a change came from. 'inferred' state is never stored: it is recomputed from game conditions. */
 export type ChangeSource = 'manual' | 'import' | 'scan' | 'prerequisites' | 'companion';
@@ -71,6 +107,7 @@ export function sanitizeCharacter(raw: unknown, fallbackId: string): Character |
     return [{ source: 'Dofus Fashionista', id: str(x.id, 60), name: str(x.name, 80), level: int(x.level, 1, 200) ?? 1, url, savedAt: str(x.savedAt, 40) }];
   }).slice(0, MAX_BUILDS);
   const id = typeof r.id === 'string' && ID_RE.test(r.id) ? r.id : fallbackId;
+  const checklists = sanitizeChecklists(r.checklists);
   return {
     id,
     name: str(r.name, 40).trim() || 'Mon personnage',
@@ -101,6 +138,7 @@ export function sanitizeCharacter(raw: unknown, fallbackId: string): Character |
     ...opt('server', str(r.server, 40).trim()),
     ...opt('account', str(r.account, 40).trim()),
     ...opt('lastSeenAt', /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(str(r.lastSeenAt, 40)) ? str(r.lastSeenAt, 40) : ''),
+    ...(checklists ? { checklists } : {}),
   };
 }
 

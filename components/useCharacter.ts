@@ -3,9 +3,9 @@
 // One shared store so every component on the page (nav, map, guide) sees the same character instantly.
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Profile, Progress } from '../src/criteria.ts';
-import { newCharacterId, sanitizeCharacter, type ChangeSource, type Character, type HistoryEntry, type Playstyle, type SavedBuild } from '../src/character.ts';
+import { mergeChecklist, newCharacterId, sanitizeCharacter, toggleChecklist, type ChangeSource, type Character, type ChecklistKind, type HistoryEntry, type Playstyle, type SavedBuild } from '../src/character.ts';
 
-export type { ChangeSource, Character, HistoryEntry, Playstyle, SavedBuild };
+export type { ChangeSource, Character, ChecklistKind, HistoryEntry, Playstyle, SavedBuild };
 export type Mark = 'done' | 'active' | null;
 export type SyncState = 'local' | 'syncing' | 'synced' | 'error';
 
@@ -191,6 +191,25 @@ export function updateCharacterById(id: string, fn: (c: Character) => Character)
   set({ activeId: s.activeId, characters: s.characters.map((c) => (c.id === id ? { ...fn(c), updatedAt: now } : c)) });
   return true;
 }
+/**
+ * Moves the ticks a checklist kept under its own browser key (before 2026-12-01 run 10) onto the character,
+ * so they sync with the account. The old key is removed only once the character with the ticks is saved.
+ */
+export function adoptBrowserChecklist(id: string, kind: ChecklistKind) {
+  const oldKey = `atlas:${kind}:${id}`;
+  try {
+    const raw = localStorage.getItem(oldKey);
+    if (raw === null) return;
+    let ids: unknown = [];
+    try { ids = JSON.parse(raw); } catch { /* corrupt: nothing to keep */ }
+    const before = current().characters.find((c) => c.id === id);
+    if (!before) return;
+    const merged = mergeChecklist(before, kind, ids).checklists?.[kind] ?? [];
+    if (merged.length !== (before.checklists?.[kind]?.length ?? 0)) updateCharacterById(id, (c) => mergeChecklist(c, kind, ids));
+    const saved = (JSON.parse(localStorage.getItem(KEY) ?? 'null')?.characters as Character[] | undefined)?.find((c) => c.id === id);
+    if (merged.every((m) => saved?.checklists?.[kind]?.includes(m))) localStorage.removeItem(oldKey);
+  } catch { /* storage blocked: the old key stays and is tried again next time */ }
+}
 export function selectCharacter(id: string) {
   const s = current();
   if (s.activeId !== id && s.characters.some((c) => c.id === id)) set({ activeId: id, characters: s.characters });
@@ -266,6 +285,8 @@ export function useCharacter() {
       return { ...c, jobs };
     }),
     wearBuild: (id: string | undefined) => update((c) => ({ ...c, currentBuild: id })),
+    /** Ticks or unticks a monster on the archmonster or wanted-poster checklist. */
+    toggleChecklist: (kind: ChecklistKind, id: number) => update((c) => toggleChecklist(c, kind, id)),
     create: (c: Pick<Character, 'name' | 'level' | 'element' | 'playstyle' | 'profile'>) => {
       const created = sanitizeCharacter({ ...c, id: newCharacterId(), updatedAt: new Date().toISOString() }, newCharacterId())!;
       set({ activeId: created.id, characters: [...store.characters, created] });
