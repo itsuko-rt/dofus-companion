@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, ScanLine, Swords, Trophy } from 'lucide-react';
 import type { DofusInfo } from '../src/load.ts';
-import type { Status } from '../src/graph.ts';
+import { nodeName, type Status } from '../src/graph.ts';
 import type { Dungeon } from '../src/zones-shared.ts';
 import { dungeonsNow, nextDofus } from '../src/what-now.ts';
 import { encyHref } from '../src/encyclopedia-shared.ts';
@@ -130,7 +130,7 @@ export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[
   const questsTotal = main.reduce((s, r) => s + r.total, 0);
   const achDone = [...progress.values()].filter((p) => p.state === 'obtained').length;
   const recommended = main.filter((r) => isRecommended(r, c.level)).slice(0, 3);
-  const label = (id: string) => graph?.nodes.get(id)?.label ?? id;
+  const label = (id: string) => { const n = graph?.nodes.get(id); return n ? nodeName(n) : id; };
 
   return (
     <div className="h-full overflow-y-auto">

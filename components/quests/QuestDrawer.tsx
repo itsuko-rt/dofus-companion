@@ -10,7 +10,7 @@ import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
 import { describe } from '../../src/codes.ts';
 import { preds } from '../../src/views.ts';
-import type { GNode, Graph, Status } from '../../src/graph.ts';
+import { nodeName, type GNode, type Graph, type Status } from '../../src/graph.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Drawer, STATUS, StatusPill } from '../ui';
 import type { Mark, useCharacter } from '../useCharacter';
@@ -20,7 +20,7 @@ function plain(a: Atom, g: Graph): { text: string; link?: string } {
   const ref = reference(a);
   if (ref) {
     const n = g.nodes.get(ref.node);
-    const name = n ? `« ${n.label} »` : ref.node;
+    const name = n ? `« ${nodeName(n)} »` : ref.node;
     const what = ref.node.startsWith('ach:') ? 'le succès' : 'la quête';
     return { text: ref.negated ? `Ne pas avoir terminé ${what} ${name} (choix exclusif)` : `Terminer ${what} ${name}`, link: n?.id };
   }
@@ -29,7 +29,7 @@ function plain(a: Atom, g: Graph): { text: string; link?: string } {
     case 'PL': return { text: a.op === '>' ? `Atteindre le niveau ${v + 1}` : a.op === '<' ? `Être en dessous du niveau ${v}` : describe(a) };
     case 'Qa': {
       const n = g.nodes.get(`quest:${v}`);
-      return { text: `${a.op === '!' ? 'Ne pas avoir en cours' : 'Avoir commencé'} « ${n?.label ?? v} »`, link: n?.id };
+      return { text: `${a.op === '!' ? 'Ne pas avoir en cours' : 'Avoir commencé'} « ${n ? nodeName(n) : v} »`, link: n?.id };
     }
     case 'Ps': return { text: a.op === '=' ? `Être d'alignement ${v === 1 ? 'Bontarien' : v === 2 ? 'Brâkmarien' : 'neutre'}` : describe(a) };
     case 'Pa': return { text: a.op === '>' ? `Niveau d'alignement ${v + 1} ou plus` : `Niveau d'alignement ${v}` };
@@ -86,6 +86,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   const guide = details?.guides[0];
   const targetHrefs = new Map([...(details?.targets.monsters ?? []), ...(details?.targets.items ?? [])].map((t) => [t.name, t.href]));
   const kind = node.kind === 'quest' ? 'Quête' : node.kind === 'achievement' ? 'Succès' : 'Donjon';
+  const twin = node.start ? graph.edges.filter((e) => e.kind === 'excludes' && e.to === node.id).map((e) => graph.nodes.get(e.from)).find((t) => t?.start && t.label === node.label) : undefined;
 
   const row = (n: GNode) => {
     const s = STATUS[status(n.id)];
@@ -93,7 +94,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
     return (
       <button key={n.id} onClick={() => onSelect(n.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2">
         <Icon size={14} className={s.text} aria-label={s.label} />
-        <span className="min-w-0 flex-1 truncate">{n.label}</span>
+        <span className="min-w-0 flex-1 truncate">{nodeName(n)}</span>
         {n.level ? <span className="text-xs text-muted">niv. {n.level}</span> : null}
       </button>
     );
@@ -103,7 +104,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
     <Drawer open onClose={onClose} title={
       <>
         <p className="text-xs uppercase tracking-wide text-muted">{kind}{region ? ` · ${region}` : ''}{node.level ? ` · niv. ${node.level}` : ''}</p>
-        <h2 className="font-display text-lg font-semibold leading-snug">{node.label}</h2>
+        <h2 className="font-display text-lg font-semibold leading-snug">{nodeName(node)}</h2>
         <div className="mt-1.5 flex flex-wrap gap-1.5"><StatusPill status={st} />
           {givesDofus && <span className="inline-flex items-center rounded-sm border border-accent/60 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Donne un Dofus</span>}
         </div>
@@ -124,6 +125,14 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
           </Button>
         )}
       </div>
+
+      {twin && (
+        <p className="mt-4 rounded-xl border border-line bg-surface-2 p-3 text-sm">
+          Cette quête existe en deux versions : celle de {node.start} et celle de{' '}
+          <button type="button" onClick={() => onSelect(twin.id)} className="underline underline-offset-2 hover:text-accent">{twin.start}</button>.
+          {' '}<b className="font-medium">Une seule des deux peut être faite</b> : commencer l’une ferme l’autre.
+        </p>
+      )}
 
       {unlocked.length > 0 && (
         <div role="status" className="mt-4 rounded-xl border border-accent/50 bg-accent/10 p-3">

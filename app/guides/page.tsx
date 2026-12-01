@@ -4,12 +4,16 @@ import { Compass, Egg, Trophy } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import { Diamond, PageHero } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
-import { latestDb, loadDofus } from '../../src/load.ts';
+import { latestDb, loadAchievementCategories, loadDofus } from '../../src/load.ts';
 
 // counted from the game data; null when the data is missing
 function dofusCount(): number | null {
   const db = latestDb();
   return db ? loadDofus(db).length : null;
+}
+function achievementCount(): number | null {
+  const db = latestDb();
+  return db ? loadAchievementCategories(db).reduce((s, c) => s + c.count, 0) : null;
 }
 
 export function generateMetadata(): Metadata {
@@ -20,10 +24,10 @@ export function generateMetadata(): Metadata {
   });
 }
 
-const guides = (n: number | null) => [
+const guides = (n: number | null, a: number | null) => [
   { href: '/guides/quetes', title: 'Guide des quêtes', text: 'Toutes les régions, leurs niveaux et leurs chaînes, puis chaque quête dans un ordre jouable avec ses prérequis.', icon: Compass, color: 'var(--color-sec-quests)' },
   { href: '/guides/dofus', title: 'Guide des Dofus', text: `${n ? `Les ${n}` : 'Les'} Dofus, leur niveau, la quête ou le succès qui les donne et toute la chaîne à terminer avant.`, icon: Egg, color: 'var(--color-accent)' },
-  { href: '/progression/succes', title: 'Suivi des succès', text: 'Les 2 777 succès par catégorie, objectif par objectif, avec récompenses.', icon: Trophy, color: 'var(--color-sec-achievements)' },
+  { href: '/progression/succes', title: 'Suivi des succès', text: `${a ? `Les ${a.toLocaleString('fr-FR')}` : 'Les'} succès par catégorie, objectif par objectif, avec récompenses.`, icon: Trophy, color: 'var(--color-sec-achievements)' },
 ];
 
 export default function Page() {
@@ -35,7 +39,7 @@ export default function Page() {
       <article className="mx-auto max-w-5xl px-4 py-6">
         <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides']]} />
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
-          {guides(dofusCount()).map((g) => {
+          {guides(dofusCount(), achievementCount()).map((g) => {
             const Icon = g.icon;
             return (
               <li key={g.href}>

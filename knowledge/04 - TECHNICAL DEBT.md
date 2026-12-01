@@ -1,6 +1,6 @@
 ---
 type: debt
-updated: 2026-11-25
+updated: 2026-12-01
 ---
 # Technical debt
 
@@ -63,6 +63,7 @@ Nothing here is new: each line points to its source. The "Fix" column comes from
   - the OCR model loads from jsDelivr.
   
   See [[Character Sync OCR]].
+- **Same-name quests:** only pairs that exclude each other (526/527 in 3.7.14.18) are told apart by their start NPC (`nodeName`, `src/graph.ts`). « Joyeux Nowel » (side content) and « Dévotion à Sadida » 772/775 (class-exclusive) keep one name ([[2026-12-01 Twin quests told apart]]).
 - **Quest conditions:** 621 of 1,984 quests have conditions the engine cannot fully interpret ([[Quests]]). After each patch, `node scripts/profile-codes.ts` shows which codes are still unknown.
 - **Character backup:** importing a file can leave more than 20 characters in the browser; the account accepts 20 (`MAX_CHARACTERS`, now in `src/character.ts`), so the extra ones fail to sync and the sync shows an error. Since 2026-12-01 (`agent/continuous`, not merged) the import message warns when the total passes 20 and says how many are in excess; the import itself is not refused (a guest has no limit).
 - **Scan history:** ~~only the last 8 entries are shown~~ **Fixed 2026-12-01** on `agent/continuous` (not merged): the card lists all of them (up to 200, `MAX_HISTORY`) on request (`components/scan/ScanView.tsx`). Entries older than the last 200 are still dropped by design.

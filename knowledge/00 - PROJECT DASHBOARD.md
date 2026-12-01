@@ -1,13 +1,15 @@
 ---
 type: dashboard
-updated: 2026-11-25
+updated: 2026-12-01
 ---
 # Atlas des Douze — project dashboard
 
 The entry point to the vault. Atlas des Douze is a free companion site for DOFUS (Unity, game version **3.7.14.18**). It tracks quests, achievements and Dofus, shows builds, professions and an encyclopaedia, and computes everything from the official game files. It is a fan site, not affiliated with Ankama. More: [[Project Overview]] · [[Vision and Goals]].
 
-> **Now (2026-11-25):** pre-launch, not deployed. Checked today: typecheck clean, 108/108 unit tests. Last E2E run (2026-11-23): 63 passed, 1 skipped by design, 0 failed.
+> **Now (2026-12-01):** pre-launch, not deployed. Checked today on `agent/continuous`: typecheck clean, 175/175 unit tests, E2E 88 passed, 1 skipped by design, 0 failed.
+> Today's agent work is on `agent/continuous` (ADR-0012, one commit per task, pushed, not merged): encyclopaedia filters and sitemaps, checklists synced with the account, title and emote names, full scan history, community links, text kept before hydration, real-data tests that fail when required, and the player-walk fixes (Almanax markup, same-name Dofus merged, suggested regions are places, twin quests told apart).
 > Work waiting on the owner:
+> - reviewing and merging `agent/continuous` and the earlier `agent/*` branches;
 > - the scanner's real-game test;
 > - merging `feature/atlas-ecosystem` → `develop` → `main`;
 > - the launch decisions.

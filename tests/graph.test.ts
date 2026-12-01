@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Graph, compileEdges, type NodeInput } from '../src/graph.ts';
+import { Graph, compileEdges, nodeName, type NodeInput } from '../src/graph.ts';
 import { parse, type Progress } from '../src/criteria.ts';
 
 const q = (id: number, criterion: string): NodeInput =>
@@ -50,4 +50,9 @@ test('bad criterion is kept as unknown, not dropped', () => {
   const g = new Graph([q(1, 'Qf=1&Qf=2|Qf=3')]);
   assert.equal(g.errors.length, 1);
   assert.equal(g.status('quest:1', prog(200)), 'unknown');
+});
+
+test('nodeName tells twin quests apart by their start NPC, and leaves other names alone', () => {
+  assert.equal(nodeName({ label: 'Laisse pas trainer tes fils', start: 'Jean-Sol Patre' }), 'Laisse pas trainer tes fils (Jean-Sol Patre)');
+  assert.equal(nodeName({ label: 'Joyeux Nowel' }), 'Joyeux Nowel');
 });

@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-01 Twin quests told apart]]
 - [[2026-12-01 Suggested regions are places]]
 - [[2026-12-01 Same-name Dofus merged]]
 - [[2026-12-01 Player walk and game markup]]

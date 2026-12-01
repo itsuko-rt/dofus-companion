@@ -1,6 +1,6 @@
 ---
 type: status
-updated: 2026-11-25
+updated: 2026-12-01
 ---
 # Development status
 
@@ -12,8 +12,8 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | Check | Result | When |
 |---|---|---|
 | `npm run typecheck` | clean | 2026-12-01 |
-| `npm test` | 168/168 (on `agent/continuous`) | 2026-12-01 |
-| E2E (Playwright, desktop and mobile) | 84 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
+| `npm test` | 175/175 (on `agent/continuous`) | 2026-12-01 |
+| E2E (Playwright, desktop and mobile) | 88 passed, 1 skipped by design, 0 failed (same branch) | 2026-12-01 |
 | Production build | OK | 2026-12-01 |
 
 ## Branches
@@ -23,10 +23,16 @@ A snapshot of where the project stands, checked against the code. Replace this s
 | `develop` | +24 commits: game data foundation, all 19 classes, level page, Almanax, profession calculator, PR #2 fixes, Succès redesign | Not merged into `main` (PR #2) |
 | `feature/atlas-ecosystem` | +5 on `develop`: encyclopaedia, atelier, drop odds, companion window, scanner that saves | Pushed; whether its PR is open was not checked (no `gh` here) |
 | **docs/vault-cleanup** | This reorganisation of the vault, from `feature/atlas-ecosystem` | Local, 2026-11-25 |
+| `agent/continuous` | The autonomous agent's runs since ADR-0012, one commit per task; latest: twin quests told apart ([[2026-12-01 Twin quests told apart]]) | Pushed, not merged |
 | **docs/system-documentation** | One note on the owner's wider tool ecosystem, out of this project's scope | Not merged, on purpose ([[06 - CLEANUP REPORT]]) |
 
 ## Completed (implemented and tested)
 The modules are listed in [[00 - PROJECT DASHBOARD#What is built (implemented and tested)]]. Each one has unit tests, E2E tests, or both. The session that built it is in [[Session Summaries]].
+
+## Done today on `agent/continuous` (built and tested, not merged)
+- Player walk ([[2026-12-01 Player walk and game markup]]): Almanax and objective texts without raw `{{…}}`; same-name Dofus merged (31 cards); « Régions conseillées » only suggests places; twin quests 526/527 named by their start NPC, with « une seule des deux ».
+- Counts read from the data: Dofus (31) and achievements (2 777) on `/guides`, `/progression/dofus`, `/progression/succes`.
+- Earlier runs: see [[Session Summaries]] (2026-12-01 notes).
 
 ## In progress
 - **Scanner on the real game:** built and tested on synthetic game-like images only. Waiting for the owner to try it on a real « Terminées » list and an obtained-achievements list ([[2026-11-23 Scanner that saves quests and achievements]]).

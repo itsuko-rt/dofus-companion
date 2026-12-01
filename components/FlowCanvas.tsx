@@ -6,7 +6,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { ArrowUpRight, ChevronDown, ChevronRight, Egg, Timer } from 'lucide-react';
-import type { GEdge, Graph, Status } from '../src/graph.ts';
+import { nodeName, type GEdge, type Graph, type Status } from '../src/graph.ts';
 import { CHAIN_HEADER, packLayout } from '../src/layout.ts';
 import { connected } from '../src/views.ts';
 import { STATUS } from './ui';
@@ -136,7 +136,7 @@ export default function FlowCanvas(p: Props) {
         id: `chain:${c.id}`, type: 'chain', position: { x: c.x, y: c.y }, width: c.w, height: c.h,
         draggable: false, selectable: false, focusable: false, zIndex: 0,
         data: {
-          title: c.id === 'singles' ? `Quêtes indépendantes (${quests.length})` : `${first?.label ?? 'Chaîne'}${first?.level ? ` · niv. ${first.level}` : ''}`,
+          title: c.id === 'singles' ? `Quêtes indépendantes (${quests.length})` : `${first ? nodeName(first) : 'Chaîne'}${first?.level ? ` · niv. ${first.level}` : ''}`,
           done: quests.filter((n) => status(n) === 'done').length, total: quests.length, collapsed: c.collapsed,
           onToggle: () => onToggleChain?.(c.id), dim: !!lit && !c.nodes.some((n) => lit.has(n)),
         },
@@ -147,9 +147,9 @@ export default function FlowCanvas(p: Props) {
       const st = status(id);
       return {
         id, type: n.kind === 'gate' ? 'gate' : 'quest', position, ...(n.kind === 'gate' ? { width: GATE, height: GATE } : { width: W, height: H }),
-        draggable: false, zIndex: 1, ariaLabel: n.label,
+        draggable: false, zIndex: 1, ariaLabel: nodeName(n),
         data: {
-          label: n.label, level: n.level, status: st, kind: n.kind, active: st !== 'done' && isActive(id), selected: id === selected,
+          label: nodeName(n), level: n.level, status: st, kind: n.kind, active: st !== 'done' && isActive(id), selected: id === selected,
           dim: lit ? !lit.has(id) : !!dim?.(id), external: external?.(id) ?? null, dofus: dofus?.(id) ?? false,
         },
       };

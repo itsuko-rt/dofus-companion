@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dataSkip } from './game-data.ts';
-import { latestDb, loadGraph } from '../src/load.ts';
+import { latestDb, loadGraph, loadGraphData } from '../src/load.ts';
 import type { Progress } from '../src/criteria.ts';
 
 const db = latestDb();
@@ -284,4 +284,12 @@ test('real data: objectives name their monster, zone or dungeon; Dofus carry the
   const slug = dofusSlugs(c.dofus).get(694);
   assert.deepEqual(pourpre.dofus, [{ name: 'Dofus Pourpre', slug }]);
   assert.ok(slug);
+});
+
+test('real data: only same-name quests that exclude each other carry their start NPC (526/527)', { skip }, () => {
+  const twins = loadGraphData(db!).nodes.filter((n) => n.start).map((n) => [n.id, n.label, n.start]);
+  assert.deepEqual(twins, [
+    ['quest:526', 'Laisse pas trainer tes fils', 'Jean-Sol Patre'],
+    ['quest:527', 'Laisse pas trainer tes fils', 'Marcelle Rouste'],
+  ]);
 });

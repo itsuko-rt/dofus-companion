@@ -1,7 +1,7 @@
 // Data for the public reference pages (/guides/…): everything comes from the imported game files,
 // computed at build time. No text is invented: sentences are templates around real figures.
 import { DatabaseSync } from 'node:sqlite';
-import { Graph } from './graph.ts';
+import { Graph, nodeName } from './graph.ts';
 import { dofusSlugs, latestDb, loadDofus, loadGraphData, type DofusInfo, type GraphData } from './load.ts';
 export { dofusSlugs };
 import { groupOf, regionLayout, regionSlugMap, REGION_GROUPS, type RegionGroup } from './regions.ts';
@@ -86,8 +86,8 @@ export function regionQuests(c: Ctx, regionId: number): QuestEntry[] {
     const n = c.graph.nodes.get(id)!;
     const req = preds(c.graph, id).filter((e) => e.kind !== 'excludes')
       .flatMap((e) => (e.from.startsWith('gate:') ? preds(c.graph, e.from).map((x) => x.from) : [e.from]))
-      .map((rid) => c.graph.nodes.get(rid)).filter((x) => x && x.kind !== 'gate').map((x) => ({ id: x!.id, name: x!.label }));
-    return { id: n.refId, name: n.label, level: n.level ?? null, requires: req, guide: c.guides.get(n.refId) ?? null, dofus: dofusQuests.has(id) };
+      .map((rid) => c.graph.nodes.get(rid)).filter((x) => x && x.kind !== 'gate').map((x) => ({ id: x!.id, name: nodeName(x!) }));
+    return { id: n.refId, name: nodeName(n), level: n.level ?? null, requires: req, guide: c.guides.get(n.refId) ?? null, dofus: dofusQuests.has(id) };
   });
 }
 
@@ -99,7 +99,7 @@ export function dofusChain(c: Ctx, d: DofusInfo): { source: string; steps: { id:
     const ids = [...prerequisitesToComplete(c.graph, s, new Set()), s];
     const steps = ids.map((id) => c.graph.nodes.get(id)!).filter(Boolean)
       .sort((a, b) => (a.level ?? 0) - (b.level ?? 0))
-      .map((n) => ({ id: n.id, name: n.label, level: n.level ?? null, category: n.kind === 'quest' ? cat.get(n.category ?? -1) ?? null : 'Succès' }));
+      .map((n) => ({ id: n.id, name: nodeName(n), level: n.level ?? null, category: n.kind === 'quest' ? cat.get(n.category ?? -1) ?? null : 'Succès' }));
     return { source: s, steps };
   });
 }

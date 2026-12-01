@@ -1,6 +1,6 @@
 ---
 type: roadmap
-updated: 2026-11-25
+updated: 2026-12-01
 ---
 # Project roadmap
 
@@ -55,6 +55,9 @@ It merges four notes, now archived with their full text: [[Product Roadmap]] (th
 | Full scan history (only the last 8 were shown) | **built and tested** 2026-12-01 on `agent/continuous` (not merged): « Afficher tout l’historique » in the same card instead of a separate page, every entry (up to 200) undoable, [[2026-12-01 Full change history]] | `components/scan/ScanView.tsx` |
 | Encyclopaedia: sitemaps for about 27,700 item, monster and set sheets | **built and tested** 2026-12-01 on `agent/continuous` (not merged): one sitemap per kind listed in robots.txt, sampled E2E crawl. Not submitted to search engines (needs hosting) | [[Ecosystem Architecture]], [[2026-12-01 Encyclopaedia sitemaps]] |
 | Encyclopaedia filters (items by type and level, monsters by race and level) | built and tested on `agent/continuous` (2026-12-01, `/encyclopedie/objets` and `/encyclopedie/monstres`, not merged; each monster sheet links « Tous les monstres de race … » to that filtered list, [[2026-12-01 Monster race link]]). The other half, equipment cards linked to the sheets (item, set, recipe ingredients), is built and tested on `agent/2026-12-01-equipment-sheet-links` (not merged) | same, [[2026-12-01 Equipment cards link to the sheets]] |
+| Player-walk fixes: Almanax markup, same-name Dofus, suggested regions, twin quests, counts from the data | **built and tested** 2026-12-01 on `agent/continuous` (not merged) | [[2026-12-01 Player walk and game markup]], [[2026-12-01 Twin quests told apart]] |
+| `/builds`: builds the character can wear ranked before higher-level ones | planned (walk finding 4) | [[2026-12-01 Player walk and game markup]] |
+| Quest page loads in two steps: measure on a slow profile | idea (walk finding 5, not measured) | same |
 | More companion guides (region quests, dungeon achievements, atelier checklist) | planned | same |
 | Archmonster and wanted-poster checklists | archmonsters built and tested on `agent/2026-12-01-archmonster-checklist` (not merged), [[2026-12-01 Archmonster checklist]]; wanted posters built and tested on `agent/2026-12-01-wanted-poster-checklist` (not merged), [[2026-12-01 Wanted-poster checklist]]; ticks synced with the account on `agent/continuous` (not merged), [[ADR-0013 Checklists are stored on the character]] | same |
 | Backup and export of a character to a file | **built** 2026-11-19 (found 2026-12-01: « Sauvegarde » on the Personnages page, Exporter / Importer of all characters as JSON, `exportBackup` / `importBackup` in `components/useCharacter.ts`). No automated test | same |

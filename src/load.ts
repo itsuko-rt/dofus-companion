@@ -59,6 +59,14 @@ export function loadGraphData(path: string): GraphData {
       LEFT JOIN achievement a ON n.kind = 'achievement' AND a.id = n.ref_id
       LEFT JOIN dungeon d ON n.kind = 'dungeon' AND d.id = n.ref_id
       WHERE n.kind != 'gate'`).all());
+    // Twin quests: same name, each excludes the other (e.g. 526/527); their start NPC tells them apart.
+    const twins = db.prepare(`
+      SELECT e.to_node AS id, s.npc_name AS npc FROM edge e
+      JOIN node a ON a.id = e.to_node JOIN node b ON b.id = e.from_node
+      JOIN quest_start s ON a.kind = 'quest' AND s.quest_id = a.ref_id
+      WHERE e.kind = 'excludes' AND a.label = b.label AND s.npc_name IS NOT NULL`).all() as { id: string; npc: string }[];
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    for (const t of twins) { const n = byId.get(t.id); if (n) n.start = t.npc; }
     const extraEdges = plain<GEdge>(db.prepare(
       "SELECT from_node AS \"from\", to_node AS \"to\", kind FROM edge WHERE kind = 'in_dungeon'",
     ).all());

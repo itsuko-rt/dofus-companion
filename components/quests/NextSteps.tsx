@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { ArrowRight, KeyRound, Play } from 'lucide-react';
-import type { GNode, Graph, Status } from '../../src/graph.ts';
+import { nodeName, type GNode, type Graph, type Status } from '../../src/graph.ts';
 import type { Progress } from '../../src/criteria.ts';
 import { nextSteps } from '../../src/regions.ts';
 import { EmptyState } from '../ui';
@@ -30,7 +30,7 @@ export default function NextSteps({ graph, status, progress, categoryName, limit
               <li key={node.id}>
                 <Link href={questHref(node)} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-2">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-text">{node.label}</span>
+                    <span className="block truncate text-sm text-text">{nodeName(node)}</span>
                     <span className="block text-xs text-muted">{where(node)}</span>
                   </span>
                   <ArrowRight size={14} className="text-faint group-hover:text-accent" />
@@ -47,8 +47,8 @@ export default function NextSteps({ graph, status, progress, categoryName, limit
             {soon.map(({ node, missing }) => (
               <li key={node.id}>
                 <Link href={questHref(missing!.via)} className="block rounded-lg px-2 py-1.5 text-sm hover:bg-surface-2">
-                  Terminez <b className="font-medium text-text">« {missing!.via.label} »</b>
-                  <span className="text-muted"> pour débloquer « {node.label} »</span>
+                  Terminez <b className="font-medium text-text">« {nodeName(missing!.via)} »</b>
+                  <span className="text-muted"> pour débloquer « {nodeName(node)} »</span>
                 </Link>
               </li>
             ))}

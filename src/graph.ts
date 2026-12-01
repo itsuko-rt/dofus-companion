@@ -14,10 +14,14 @@ export interface NodeInput {
   points?: number | null;   // achievement points (Oa)
   level?: number | null;    // displayed level: quest levelMin, achievement level, dungeon optimal level
   category?: number | null; // quest category (≈ region) or achievement category
+  start?: string;           // start NPC, only on a quest whose same-name twin excludes it (only one of the two can be done)
 }
 export interface GNode extends NodeInput { crit: Crit }
 export interface GEdge { from: string; to: string; kind: EdgeKind }
 export type Status = 'done' | 'available' | 'locked' | 'unknown';
+
+/** The name to show: twin quests (same name, mutually exclusive) are told apart by their start NPC. */
+export const nodeName = (n: Pick<NodeInput, 'label' | 'start'>) => n.start ? `${n.label} (${n.start})` : n.label;
 
 const refs = (c: Crit) => atoms(c).map(reference).filter((r) => r !== null);
 

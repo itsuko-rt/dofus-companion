@@ -7,7 +7,7 @@ import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import { REGION_GROUPS, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionSummary } from '../../src/regions.ts';
 import { focusView, preds, prerequisitesToComplete } from '../../src/views.ts';
-import type { Status } from '../../src/graph.ts';
+import { nodeName, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import FlowCanvas from '../FlowCanvas';
@@ -184,7 +184,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
   };
   const mark = (id: string, m: Mark | 'with-prerequisites') => {
     const before = { done: [...ch.character.done], active: [...ch.character.active] };
-    const name = graph.nodes.get(id)?.label ?? id;
+    const nd = graph.nodes.get(id); const name = nd ? nodeName(nd) : id;
     if (m === 'with-prerequisites') {
       const ids = [...prerequisitesToComplete(graph, id, ch.progress.done), id];
       const label = `« ${name} » et ${ids.length - 1} prérequis marqués terminés`;
@@ -226,7 +226,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
                 <li key={n.id}>
                   <Link href={questHref(n)} className="flex items-center gap-1.5 rounded px-1 py-1 text-sm hover:bg-surface-2" title={s.label}>
                     <Icon size={13} className={`shrink-0 ${s.text}`} aria-label={s.label} />
-                    <span className="min-w-0 flex-1 truncate text-text">{n.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-text">{nodeName(n)}</span>
                     <span className="shrink-0 text-[10.5px] text-faint">niv. {n.level}</span>
                   </Link>
                 </li>
@@ -273,7 +273,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
             <MapIcon size={15} /> Régions
           </button>
           <div className="min-w-0">
-            <h1 className="title-hero text-lg leading-tight">{focus ? `Chaîne de « ${graph.nodes.get(focus)?.label} »` : summary.name}</h1>
+            <h1 className="title-hero text-lg leading-tight">{focus ? `Chaîne de « ${nodeName(graph.nodes.get(focus)!)} »` : summary.name}</h1>
             <div className="mt-1 flex items-center gap-2">
               <ProgressBar value={summary.done} max={summary.total} className="w-28" label={`Progression de ${summary.name}`} />
               <span className="whitespace-nowrap text-xs text-muted">{summary.done}/{summary.total} · niv. {summary.levelMin}–{summary.levelMax}</span>
@@ -307,7 +307,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
                       if (n.category === region) { setFocus(null); setSelected(n.id); setCenterOn(n.id); }
                       else router.push(questHref(n));
                     }}>
-                      {n.label} <span className="text-xs text-muted">· {categoryName.get(n.category ?? -1)}{n.level ? ` · niv. ${n.level}` : ''}</span>
+                      {nodeName(n)} <span className="text-xs text-muted">· {categoryName.get(n.category ?? -1)}{n.level ? ` · niv. ${n.level}` : ''}</span>
                     </button>
                   </li>
                 ))}
@@ -363,7 +363,7 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
           )}
           {focus && (
             <div className="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 items-center gap-3 rounded-md border border-line bg-surface-2/95 px-4 py-1.5 text-sm shadow-lg">
-              <span>Tout ce qui mène à <b>« {graph.nodes.get(focus)?.label} »</b></span>
+              <span>Tout ce qui mène à <b>« {nodeName(graph.nodes.get(focus)!)} »</b></span>
               <Button variant="ghost" className="!px-2 !py-0.5" onClick={() => setFocus(null)}>Revenir à la région</Button>
             </div>
           )}
