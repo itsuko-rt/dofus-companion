@@ -4,15 +4,25 @@ import { Compass, Egg, Trophy } from 'lucide-react';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import { Diamond, PageHero } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
+import { latestDb, loadDofus } from '../../src/load.ts';
 
-export const metadata: Metadata = pageMeta({
-  title: 'Guides DOFUS', path: '/guides',
-  description: 'Guides de référence DOFUS construits à partir des fichiers du jeu : ordre des quêtes par région, prérequis, et comment obtenir chacun des 34 Dofus.',
-});
+// counted from the game data; null when the data is missing
+function dofusCount(): number | null {
+  const db = latestDb();
+  return db ? loadDofus(db).length : null;
+}
 
-const GUIDES = [
+export function generateMetadata(): Metadata {
+  const n = dofusCount();
+  return pageMeta({
+    title: 'Guides DOFUS', path: '/guides',
+    description: `Guides de référence DOFUS construits à partir des fichiers du jeu : ordre des quêtes par région, prérequis, et comment obtenir chacun des ${n ? `${n} ` : ''}Dofus.`,
+  });
+}
+
+const guides = (n: number | null) => [
   { href: '/guides/quetes', title: 'Guide des quêtes', text: 'Toutes les régions, leurs niveaux et leurs chaînes, puis chaque quête dans un ordre jouable avec ses prérequis.', icon: Compass, color: 'var(--color-sec-quests)' },
-  { href: '/guides/dofus', title: 'Guide des Dofus', text: 'Les 34 Dofus, leur niveau, la quête ou le succès qui les donne et toute la chaîne à terminer avant.', icon: Egg, color: 'var(--color-accent)' },
+  { href: '/guides/dofus', title: 'Guide des Dofus', text: `${n ? `Les ${n}` : 'Les'} Dofus, leur niveau, la quête ou le succès qui les donne et toute la chaîne à terminer avant.`, icon: Egg, color: 'var(--color-accent)' },
   { href: '/progression/succes', title: 'Suivi des succès', text: 'Les 2 777 succès par catégorie, objectif par objectif, avec récompenses.', icon: Trophy, color: 'var(--color-sec-achievements)' },
 ];
 
@@ -25,7 +35,7 @@ export default function Page() {
       <article className="mx-auto max-w-5xl px-4 py-6">
         <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides']]} />
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
-          {GUIDES.map((g) => {
+          {guides(dofusCount()).map((g) => {
             const Icon = g.icon;
             return (
               <li key={g.href}>

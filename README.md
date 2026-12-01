@@ -21,7 +21,7 @@ npm run dev          # http://localhost:3000
 | `/personnage/sorts/[classe]` | Les 44 sorts de la classe et leurs effets en français |
 | `/progression/succes` | Suivi des succès : tableau de bord, objectifs un par un (déduits des conditions officielles ou cochés), récompenses, guides, confirmation, provenance |
 | `/progression/scan` | Scan de progression : capture d'une fenêtre Dofus, OCR dans le navigateur, vérification puis enregistrement, historique avec annulation |
-| `/progression/dofus` | Les 34 Dofus et la quête ou le succès qui les donne |
+| `/progression/dofus` | Les Dofus (comptés depuis les données du jeu) et la quête ou le succès qui les donne |
 | `/equipement` | Encyclopédie des objets équipables |
 | `/guides`, `/guides/quetes/[région]`, `/guides/dofus/[dofus]` | Guides publics générés au build depuis les données du jeu (ordre des quêtes, chaîne de chaque Dofus) |
 | `/confidentialite` · `/mentions-legales` · `/a-propos` | Pages légales et présentation |

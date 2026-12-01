@@ -9,7 +9,7 @@ Légende : ✅ testé pour de vrai · ⚠️ limite connue · ⛔ bloqué (deman
 |---|---|---|
 | Quêtes | Carte par régions, chaînes, fiche avec conditions | + description, PNJ et zone de départ, objectifs, récompenses, **tutoriel DPLN**, quêtes débloquées après validation, badge Dofus ✅ |
 | Succès | Utilisés seulement comme conditions | **Page dédiée** : catégories, recherche, points, cases « obtenu » ✅ |
-| Dofus | — | **Page dédiée** : 34 Dofus, quête ou succès source, statut ✅ |
+| Dofus | — | **Page dédiée** : les Dofus (31 noms en 3.7.14.18), quête ou succès source, statut ✅ |
 | Équipement | — | **Encyclopédie** : recherche, type, « portable à mon niveau », effets officiels ✅ |
 | Builds | 20 builds Fashionista, filtre élément | **40 Crâ / 38 Pandawa** (22 / 19 à jour 3.7 au lieu de 2 / 1), tris, emplacements, sorts conseillés, **enregistrement dans le personnage**, build actuel ✅ |
 | Personnages | Plusieurs personnages locaux | + notes, builds enregistrés, bilan ; **synchronisés avec le compte** ✅ |
