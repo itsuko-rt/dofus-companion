@@ -55,6 +55,8 @@ function Stat({ label, value, tone }: { label: string; value: number | string; t
 // the « En cours » box shows this many quests before « Voir les N autres »: with more, the region list (the sidebar's
 // job, the « Régions » sheet on a phone) started below the first screen. Never folds a single quest behind the button.
 const ACTIVE_SHOWN = 5;
+// regions named in the profile box; the others keep only their row's dot
+const RECOMMENDED_SHOWN = 3;
 
 // An outline row (static HTML, before the graph) has no counts yet: names, links and level ranges only.
 function RegionRow({ r, current, recommended, active = 0 }: { r: RegionSummary | RegionOutline; current: boolean; recommended: boolean; active?: number }) {
@@ -66,7 +68,7 @@ function RegionRow({ r, current, recommended, active = 0 }: { r: RegionSummary |
       <span className="flex items-center gap-2 text-sm">
         <span className="min-w-0 flex-1 truncate">{r.name}</span>
         {active > 0 && <span className="shrink-0 text-[11px] tabular-nums text-info" title={activeLabel}><span aria-hidden>● {active}</span><span className="sr-only">, {activeLabel}</span></span>}
-        {recommended && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" title="Conseillée pour votre niveau" />}
+        {recommended && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" title="Conseillée pour votre niveau"><span className="sr-only">, conseillée pour votre niveau</span></span>}
         {counts && <span className="shrink-0 text-[11px] tabular-nums text-faint">{counts.done}/{counts.total}</span>}
       </span>
       <span className="mt-1 flex items-center gap-2">
@@ -106,6 +108,8 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   // Without a region in the URL: the first region recommended for the character's level.
   const region = regionParam ?? (regions.find((r) => isRecommended(r, level)) ?? regions.find((r) => r.group === 'regions') ?? regions.find((r) => !r.side))?.id;
   const summary = regions.find((r) => r.id === region);
+  // named at the top of the list: on a phone, the rows' dots alone were easy to miss
+  const recommended = regions.filter((r) => isRecommended(r, level));
   const layout = useMemo(() => (graph && region != null ? regionLayout(graph, region) : null), [graph, region]);
 
   const isActive = useCallback((id: string) => ch.progress.active.has(id), [ch.progress]);
@@ -300,6 +304,16 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
           </label>
         ) : <p className="text-sm text-muted">Progression non enregistrée dans un profil.</p>}
         <Link href="/personnage" className="mt-1.5 block text-xs text-brand hover:underline">{ch.characters.length ? 'Gérer les profils et sauvegardes' : 'Créer un personnage'}</Link>
+        {recommended.length > 0 && (
+          <p data-testid="recommended-regions" className="mt-1.5 text-xs text-muted">
+            <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" aria-hidden />
+            Conseillée{recommended.length > 1 ? 's' : ''} au niv. {level} :{' '}
+            {recommended.slice(0, RECOMMENDED_SHOWN).map((r, i) => (
+              <span key={r.id}>{i > 0 && ', '}<Link href={regionPath(r.id)} className="text-text hover:underline">{r.name}</Link></span>
+            ))}
+            {recommended.length > RECOMMENDED_SHOWN && ` et ${recommended.length - RECOMMENDED_SHOWN} autre${recommended.length - RECOMMENDED_SHOWN > 1 ? 's' : ''} (●)`}
+          </p>
+        )}
       </div>
       {myActiveQuests.length > 0 && (
         <section aria-label="Mes quêtes en cours" className="rounded-lg border border-line p-2.5">

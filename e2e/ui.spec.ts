@@ -342,6 +342,10 @@ test('quest tracker: the « En cours » list opens each quest marked in progress
   let list = await openList();
   await expect(list).toContainText('En cours · 2', { timeout: 20_000 });
   await expect(page.getByRole('link', { name: /^Astrub.*1 quête en cours/ })).toBeVisible(); // the region row counts it
+  // the profile box names the regions recommended for level 70, as links (the rows only carry a dot)
+  const rec = page.locator('[data-testid="recommended-regions"]:visible'); // on a phone the hidden desktop sidebar holds a copy
+  await expect(rec).toContainText(/Conseillées? au niv\. 70 :/);
+  await expect(rec.getByRole('link').first()).toHaveAttribute('href', /^\/progression\/quetes\//);
   await list.getByRole('button', { name: /Les principes d'Archie m'aident/ }).click(); // Astrub: the drawer opens in place
   await expect(page.getByRole('heading', { name: "Les principes d'Archie m'aident" })).toBeVisible();
   await expect(page).toHaveURL(/\/progression\/quetes\/astrub/);
