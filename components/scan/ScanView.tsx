@@ -5,12 +5,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ClipboardPaste, ImagePlus, Loader2, MonitorUp, RotateCcw, ScanLine, ShieldCheck, Square, X, Zap } from 'lucide-react';
 import { buildCatalog, isCertain, isLikely, matchLines, type Match } from '../../src/recognize.ts';
 import { prerequisitesToComplete } from '../../src/views.ts';
-import { CHANGE_SOURCES } from '../../src/character.ts';
+import { CHANGE_SOURCES, MAX_HISTORY } from '../../src/character.ts';
 import { useGame } from '../quests/useGame';
 import { Button, Card, PageHero, SECTION, SectionTitle } from '../ui';
 import { readLines, startShare, validRegion, type Region, type ShareSession } from './ocr';
 import FramePicker from './FramePicker';
 
+const HISTORY_PREVIEW = 8;
 const MAX_PIXELS = 40e6;
 const MAX_BYTES = 25 * 1024 * 1024;
 /** Decodes a picked or pasted file in the browser; nothing is uploaded. */
@@ -44,6 +45,7 @@ export default function ScanView() {
   const [autoSave, setAutoSave] = useState(true);
   useEffect(() => { try { setAutoSave(localStorage.getItem(AUTO_SAVE_KEY) !== '0'); } catch { /* storage blocked */ } }, []);
   const [autoSaved, setAutoSaved] = useState<string[]>([]);
+  const [allHistory, setAllHistory] = useState(false);
   const [share, setShare] = useState<ShareSession | null>(null);
   const [autoRead, setAutoRead] = useState(false);
   const [reads, setReads] = useState(0);
@@ -170,7 +172,8 @@ export default function ScanView() {
     setSaved(`${ids.length + extra.length} élément(s) enregistré(s) pour ${ch.character.name}.`);
     setMatches([]); setPicked(new Set()); setDeduced(new Set()); setShots([]);
   };
-  const history = [...ch.character.history].map((h, i) => ({ h, i })).reverse().slice(0, 8);
+  const history = [...ch.character.history].map((h, i) => ({ h, i })).reverse();
+  const shownHistory = allHistory ? history : history.slice(0, HISTORY_PREVIEW);
 
   return (
     <div className="h-full overflow-y-auto">
@@ -325,10 +328,10 @@ export default function ScanView() {
         {saved && <p role="status" className="rounded-lg border border-done/50 bg-done/10 px-3 py-2 text-sm">{saved}</p>}
 
         <Card>
-          <SectionTitle hint="Les 8 dernières">Historique des modifications</SectionTitle>
+          <SectionTitle hint={history.length > HISTORY_PREVIEW && !allHistory ? `Les ${HISTORY_PREVIEW} dernières sur ${history.length}` : `${history.length} modification(s), les plus récentes en haut`}>Historique des modifications</SectionTitle>
           {history.length === 0 ? <p className="text-sm text-muted">Aucune modification enregistrée pour ce personnage.</p> : (
             <ul className="flex flex-col gap-1 text-sm">
-              {history.map(({ h, i }) => (
+              {shownHistory.map(({ h, i }) => (
                 <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md px-1.5 py-1 hover:bg-surface-2">
                   <span className="text-xs text-faint">{new Date(h.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</span>
                   <span className="min-w-0 flex-1 truncate">{h.label || `${h.added.length} ajout(s), ${h.removed.length} retrait(s)`}</span>
@@ -338,6 +341,12 @@ export default function ScanView() {
               ))}
             </ul>
           )}
+          {history.length > HISTORY_PREVIEW && (
+            <button className="mt-2 text-xs text-brand hover:underline" aria-expanded={allHistory} onClick={() => setAllHistory(!allHistory)}>
+              {allHistory ? `Afficher les ${HISTORY_PREVIEW} dernières seulement` : `Afficher tout l’historique (${history.length})`}
+            </button>
+          )}
+          <p className="mt-2 text-xs text-faint">Le personnage garde ses {MAX_HISTORY} dernières modifications.</p>
         </Card>
       </div>
     </div>

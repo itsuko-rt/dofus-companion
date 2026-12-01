@@ -2,7 +2,7 @@
 // (dark panel, beige text, tabs, a region header, level column, icons), uploaded as the player would.
 // They are synthetic: accuracy on real DOFUS screenshots is checked separately (docs/RAPPORT_SUCCES_SCAN.md).
 import { expect, test, type Page } from '@playwright/test';
-import { collectErrors, expectNoErrors, localStore, seedLocal } from './helpers';
+import { character, collectErrors, expectNoErrors, localStore, seedLocal, STORE } from './helpers';
 
 const QUESTS: [string, string][] = [
   ['quest:18', "Wogew l'hewmite"], ['quest:434', 'Apprentissage : Disciple de Jiva'], ['quest:849', 'Glugubrr est un vilain grincheux'],
@@ -92,6 +92,28 @@ test.describe('scanner', () => {
     await page.getByRole('button', { name: 'Enregistrer la sélection' }).click();
     await expect.poll(async () => (await localStore(page)).characters[0].done.filter((d) => d.startsWith('quest:')).length).toBeGreaterThanOrEqual(3);
   });
+});
+
+test('the change history shows the last 8, and all of it on request, each entry still undoable', async ({ page }) => {
+  // 12 manual changes, the oldest first: « Changement 1 » marked quest:1 done, and so on
+  const history = Array.from({ length: 12 }, (_, i) => ({ at: new Date(Date.UTC(2026, 10, 1 + i)).toISOString(), source: 'manual', added: [`quest:${i + 1}`], removed: [], label: `Changement ${i + 1}` }));
+  await page.addInitScript(([key, c]) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] }));
+  }, [STORE, character('chist', 'Testeur', { done: history.map((h) => h.added[0]), history })] as const);
+  const errors = collectErrors(page);
+  await page.goto('/progression/scan');
+  const card = page.locator('div.rounded-md.border').filter({ has: page.getByRole('heading', { name: 'Historique des modifications' }) }).last();
+  await expect(card.getByText('Les 8 dernières sur 12')).toBeVisible();
+  await expect(card.getByText('Changement 12', { exact: true })).toBeVisible();
+  await expect(card.getByText('Changement 4', { exact: true })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Afficher tout l’historique (12)' }).click();
+  await expect(card.getByText('Changement 1', { exact: true })).toBeVisible();
+  // undoing the oldest entry removes its quest only
+  await card.getByRole('listitem').filter({ has: page.getByText('Changement 1', { exact: true }) }).getByRole('button', { name: 'Annuler' }).click();
+  await expect.poll(async () => (await localStore(page)).characters[0].done.sort()).toEqual(history.slice(1).map((h) => h.added[0]).sort());
+  await card.getByRole('button', { name: 'Afficher les 8 dernières seulement' }).click();
+  await expect(card.getByText('Changement 1', { exact: true })).toHaveCount(0);
+  expectNoErrors(errors);
 });
 
 test('sharing the game window: frame the list, read it, then read as it scrolls; the moving scene is ignored', async ({ page }) => {

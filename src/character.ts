@@ -84,7 +84,7 @@ export interface HistoryEntry { at: string; source: ChangeSource; added: string[
 
 const MAX_IDS = 20_000;
 const MAX_BUILDS = 50;
-const MAX_HISTORY = 200;
+export const MAX_HISTORY = 200;
 const ID_RE = /^[a-z][a-z0-9]{1,40}$/;
 export const NODE_RE = /^(quest|ach|dungeon|obj):\d{1,9}$/;
 export const EVENT_ID_RE = /^[a-z0-9]{10,40}$/;
