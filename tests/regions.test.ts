@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Graph, type NodeInput } from '../src/graph.ts';
-import { regionSummaries, regionLayout, nextSteps, isRecommended } from '../src/regions.ts';
+import { regionSummaries, regionLayout, nextSteps, isRecommended, regionOutline } from '../src/regions.ts';
 import type { Progress } from '../src/criteria.ts';
 
 const q = (id: number, criterion: string, category: number, level: number): NodeInput =>
@@ -22,6 +22,15 @@ test('regions sorted by median level, side content last, with progress', () => {
   assert.deepEqual([r[0].total, r[0].done, r[0].levelMin, r[0].levelMax], [6, 1, 2, 8]);
   assert.ok(isRecommended(r[0], 5));
   assert.ok(!isRecommended(r[2], 5)); // Almanax is never "recommended"
+});
+
+test('region outline: same order and groups as the summaries, slugs over all categories, no counts', () => {
+  const withEmpty = [...cats, { id: 5, name: 'Incarnam' }]; // no quest: not listed, but its slug is still reserved
+  const o = regionOutline(g, [{ id: 5, name: 'Incarnam' }, ...cats]);
+  assert.deepEqual(o.map((x) => [x.name, x.group, x.slug]), [['Incarnam', 'regions', 'incarnam-1'], ['Astrub', 'special', 'astrub'] /* id 2 is Temples in the game */, ['Almanax', 'side', 'almanax']]);
+  assert.deepEqual([o[0].levelMin, o[0].levelMax], [2, 8]);
+  assert.ok(!('done' in o[0]));
+  assert.equal(regionOutline(g, withEmpty)[0].slug, 'incarnam');
 });
 
 test('a questline category (Krosmoz, alignment) is never a recommended region, a divine dimension can be', () => {

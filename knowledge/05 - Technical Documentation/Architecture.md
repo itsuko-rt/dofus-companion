@@ -75,6 +75,15 @@ The quest pages are static HTML; the map needs the static `/api/graph` (871 KB d
 
 The graph download used to start only after hydration. `useGame` now renders `<link rel="preload" href="/api/graph" as="fetch" crossorigin>` into the static HTML, so it starts with the JS (one request, reused by `fetchGraph`, no console warning). What remains on the throttled profile is shared bandwidth (422 KB in all) and about 1.4 s of script at 4x CPU. A per-region payload is the next lever if this matters ([[2026-12-01 Quest page first load]]).
 
+**Region list in the static HTML (2026-12-01, run 38).** The server pages pass `loadRegionOutline` (`src/load.ts`, memoised per build; `regionOutline` in `src/regions.ts`) to `QuestTracker`: region names, groups, level ranges and readable slugs, without counts (they need the character). While the graph downloads, the tracker renders that list as working links next to « Chargement des quêtes… » (on phones, behind the « Régions » button). Same method, medians of 3, hub / Astrub:
+
+| Profile | Region list in the DOM, before → after | Map shown, before → after | HTML transferred |
+|---|---|---|---|
+| Unthrottled | 299 / 299 → 120 / 110 ms | 320 / 316 → 328 / 325 ms | 6.2 → 9.0 KB |
+| Fast 3G + 4x CPU | 5,328 / 5,461 → 717 / 712 ms | 5,494 / 5,608 → 5,369 / 5,407 ms | 6.2 → 9.0 KB |
+
+The list is in the DOM at 0.7 s and painted with the rest of the page at first paint (about 1.8 s throttled, unchanged). The map's time is unchanged within noise. A per-region graph would not shrink much as built: the region list's counts and the header's totals need every quest's status, hence the whole graph ([[2026-12-01 Quest region list before the graph]]).
+
 ## Where state lives
 - **No account:** everything in the browser (`localStorage` key `dofus-companion:characters:v2`).
 - **With an account:** characters are synced to `data/app.sqlite` through `/api/characters`. A newer copy from another device wins (409).

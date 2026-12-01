@@ -80,8 +80,17 @@ export function regionSummaries(
   }).sort((a, b) => Number(a.side) - Number(b.side) || a.levelMedian - b.levelMedian || a.name.localeCompare(b.name));
 }
 
+/** The region list without a character (no counts, no class): rendered into the static quest pages so the list
+ *  is usable while the browser downloads the game graph. Same order and groups as regionSummaries. */
+export type RegionOutline = Pick<RegionSummary, 'id' | 'name' | 'group' | 'levelMin' | 'levelMax'> & { slug: string };
+export function regionOutline(g: Graph, categories: { id: number; name: string }[]): RegionOutline[] {
+  const slugs = regionSlugMap(categories); // over all categories, as the site's URLs
+  return regionSummaries(g, categories, () => 'unknown')
+    .map(({ id, name, group, levelMin, levelMax }) => ({ id, name, group, levelMin, levelMax, slug: slugs.get(id)! }));
+}
+
 /**
- * "Recommended for you": a place (a region or a divine dimension, not a questline such as Krosmoz or
+ * "Recommended for you":a place (a region or a divine dimension, not a questline such as Krosmoz or
  * an alignment) whose level range covers the character and where something is doable.
  */
 export const isRecommended = (r: RegionSummary, level: number) =>

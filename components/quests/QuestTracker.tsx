@@ -2,10 +2,10 @@
 // The quest tracker: region list on the left, filters and progress on top, the region's quest chains as a graph.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
-import { REGION_GROUPS, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionSummary } from '../../src/regions.ts';
+import { REGION_GROUPS, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
 import { focusView, preds, prerequisitesToComplete } from '../../src/views.ts';
 import { nodeName, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
@@ -15,7 +15,7 @@ import { Button, ProgressBar, STATUS } from '../ui';
 import { LevelInput } from '../LevelInput';
 import type { Mark } from '../useCharacter';
 import QuestDrawer from './QuestDrawer';
-import { questHref, regionPath } from './NextSteps';
+import { questHref, regionPath, setRegionSlugs } from './NextSteps';
 import { useGame } from './useGame';
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -52,25 +52,29 @@ function Stat({ label, value, tone }: { label: string; value: number | string; t
   );
 }
 
-function RegionRow({ r, current, recommended }: { r: RegionSummary; current: boolean; recommended: boolean }) {
+// An outline row (static HTML, before the graph) has no counts yet: names, links and level ranges only.
+function RegionRow({ r, current, recommended }: { r: RegionSummary | RegionOutline; current: boolean; recommended: boolean }) {
+  const counts = 'done' in r ? r : null;
   return (
     <Link href={regionPath(r.id)} aria-current={current ? 'page' : undefined}
       className={`group block rounded-lg px-2.5 py-1.5 ${current ? 'bg-brand/15 text-text' : 'text-muted hover:bg-surface-2 hover:text-text'}`}>
       <span className="flex items-center gap-2 text-sm">
         <span className="min-w-0 flex-1 truncate">{r.name}</span>
         {recommended && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" title="Conseillée pour votre niveau" />}
-        <span className="shrink-0 text-[11px] tabular-nums text-faint">{r.done}/{r.total}</span>
+        {counts && <span className="shrink-0 text-[11px] tabular-nums text-faint">{counts.done}/{counts.total}</span>}
       </span>
       <span className="mt-1 flex items-center gap-2">
-        <ProgressBar value={r.done} max={r.total} className="!h-1" label={`${r.name} : ${r.done} sur ${r.total}`} />
+        {counts ? <ProgressBar value={counts.done} max={counts.total} className="!h-1" label={`${r.name} : ${counts.done} sur ${counts.total}`} /> : <span className="flex-1" />}
         <span className="w-14 shrink-0 text-right text-[10.5px] text-faint">{r.levelMin === r.levelMax ? `niv. ${r.levelMin}` : `${r.levelMin}–${r.levelMax}`}</span>
       </span>
     </Link>
   );
 }
 
-export default function QuestTracker({ region: regionParam }: { region?: number }) {
+export default function QuestTracker({ region: regionParam, outline }: { region?: number; outline?: RegionOutline[] }) {
   const { data, error, graph, status, categoryName, ch, dofusQuests, guidedQuests } = useGame();
+  // during render, like useGame: the static region links already use the readable URLs, not the redirecting ids
+  useMemo(() => outline && setRegionSlugs(new Map(outline.map((r) => [r.id, r.slug]))), [outline]);
   const router = useRouter();
   const [prefs, setPrefs] = usePrefs();
   const [selected, setSelected] = useState<string | null>(null);
@@ -182,8 +186,49 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
     return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); };
   }, [undo]); // doUndo only reads `undo`
 
+  const regionGroups = (rows: (RegionSummary | RegionOutline)[]) => REGION_GROUPS.map((g) => {
+    const rs = rows.filter((r) => r.group === g.id);
+    if (!rs.length) return null;
+    const open = !prefs.closedGroups.includes(g.id) || rs.some((r) => r.id === region);
+    const counts = rs.every((r) => 'done' in r) ? (rs as RegionSummary[]) : null;
+    return (
+      <section key={g.id}>
+        <button aria-expanded={open} onClick={() => setPrefs({ closedGroups: open ? [...prefs.closedGroups, g.id] : prefs.closedGroups.filter((x) => x !== g.id) })}
+          className="flex w-full items-center gap-1.5 rounded-md px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-faint hover:text-text">
+          {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+          <span className="flex-1">{g.label}</span>
+          {counts && <span className="font-normal normal-case tabular-nums">{counts.reduce((s, r) => s + r.done, 0)}/{counts.reduce((s, r) => s + r.total, 0)}</span>}
+        </button>
+        {open && <div className="mt-1 flex flex-col gap-0.5">{rs.map((r) => <RegionRow key={r.id} r={r} current={r.id === region} recommended={'done' in r && isRecommended(r, level)} />)}</div>}
+      </section>
+    );
+  });
+  const railButton = (
+    <button className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm md:hidden" onClick={() => setRailOpen(true)}>
+      <MapIcon size={15} /> Régions
+    </button>
+  );
+  const shell = (sidebar: ReactNode, main: ReactNode) => (
+    <div className="relative flex h-full min-h-0">
+      {/* sidebar: always visible on desktop, a sheet on mobile */}
+      <aside className="hidden w-64 shrink-0 overflow-y-auto border-r border-line bg-surface md:block">{sidebar}</aside>
+      {railOpen && (
+        <div className="absolute inset-0 z-30 flex md:hidden">
+          <aside className="w-72 max-w-[85%] overflow-y-auto border-r border-line bg-surface" onClick={(e) => (e.target as HTMLElement).closest('a') && setRailOpen(false)}>{sidebar}</aside>
+          <button aria-label="Fermer la liste des régions" className="flex-1 bg-black/50" onClick={() => setRailOpen(false)} />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">{main}</div>
+    </div>
+  );
+
   if (error) return <p className="p-8 text-sm text-muted">Impossible de charger les quêtes : {error}</p>;
-  if (!graph || !data || !view || !summary || region == null) return <p className="p-8 text-sm text-muted">Chargement des quêtes…</p>;
+  if (!graph || !data || !view || !summary || region == null) {
+    const loading = <p className="p-8 text-sm text-muted">Chargement des quêtes…</p>;
+    // From the static HTML: the region list already works as links while the game graph downloads.
+    return outline?.length ? shell(<nav aria-label="Régions" className="flex flex-col gap-3 p-3">{regionGroups(outline)}</nav>,
+      <><div className="border-b border-line bg-surface px-4 py-2.5 md:hidden">{railButton}</div>{loading}</>) : loading;
+  }
 
   const select = (id: string) => {
     const n = graph.nodes.get(id);
@@ -244,43 +289,15 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
           </ul>
         </section>
       )}
-      {REGION_GROUPS.map((g) => {
-        const rs = regions.filter((r) => r.group === g.id);
-        if (!rs.length) return null;
-        const open = !prefs.closedGroups.includes(g.id) || rs.some((r) => r.id === region);
-        const done = rs.reduce((s, r) => s + r.done, 0), total = rs.reduce((s, r) => s + r.total, 0);
-        return (
-          <section key={g.id}>
-            <button aria-expanded={open} onClick={() => setPrefs({ closedGroups: open ? [...prefs.closedGroups, g.id] : prefs.closedGroups.filter((x) => x !== g.id) })}
-              className="flex w-full items-center gap-1.5 rounded-md px-1 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-faint hover:text-text">
-              {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
-              <span className="flex-1">{g.label}</span>
-              <span className="font-normal normal-case tabular-nums">{done}/{total}</span>
-            </button>
-            {open && <div className="mt-1 flex flex-col gap-0.5">{rs.map((r) => <RegionRow key={r.id} r={r} current={r.id === region} recommended={isRecommended(r, level)} />)}</div>}
-          </section>
-        );
-      })}
+      {regionGroups(regions)}
     </nav>
   );
 
-  return (
-    <div className="relative flex h-full min-h-0">
-      {/* sidebar: always visible on desktop, a sheet on mobile */}
-      <aside className="hidden w-64 shrink-0 overflow-y-auto border-r border-line bg-surface md:block">{sidebar}</aside>
-      {railOpen && (
-        <div className="absolute inset-0 z-30 flex md:hidden">
-          <aside className="w-72 max-w-[85%] overflow-y-auto border-r border-line bg-surface" onClick={(e) => (e.target as HTMLElement).closest('a') && setRailOpen(false)}>{sidebar}</aside>
-          <button aria-label="Fermer la liste des régions" className="flex-1 bg-black/50" onClick={() => setRailOpen(false)} />
-        </div>
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col">
+  return shell(sidebar, (
+      <>
         {/* progress dashboard */}
         <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-surface px-4 py-2.5">
-          <button className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-sm md:hidden" onClick={() => setRailOpen(true)}>
-            <MapIcon size={15} /> Régions
-          </button>
+          {railButton}
           <div className="min-w-0">
             <h1 className="title-hero text-lg leading-tight">{focus ? `Chaîne de « ${nodeName(graph.nodes.get(focus)!)} »` : summary.name}</h1>
             <div className="mt-1 flex items-center gap-2">
@@ -406,7 +423,6 @@ export default function QuestTracker({ region: regionParam }: { region?: number 
             </div>
           )}
         </section>
-      </div>
-    </div>
-  );
+      </>
+  ));
 }

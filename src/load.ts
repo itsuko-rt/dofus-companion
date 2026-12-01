@@ -5,7 +5,7 @@ import type { RenderedEffect } from './effects.ts';
 import { isMetaEffect, itemEffectText, type Item, type ItemEffect, type ItemSet } from './stats.ts';
 import { objectiveTargets } from './objective-targets.ts';
 import { classAchievements, classQuests } from './class-quests.ts';
-import { regionSlugMap } from './regions.ts';
+import { regionOutline, regionSlugMap, type RegionOutline } from './regions.ts';
 import { almanaxEntryOf, type AlmanaxEntry } from './almanax-shared.ts';
 import { itemSources } from './professions.ts';
 import { slugify } from './site.ts';
@@ -465,6 +465,16 @@ export const searchItems = (path: string, s: ItemSearch) => withDb(path, (db) =>
 export function loadGraph(path: string): Graph {
   const d = loadGraphData(path);
   return new Graph(d.nodes, d.extraEdges);
+}
+
+// Built once per build process: each of the ~100 static quest pages needs it.
+let outlineMemo: { path: string; outline: RegionOutline[] } | null = null;
+export function loadRegionOutline(path: string): RegionOutline[] {
+  if (outlineMemo?.path !== path) {
+    const d = loadGraphData(path);
+    outlineMemo = { path, outline: regionOutline(new Graph(d.nodes, d.extraEdges), d.categories) };
+  }
+  return outlineMemo.outline;
 }
 
 export interface ClassExtras {

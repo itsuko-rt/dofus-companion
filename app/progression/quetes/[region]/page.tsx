@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
-import { latestDb, loadGraphData } from '../../../../src/load.ts';
+import { latestDb, loadGraphData, loadRegionOutline } from '../../../../src/load.ts';
 import { regionSlugMap } from '../../../../src/regions.ts';
 import { pageMeta } from '../../../../src/seo.ts';
 import QuestTracker from '../../../../components/quests/QuestTracker';
@@ -35,5 +35,6 @@ export default async function Page({ params }: { params: Promise<{ region: strin
   const { region } = await params;
   const r = resolve(region);
   if (r && region !== r.slug) permanentRedirect(`/progression/quetes/${r.slug}`);
-  return <QuestTracker region={r?.cat.id} />;
+  const db = latestDb();
+  return <QuestTracker region={r?.cat.id} outline={db ? loadRegionOutline(db) : undefined} />;
 }
