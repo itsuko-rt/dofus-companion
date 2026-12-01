@@ -32,6 +32,19 @@ test('real data: graph validation (missing references, prerequisite cycles)', { 
   assert.equal(v.cycles.length, 0, 'a prerequisite cycle would make quests impossible to unlock');
 });
 
+test('real data: every level gets a recommended region, and a new character is not sent to Frigost', { skip }, async () => {
+  const { regionSummaries, isRecommended } = await import('../src/regions.ts');
+  const g = loadGraph(db!);
+  const cats = loadGraphData(db!).categories;
+  const recommended = (level: number) => regionSummaries(g, cats, (id) => g.status(id, prog(level)), 1)
+    .filter((r) => isRecommended(r, level)).map((r) => r.name);
+  for (const level of [1, 20, 60, 120, 180, 200]) assert.ok(recommended(level).length > 0, `level ${level}: no recommendation`);
+  assert.deepEqual(recommended(1), ['Incarnam']);
+  assert.ok(recommended(20).includes('Astrub'));
+  assert.ok(!recommended(20).includes('Île de Frigost'));
+  assert.ok(recommended(180).includes('Île de Frigost'));
+});
+
 test('real data: quest chains stay compact (no endless row)', { skip }, async () => {
   const { regionLayout } = await import('../src/regions.ts');
   const { packLayout } = await import('../src/layout.ts');

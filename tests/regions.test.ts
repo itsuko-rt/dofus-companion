@@ -34,11 +34,27 @@ test('region outline: same order and groups as the summaries, slugs over all cat
 });
 
 test('a questline category (Krosmoz, alignment) is never a recommended region, a divine dimension can be', () => {
-  const base = { total: 10, done: 0, available: 3, levelMin: 1, levelMax: 200, levelMedian: 60, side: false };
+  const base = { total: 10, done: 0, available: 3, levelMin: 1, levelMax: 200, levelMedian: 60, levelLow: 40, levelHigh: 80, side: false };
   assert.ok(!isRecommended({ ...base, id: 23, name: 'Krosmoz', group: 'special' }, 60));
   assert.ok(!isRecommended({ ...base, id: 9, name: 'Alignement Bonta', group: 'alignment' }, 60));
   assert.ok(isRecommended({ ...base, id: 34, name: 'Enutrosor', group: 'divine' }, 60));
   assert.ok(isRecommended({ ...base, id: 1, name: 'Incarnam', group: 'regions' }, 60));
+});
+
+test('recommended: the middle half of the quest levels must cover the character, not the full min–max range', () => {
+  // Frigost-like: one level-1 quest among many 120–190 ones
+  const frigost = { id: 27, name: 'Île de Frigost', group: 'regions' as const, total: 9, done: 0, available: 1,
+    levelMin: 1, levelMax: 200, levelMedian: 170, levelLow: 120, levelHigh: 190, side: false };
+  assert.ok(!isRecommended(frigost, 1));
+  assert.ok(!isRecommended(frigost, 114)); // 120 > 114 + 5
+  assert.ok(isRecommended(frigost, 115));
+  assert.ok(isRecommended(frigost, 200)); // 200 <= 190 + 10
+  assert.ok(!isRecommended({ ...frigost, levelHigh: 180 }, 200));
+  assert.ok(!isRecommended({ ...frigost, available: 0 }, 150)); // nothing doable
+  // quartiles from the summary: levels 1, 120, 150, 170, 190 → low 120, high 170
+  const fg = new Graph([q(1, '', 27, 1), q(2, '', 27, 120), q(3, '', 27, 150), q(4, '', 27, 170), q(5, '', 27, 190)]);
+  const [r] = regionSummaries(fg, [{ id: 27, name: 'Île de Frigost' }], () => 'available');
+  assert.deepEqual([r.levelMin, r.levelLow, r.levelMedian, r.levelHigh, r.levelMax], [1, 120, 150, 170, 190]);
 });
 
 test('region layout: linked chain with gate, singles apart, external prerequisites', () => {

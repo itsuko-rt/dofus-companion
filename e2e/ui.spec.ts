@@ -345,6 +345,7 @@ test('quest tracker: the « En cours » list opens each quest marked in progress
   // the profile box names the regions recommended for level 70, as links (the rows only carry a dot)
   const rec = page.locator('[data-testid="recommended-regions"]:visible'); // on a phone the hidden desktop sidebar holds a copy
   await expect(rec).toContainText(/Conseillées? au niv\. 70 :/);
+  await expect(rec).not.toContainText('Frigost'); // half its quests are 120–190: not offered at 70 for its one level-1 quest
   await expect(rec.getByRole('link').first()).toHaveAttribute('href', /^\/progression\/quetes\//);
   await list.getByRole('button', { name: /Les principes d'Archie m'aident/ }).click(); // Astrub: the drawer opens in place
   await expect(page.getByRole('heading', { name: "Les principes d'Archie m'aident" })).toBeVisible();

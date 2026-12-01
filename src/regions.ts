@@ -47,12 +47,15 @@ export function regionSlugMap(categories: { id: number; name: string }[]): Map<n
 
 export interface RegionSummary {
   id: number; name: string; total: number; done: number; available: number;
-  levelMin: number; levelMax: number; levelMedian: number; side: boolean; group: RegionGroup;
+  levelMin: number; levelMax: number; levelMedian: number;
+  /** First and third quartile of its quest levels: the middle half of its quests, used for « recommended ». */
+  levelLow: number; levelHigh: number;
+  side: boolean; group: RegionGroup;
 }
 
-const median = (xs: number[]) => {
+const quantile = (xs: number[], p: number) => {
   const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.floor((s.length - 1) / 2)] : 0;
+  return s.length ? s[Math.floor((s.length - 1) * p)] : 0;
 };
 
 /** Completion as a label: « 0 % » for 3 of 1 302 done read as nothing done, « 100 % » with one left as all done. */
@@ -81,7 +84,8 @@ export function regionSummaries(
       available: qs.filter((q) => status(q.id) === 'available').length,
       levelMin: levels.length ? Math.min(...levels) : 0,
       levelMax: levels.length ? Math.max(...levels) : 0,
-      levelMedian: median(levels),
+      levelMedian: quantile(levels, 0.5),
+      levelLow: quantile(levels, 0.25), levelHigh: quantile(levels, 0.75),
       side: SIDE_CATEGORIES.has(c.id),
       group: groupOf(c.id),
     };
@@ -98,11 +102,13 @@ export function regionOutline(g: Graph, categories: { id: number; name: string }
 }
 
 /**
- * "Recommended for you":a place (a region or a divine dimension, not a questline such as Krosmoz or
- * an alignment) whose level range covers the character and where something is doable.
+ * "Recommended for you": a place (a region or a divine dimension, not a questline such as Krosmoz or
+ * an alignment) where something is doable and whose middle half of quest levels (quartiles) covers the
+ * character, give or take 5 below and 10 above. Not the full min–max range: Frigost's quests span 1–200
+ * but half of them are 120–190, so it is not offered at level 1.
  */
 export const isRecommended = (r: RegionSummary, level: number) =>
-  (r.group === 'regions' || r.group === 'divine') && r.available > 0 && r.levelMin <= level + 5 && level <= r.levelMax + 10;
+  (r.group === 'regions' || r.group === 'divine') && r.available > 0 && r.levelLow <= level + 5 && level <= r.levelHigh + 10;
 
 export interface RegionLayout {
   /** Quests linked to at least one other quest of the region, plus the OR gates between them. */
