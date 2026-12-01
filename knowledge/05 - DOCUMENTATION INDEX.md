@@ -153,6 +153,7 @@ Every note in the vault, and every long report in the repository's `docs/` folde
 | [[ADR-0013 Checklists are stored on the character]] | Decision, accepted, 2026-12-01 (archmonster and wanted-poster ticks sync with the account) |
 | [[ADR-0014 DPLN links accept slug spellings, plural variants and series pages]] | Decision, accepted, 2026-12-01 (quest tutorial links: exact, variant and series rules) |
 | [[ADR-0015 Almanax offerings link the DPLN calendar page]] | Decision, accepted, 2026-12-01 (the 373 offerings link DPLN's calendar page, not counted as guides) |
+| [[ADR-0016 DPLN pages checked by hand fill the last quest links]] | Decision, accepted, 2026-12-01 (11 quest pages opened by hand and linked; the 29 quests left without a guide, with reasons, in Quests) |
 | [[Architecture Decision Records]] | One note per decision, never rewritten |
 | [[Blank pages on a first visit]] | Bug, high severity, fixed |
 | [[Bug History]] | Bugs worth remembering (not every small fix) |

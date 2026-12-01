@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { renderObjective, type ObjectiveLookups } from '../src/objectives.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { matchGuides, nameKey, slugKey } from '../src/guides.ts';
+import { CHECKED_PAGES, matchGuides, nameKey, slugKey } from '../src/guides.ts';
 import { latestDb } from '../src/load.ts';
 import { dataSkip } from './game-data.ts';
 
@@ -77,6 +77,15 @@ test('calendar: unlinked Almanax offerings get the single calendar page, nothing
   assert.deepEqual(linkOf(['Offrande à Moomoo'], ['calendrier-de-lalmanax.html', 'calendrier-de-lalmanax-.html']), {}); // two calendar pages: no guess
 });
 
+test('checked: a page checked by hand links its quest only when unlinked, unambiguous and in the sitemap once', () => {
+  assert.deepEqual(linkOf(['Premières armes', 'La fatalité', "L'amour est aveugle", 'Bienvenue au Krazybwork saloon'],
+    ['premieres-armes.html', 'premiegraveres-armes.html', 'la-fatalite.html', 'la-fataliteacute-prologue.html']), {
+    'Premières armes': 'checked premieres-armes.html', // two exact pages: the exact rule gives none, the checked one picks
+    'La fatalité': 'exact la-fatalite.html' }); // an exact page wins; l-amour-aveugle and krazybwok are not in this sitemap
+  assert.deepEqual(linkOf(['Premières armes', 'Premières armes'], ['premieres-armes.html', 'premiegraveres-armes.html']), {}); // two quests of that name: no guess
+  assert.deepEqual(linkOf(['Premières armes'], ['premieres-armes.html', 'x/premieres-armes.html']), {}); // slug twice: no guess
+});
+
 test('real data: DPLN guide coverage of the quests (sitemap cache and game database)', { skip: dataSkip(latestDb()) || (!existsSync('data/raw/dpln-sitemap.xml') && 'no DPLN sitemap cache') }, () => {
   const db = new DatabaseSync(latestDb()!, { readOnly: true });
   const quests = db.prepare('SELECT id, name FROM quest WHERE name IS NOT NULL').all() as { id: number; name: string }[];
@@ -90,5 +99,7 @@ test('real data: DPLN guide coverage of the quests (sitemap cache and game datab
   assert.equal(by("L'élite squelettique")?.rule, 'exact');
   assert.equal(by('Formation des première année')?.rule, 'variant');
   assert.equal(by('Kilukru pour expert')?.rule, 'series');
+  assert.equal(m.filter((g) => g.rule === 'checked').length, Object.keys(CHECKED_PAGES).length, 'every page checked by hand is still in the sitemap');
+  assert.equal(by('Premières armes')?.url, `${base}premieres-armes.html`);
   assert.equal(new Set(m.map((g) => g.questId)).size, m.length, 'one link per quest');
 });

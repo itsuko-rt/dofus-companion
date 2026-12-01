@@ -38,12 +38,31 @@ const looseKey = (key: string) => key.split(' ').map((w) => w.replace(/s$/, ''))
 /**
  * exact: same title. variant: same words up to a plural « s » or a space. series: one page for a numbered set.
  * calendar: an Almanax offering (« Offrande à … ») sent to DPLN's Almanax calendar page, which explains the offerings
- * and lists them by day: a page for all of them, not for that quest (ADR-0015).
+ * and lists them by day: a page for all of them, not for that quest (ADR-0015). checked: a page opened by hand (ADR-0016).
  */
-export type GuideRule = 'exact' | 'variant' | 'series' | 'calendar';
+export type GuideRule = 'exact' | 'variant' | 'series' | 'calendar' | 'checked';
 export interface GuideMatch { questId: number; url: string; rule: GuideRule }
 /** Value stored in external_guide.status / achievement_guide.status for each rule. */
-export const GUIDE_STATUS: Record<GuideRule, string> = { exact: 'auto_title_match', variant: 'auto_title_variant', series: 'auto_series_page', calendar: 'auto_almanax_calendar' };
+export const GUIDE_STATUS: Record<GuideRule, string> = { exact: 'auto_title_match', variant: 'auto_title_variant', series: 'auto_series_page', calendar: 'auto_almanax_calendar', checked: 'checked_by_hand' };
+
+/**
+ * Pages whose slug no rule can tie to the quest without guessing, each opened by hand on 2026-12-01 and seen to guide
+ * that exact quest (ADR-0016). Quest name as in the game → DPLN slug. Used only for a quest still unlinked, whose name
+ * is borne by one quest only, and while the sitemap has that slug once: a renamed page simply loses its link.
+ */
+export const CHECKED_PAGES: Record<string, string> = {
+  'La serveuse Dame Cloude': 'la-tenanciegravere-dame-cloude.html', // the slug keeps an older title; the page is « Alignement 2 : La serveuse Dame Cloude »
+  'Bienvenue au Krazybwork saloon': 'bienvenue-au-krazybwok-saloon.html', // typo in the slug, heading spelled right
+  "L'essentiel est dans Lac Gelé": 'lessentiel-est-dans-le-lac-geleacute.html', // the page title adds « le »
+  'La fatalité': 'la-fataliteacute-prologue.html', // « La fatalité (Prologue) », the Brâkmar version
+  'Le Safari des âmes moniaques': 'le-safari-des-acircmes.html', // one page for the four stages
+  'Le Safari des âmes hygdales': 'le-safari-des-acircmes.html',
+  'Le Safari des âmes andalires': 'le-safari-des-acircmes.html',
+  'Le Safari des âmes nésiques': 'le-safari-des-acircmes.html',
+  "L'amour est aveugle": 'l-amour-aveugle.html', // heading is the exact title
+  'Premières armes': 'premieres-armes.html', // the 3.6 tutorial quest; premiegraveres-armes.html is the archive of the quest removed in 2.29
+  "Le monde à l'envers": 'le-monde-a-l-envers-partie1.html', // part 1 starts the quest and links part 2
+};
 
 /** Split "a b c" into ["a b", "c"]; null for a one-word key. */
 const lastWord = (key: string): [string, string] | null => {
@@ -70,7 +89,8 @@ function spell(s: string, words: string[]): string[] | null {
  * 3. series: one page whose last word glues the last words of sibling quests, e.g.
  *    "kilukru-pour-touristeamateurspecialisteexpert" for « Kilukru pour touriste », « … pour amateur »…
  *    (needs a prefix of at least two words and at least two siblings spelled out exactly);
- * 4. calendar: an unlinked « Offrande à … » quest gets the single « calendrier-de-lalmanax » page, if the sitemap has it.
+ * 4. checked: a quest still unlinked that is in CHECKED_PAGES gets that page (checked by hand), if the sitemap has it once;
+ * 5. calendar: an unlinked « Offrande à … » quest gets the single « calendrier-de-lalmanax » page, if the sitemap has it.
  */
 export function matchGuides(quests: { id: number; name: string }[], urls: string[]): GuideMatch[] {
   const byKey = new Map<string, string[]>();
@@ -113,6 +133,15 @@ export function matchGuides(quests: { id: number; name: string }[], urls: string
     const words = spell(parts[1], [...sib.keys()]);
     if (!words || words.length < 2) continue;
     for (const w of words) for (const id of sib.get(w)!) if (!linked.has(id)) add(id, us[0], 'series');
+  }
+
+  const bySlug = new Map<string, string[]>();
+  for (const url of urls) { const s = url.split('/').pop() ?? ''; bySlug.set(s, [...(bySlug.get(s) ?? []), url]); }
+  const nameCount = new Map<string, number>();
+  for (const q of quests) nameCount.set(q.name, (nameCount.get(q.name) ?? 0) + 1);
+  for (const q of quests) {
+    const hit = !linked.has(q.id) && nameCount.get(q.name) === 1 && bySlug.get(CHECKED_PAGES[q.name] ?? '');
+    if (hit && hit.length === 1) add(q.id, hit[0], 'checked');
   }
 
   const calendar = byKey.get('calendrier de lalmanax');

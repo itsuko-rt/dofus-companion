@@ -266,7 +266,10 @@ test('quest drawer: guide link says what kind of page it is, or that there is no
   const guideBox = await page.getByTestId('quest-guide').boundingBox();
   const stepsBox = await page.getByRole('heading', { name: 'Étapes et objectifs' }).boundingBox();
   expect(guideBox!.y).toBeLessThan(stepsBox!.y);
-  await page.goto('/progression/quetes/9#quest:56'); // La serveuse Dame Cloude: no page of that name
+  await page.goto('/progression/quetes/9#quest:56'); // La serveuse Dame Cloude: its page has an older title in its address, checked by hand
+  await expect(page.getByRole('link', { name: /Lire le guide complet/ })).toHaveAttribute('href', 'https://www.dofuspourlesnoobs.com/la-tenanciegravere-dame-cloude.html', { timeout: 20_000 });
+  await expect(page.getByText(/nous l’avons ouverte à la main/)).toBeVisible();
+  await page.goto('/progression/quetes/32#quest:1457'); // Apprentissage en tirage d'oreilles: DPLN has no page for it
   await expect(page.getByText(/Aucun tutoriel n’a été trouvé/)).toBeVisible({ timeout: 20_000 });
   expectNoErrors(errors);
 });
@@ -274,9 +277,9 @@ test('quest drawer: guide link says what kind of page it is, or that there is no
 test('quest tracker: the guide filter dims the quests that do not match it', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
-  await page.goto('/progression/quetes/9');
-  const guided = page.locator('.react-flow__node-quest > div', { hasText: 'Un sanglier un peu trop agressif' }).first(); // quest 64, has a guide
-  const unguided = page.locator('.react-flow__node-quest > div', { hasText: 'La serveuse Dame Cloude' }).first(); // quest 56, none
+  await page.goto('/progression/quetes/32'); // Justiciers
+  const guided = page.locator('.react-flow__node-quest > div', { hasText: 'Stage de combat improvisé' }).first(); // quest 1456, has a guide
+  const unguided = page.locator('.react-flow__node-quest > div', { hasText: 'Apprentissage en tirage d' }).first(); // quest 1457, none
   await expect(guided).toBeAttached({ timeout: 20_000 }); // may sit outside the phone viewport
   const filters = page.getByRole('button', { name: 'Filtres' });
   if (await filters.isVisible()) await filters.click();

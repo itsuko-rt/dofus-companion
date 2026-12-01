@@ -217,6 +217,8 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
               <p className="mt-1.5 text-xs text-muted">Sur {guide.site}.</p>
               {calendar ? (
                 <p className="mt-1 text-xs text-faint">Pas de page pour cette offrande en particulier : c’est la page commune à toutes les offrandes de l’Almanax, qui explique où les rendre et les liste jour par jour. Lien vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
+              ) : guide.status === 'checked_by_hand' ? (
+                <p className="mt-1 text-xs text-faint">L’adresse de cette page ne reprend pas le titre exact de la quête : nous l’avons ouverte à la main et elle guide bien cette quête. Lien vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>
               ) : <p className="mt-1 text-xs text-faint">Lien trouvé automatiquement ({guide.status === 'auto_series_page' ? 'page commune aux quêtes de cette série'
                 : guide.status === 'auto_title_variant' ? 'page au titre presque identique : un pluriel ou un espace près' : 'page au titre identique'}), vérifié le {new Date(guide.checkedAt).toLocaleDateString('fr-FR')}. Guide externe, non officiel.</p>}
             </>
