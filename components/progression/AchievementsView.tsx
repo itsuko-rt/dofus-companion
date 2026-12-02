@@ -399,7 +399,7 @@ function Drawer({ onClose, children }: { onClose: () => void; children: ReactNod
       <div className="drawer-in absolute inset-y-0 left-0 flex w-[min(86vw,320px)] flex-col border-r border-line bg-bg shadow-lg">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <p className="font-display text-lg">Catégories</p>
-          <button ref={close} onClick={onClose} aria-label="Fermer la liste des catégories" className="rounded p-1.5 text-muted hover:bg-surface hover:text-text"><X size={18} aria-hidden /></button>
+          <button ref={close} onClick={onClose} aria-label="Fermer la liste des catégories" className="-my-2 -mr-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded text-muted hover:bg-surface hover:text-text"><X size={20} aria-hidden /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-3">{children}</div>
       </div>

@@ -711,6 +711,17 @@ test('achievement rows on a phone: titles are shown whole, the status sits under
   await expect(page.locator('li[id^="ach-"]').first().getByText(/· niv\. \d+/)).toBeVisible(); // the status line under the title
 });
 
+test('quest sheet on a phone: the close button is a 44 px touch target (was 26 px) and closes the sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/progression/quetes#quest:18');
+  await expect(page.getByRole('heading', { name: "Wogew l'hewmite" })).toBeVisible({ timeout: 20_000 });
+  const close = page.locator('aside[role="dialog"]').getByRole('button', { name: 'Fermer' });
+  // polled: the sheet rises in with a transform, which shrinks the box while it runs
+  await expect.poll(async () => { const b = (await close.boundingBox())!; return Math.min(b.width, b.height); }).toBeGreaterThanOrEqual(43.5);
+  await close.click();
+  await expect(page.locator('aside[role="dialog"]')).toHaveCount(0);
+});
+
 test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {
   await page.addInitScript(([key, c]) => {
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })); }

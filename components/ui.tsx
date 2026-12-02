@@ -146,7 +146,8 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
     >
       <div className="flex items-start gap-2 border-b border-line p-4">
         <div className="min-w-0 flex-1">{title}</div>
-        <button aria-label="Fermer" className="rounded-md p-1 text-muted hover:bg-surface-2 hover:text-text" onClick={onClose}><X size={18} /></button>
+        {/* 44 × 44 touch target (UI UX Guidelines); the negative margin keeps the header's height */}
+        <button aria-label="Fermer" className="-my-2.5 -mr-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-line text-text hover:bg-surface-2 sm:border-transparent sm:text-muted sm:hover:text-text" onClick={onClose}><X size={22} /></button>
       </div>
       <div className="flex-1 overflow-y-auto p-4">{children}</div>
     </aside>
