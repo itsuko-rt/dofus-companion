@@ -1,5 +1,5 @@
 // Subgraphs the quest map shows. The whole graph (~5 000 nodes) is never drawn at once.
-import type { GEdge, Graph } from './graph.ts';
+import type { GEdge, Graph, Status } from './graph.ts';
 
 export interface View { nodes: Set<string>; edges: GEdge[] }
 
@@ -110,6 +110,26 @@ export function nextOnTheWay(g: Graph, id: string, done: ReadonlySet<string>, st
     remaining: all.length,
     choice: [id, ...all].some((n) => preds(g, n).some((e) => e.from.startsWith('gate:'))),
   };
+}
+
+export type ListGroup = 'active' | Status;
+const LIST_ORDER: ListGroup[] = ['active', 'available', 'unknown', 'locked', 'done'];
+
+/**
+ * The region's quests as a list (the phone's default view): those in progress first, then what can be done now,
+ * what must be checked in game, what is locked, what is done; lowest level first inside a group. Gates are left out.
+ */
+export function questListGroups(g: Graph, ids: Iterable<string>, status: (id: string) => Status, isActive: (id: string) => boolean): { group: ListGroup; ids: string[] }[] {
+  const by = new Map<ListGroup, string[]>(LIST_ORDER.map((k) => [k, []]));
+  for (const id of ids) {
+    if (!id.startsWith('quest:')) continue;
+    const s = status(id);
+    by.get(s !== 'done' && isActive(id) ? 'active' : s)!.push(id);
+  }
+  const level = (id: string) => g.nodes.get(id)?.level ?? 0;
+  const name = (id: string) => g.nodes.get(id)?.label ?? id;
+  return LIST_ORDER.map((group) => ({ group, ids: by.get(group)!.sort((a, b) => level(a) - level(b) || name(a).localeCompare(name(b), 'fr')) }))
+    .filter((x) => x.ids.length);
 }
 
 /** Data checks for the dependency graph: references to unknown quests, and prerequisite cycles. */

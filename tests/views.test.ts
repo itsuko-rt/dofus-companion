@@ -107,3 +107,21 @@ test('packed layout: a quest unlocking many dead-end quests does not make one en
   const seen = new Set(kids.map((k) => `${l.pos.get(k)!.x},${l.pos.get(k)!.y}`));
   assert.equal(seen.size, kids.length); // no two quests on the same spot
 });
+
+import { questListGroups } from '../src/views.ts';
+
+test('quest list: in progress first, then available, to check, locked, done; lowest level first; gates left out', () => {
+  const t = new Graph([
+    { ...q(1, ''), level: 30 }, { ...q(2, ''), level: 10 }, { ...q(3, ''), level: 5 }, { ...q(4, ''), level: 1 }, { ...q(5, ''), level: 2 }, { ...q(6, ''), level: 3 },
+  ]);
+  const st: Record<string, 'done' | 'available' | 'locked' | 'unknown'> = { 'quest:1': 'available', 'quest:2': 'available', 'quest:3': 'locked', 'quest:4': 'done', 'quest:5': 'available', 'quest:6': 'done' };
+  // quest 5 is marked in progress; quest 6 too, but it is done: it stays with the done ones
+  const active = new Set(['quest:5', 'quest:6']);
+  const groups = questListGroups(t, ['quest:1', 'quest:2', 'quest:3', 'quest:4', 'quest:5', 'quest:6', 'gate:x'], (id) => st[id], (id) => active.has(id));
+  assert.deepEqual(groups, [
+    { group: 'active', ids: ['quest:5'] },
+    { group: 'available', ids: ['quest:2', 'quest:1'] },
+    { group: 'locked', ids: ['quest:3'] },
+    { group: 'done', ids: ['quest:4', 'quest:6'] },
+  ]);
+});

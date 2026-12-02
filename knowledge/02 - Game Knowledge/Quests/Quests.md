@@ -55,6 +55,7 @@ Built and tested, on `agent/continuous` unless the commit is older. Read this be
 | Twin quests told apart (« Une seule des deux peut être faite ») | drawer | `497796f` |
 | Almanax offering: today or the next day it is asked | drawer | `0b1d580` |
 | Full screen on phones; WCAG AA text on the parchment | drawer | `3dae54e`, `7b05693` |
+| Phone (< 640 px): the region opens as a list grouped by status (`questListGroups` in `src/views.ts`), a tap opens the drawer; « Liste / Carte » switch; a deep link opens the map | map | run 75 ([[2026-12-02 Quest list on phones]]) |
 | Locked quest's first doable step also on the home « Prochain Dofus » and the Dofus page | home, `/progression/dofus` | `a76bd6d`, `9bb1868` |
 
 ## Class-specific quests (VERIFIED, 3.7.14.18, checked 2026-11-20)

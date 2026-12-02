@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
-import { ChevronDown, ChevronRight, CircleHelp, Map as MapIcon, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleHelp, List as ListIcon, Map as MapIcon, Network, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
 import { REGION_GROUPS, completionLabel, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
-import { focusView, preds, prerequisitesToComplete, wayToComplete } from '../../src/views.ts';
+import { focusView, preds, prerequisitesToComplete, questListGroups, wayToComplete, type ListGroup } from '../../src/views.ts';
 import { nodeName, type GNode, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
@@ -28,6 +28,8 @@ type GuideFilter = 'all' | 'with' | 'without';
 interface Prefs { hideDone: boolean; upToLevel: boolean; status: StatusFilter; guide: GuideFilter; closedGroups: RegionGroup[]; collapsed: Record<number, string[]> }
 const PREFS_KEY = 'dofus-companion:tracker:v1';
 const DEFAULT_PREFS: Prefs = { hideDone: false, upToLevel: false, status: 'all', guide: 'all', closedGroups: ['side'], collapsed: {} };
+// the phone's quest list: group titles
+const LIST_TITLES: Record<ListGroup, string> = { active: 'En cours', available: 'Disponibles', unknown: 'À vérifier en jeu', locked: 'Verrouillées', done: 'Terminées' };
 const field = 'rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-sm text-text';
 
 function usePrefs() {
@@ -94,10 +96,21 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   const [help, setHelp] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false); // mobile only
   const [undo, setUndo] = useState<{ label: string; done: string[]; active: string[] } | null>(null);
+  // below 640 px the region opens as a list (the graph was cramped there); the map is one tap away. Desktop: map only.
+  const [phone, setPhone] = useState(false);
+  const [phoneMap, setPhoneMap] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)');
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   // Deep links: /progression/quetes/19#quest:1642
   useEffect(() => {
-    const read = () => { const h = decodeURIComponent(window.location.hash.slice(1)); if (h) { setSelected(h); setCenterOn(h); } };
+    // a deep link opens the map, framed on its quest, on a phone too
+    const read = () => { const h = decodeURIComponent(window.location.hash.slice(1)); if (h) { setSelected(h); setCenterOn(h); setPhoneMap(true); } };
     read();
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
@@ -151,6 +164,10 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   // shown on the folded « Filtres » button (phone): a saved filter is otherwise invisible until opened
   const activeFilters = +(prefs.status !== 'all') + +(prefs.guide !== 'all') + +prefs.hideDone + +prefs.upToLevel;
   const resetFilters = () => setPrefs({ status: 'all', guide: 'all', hideDone: false, upToLevel: false });
+
+  const showList = phone && !phoneMap && !focus;
+  const listGroups = useMemo(() => (graph && view && showList ? questListGroups(graph, [...view.nodes].filter(matches), status, isActive) : []),
+    [graph, view, showList, matches, status, isActive]);
 
   const external = useCallback((id: string) => {
     const ext = layout?.external.get(id);
@@ -412,6 +429,14 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
             <SlidersHorizontal size={15} aria-hidden /> Filtres
             {activeFilters > 0 && <span className="rounded-full bg-brand/20 px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-brand"><span aria-hidden>{activeFilters}</span><span className="sr-only">, {activeFilters} filtre{activeFilters > 1 ? 's' : ''} actif{activeFilters > 1 ? 's' : ''}</span></span>}
           </button>
+          <div role="group" aria-label="Affichage" className="inline-flex overflow-hidden rounded-lg border border-line sm:hidden">
+            {([[false, 'Liste', ListIcon], [true, 'Carte', Network]] as const).map(([map, label, Icon]) => (
+              <button key={label} aria-pressed={phoneMap === map} onClick={() => setPhoneMap(map)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm ${phoneMap === map ? 'bg-brand/15 text-text' : 'text-muted'}`}>
+                <Icon size={15} aria-hidden /> {label}
+              </button>
+            ))}
+          </div>
           <div id="quest-filters" className={`${filtersOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2 sm:flex sm:w-auto sm:flex-1`}>
           <label className="flex items-center gap-1.5 text-sm text-muted">Niveau
             <LevelInput value={level} onLevel={ch.setLevel} className={`${field} w-16`} />
@@ -471,11 +496,36 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
           )}
           {noMatch && view.nodes.size > 0 && !focus && (
             <div role="status" className="absolute left-1/2 top-3 z-10 flex max-w-[92%] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface-2/95 px-4 py-1.5 text-sm shadow-lg">
-              <span>Aucune quête de cette région ne correspond aux filtres : elles sont toutes grisées.</span>
+              <span>Aucune quête de cette région ne correspond aux filtres{showList ? '.' : ' : elles sont toutes grisées.'}</span>
               <Button variant="ghost" className="!px-2 !py-0.5" onClick={resetFilters}>Réinitialiser les filtres</Button>
             </div>
           )}
-          {view.nodes.size > 0 ? (
+          {view.nodes.size > 0 && showList ? (
+            <div className="absolute inset-0 overflow-y-auto px-4 py-3" aria-label={`Quêtes de ${summary.name}`} role="region">
+              {listGroups.map(({ group, ids }) => (
+                <section key={group} className="mb-4">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">{LIST_TITLES[group]} · {ids.length}</h2>
+                  <ul className="mt-1 flex flex-col">
+                    {ids.map((id) => {
+                      const n = graph.nodes.get(id)!;
+                      const s = STATUS[status(id)];
+                      const Icon = s.icon;
+                      return (
+                        <li key={id}>
+                          <button onClick={() => { setSelected(id); setCenterOn(id); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line/60 px-1 py-2 text-left text-sm hover:bg-surface-2">
+                            {group === 'active' ? <span className="h-2 w-2 shrink-0 rounded-full bg-info" aria-hidden /> : <Icon size={14} className={`shrink-0 ${s.text}`} aria-hidden />}
+                            <span className="min-w-0 flex-1 text-text">{nodeName(n)}</span>
+                            {dofusQuests.has(id) && <span className="shrink-0 text-[10.5px] text-accent">Dofus</span>}
+                            {n.level != null && <span className="shrink-0 text-[10.5px] text-faint">niv. {n.level}</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          ) : view.nodes.size > 0 ? (
             <FlowCanvas graph={graph} nodeIds={view.nodes} edges={view.edges} status={status} isActive={isActive} selected={selected}
               onSelect={select} onToggleDone={toggleDone} viewKey={focus ? `f${focus}` : `r${region}`} external={focus ? undefined : external}
               dofus={isDofus} dim={dim} collapsed={focus ? undefined : collapsed} onToggleChain={focus ? undefined : toggleChain} centerOn={centerOn}

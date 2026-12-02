@@ -101,10 +101,11 @@ test('navigation bar reaches every section; skip link works from the keyboard', 
   expectNoErrors(errors);
 });
 
-test('quest tracker: search, right-click to complete, undo, persistence', async ({ page }) => {
+test('quest tracker: search, right-click to complete, undo, persistence', async ({ page, isMobile }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
   await page.goto('/progression/quetes/tutoriel-guide');
+  if (isMobile) await page.getByRole('button', { name: 'Carte', exact: true }).click(); // a phone opens on the list
   const node = page.locator('.react-flow__node-quest', { hasText: 'Bien débuter' }).first();
   await expect(node).toBeVisible({ timeout: 20_000 });
   await node.click({ button: 'right' });
@@ -116,6 +117,7 @@ test('quest tracker: search, right-click to complete, undo, persistence', async 
   await expect.poll(async () => (await localStore(page)).characters[0].done).toEqual(doneIds);
   await page.reload();
   await expect.poll(async () => (await localStore(page)).characters[0].done).toEqual(doneIds);
+  if (isMobile) await page.getByRole('button', { name: 'Carte', exact: true }).click();
   // search suggests matching quests
   await page.getByPlaceholder('Rechercher une quête…').fill('Premiers pas');
   await expect(page.locator('ul.absolute li', { hasText: 'Premiers pas' }).first()).toBeVisible();
@@ -348,10 +350,11 @@ test('quest drawer: « Copier le lien » copies the address that reopens the que
   expectNoErrors(errors);
 });
 
-test('quest tracker: the guide filter dims the quests that do not match it', async ({ page }) => {
+test('quest tracker: the guide filter dims the quests that do not match it', async ({ page, isMobile }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
   await page.goto('/progression/quetes/32'); // Justiciers
+  if (isMobile) await page.getByRole('button', { name: 'Carte', exact: true }).click(); // a phone opens on the list
   const guided = page.locator('.react-flow__node-quest > div', { hasText: 'Stage de combat improvisé' }).first(); // quest 1456, has a guide
   const unguided = page.locator('.react-flow__node-quest > div', { hasText: 'Apprentissage en tirage d' }).first(); // quest 1457, none
   await expect(guided).toBeAttached({ timeout: 20_000 }); // may sit outside the phone viewport
@@ -368,10 +371,11 @@ test('quest tracker: the guide filter dims the quests that do not match it', asy
   expectNoErrors(errors);
 });
 
-test('quest tracker: a filter that greys out the whole region says so and resets in one click', async ({ page }) => {
+test('quest tracker: a filter that greys out the whole region says so and resets in one click', async ({ page, isMobile }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
   await page.goto('/progression/quetes/9');
+  if (isMobile) await page.getByRole('button', { name: 'Carte', exact: true }).click(); // a phone opens on the list
   await expect(page.locator('.react-flow__node-quest').first()).toBeAttached({ timeout: 20_000 });
   const filters = page.getByRole('button', { name: /^Filtres/ }); // not « Réinitialiser les filtres »
   if (await filters.isVisible()) await filters.click();
@@ -388,6 +392,29 @@ test('quest tracker: a filter that greys out the whole region says so and resets
   if (await filters.isVisible()) await expect(filters).toHaveAccessibleName('Filtres');
   if (await filters.isVisible()) await filters.click();
   await expect(status).toHaveValue('all');
+  expectNoErrors(errors);
+});
+
+test('quest tracker on a phone: the region opens as a list, a quest opens its drawer, the map is one tap away; a deep link opens the map', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'below 640 px only; the desktop keeps the map');
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/tutoriel-guide');
+  const list = page.getByRole('region', { name: /^Quêtes de / });
+  await expect(list.getByRole('heading', { name: /^Disponibles · \d+$/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.react-flow__node-quest')).toHaveCount(0);
+  await list.getByRole('button', { name: /Bien débuter/ }).first().click();
+  const drawer = page.locator('aside[role="dialog"]');
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('button', { name: 'Carte', exact: true }).click();
+  await expect(page.locator('.react-flow__node-quest').first()).toBeAttached();
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
+  await expect(list).toBeVisible();
+  await page.goto('/progression/quetes/9#quest:64'); // a deep link: map and drawer, as on the desktop
+  await expect(drawer).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.react-flow__node-quest').first()).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Carte', exact: true })).toHaveAttribute('aria-pressed', 'true');
   expectNoErrors(errors);
 });
 
