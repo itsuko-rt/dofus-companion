@@ -636,6 +636,16 @@ test('Compagnon page: the in-browser tools come before Windows pairing below 768
   }
 });
 
+test('quest list header: the region progress bar is readable at 375 px and on desktop (was a 12 px sliver)', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/progression/quetes');
+    const bar = page.locator('header [role=progressbar]').first();
+    await expect(bar).toBeVisible({ timeout: 20_000 });
+    expect((await bar.boundingBox())!.width, `bar at ${width} px`).toBeGreaterThanOrEqual(64);
+  }
+});
+
 test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {
   await page.addInitScript(([key, c]) => {
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })); }

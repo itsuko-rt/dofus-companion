@@ -390,10 +390,11 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
         {/* progress dashboard */}
         <header className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-surface px-4 py-2.5">
           {railButton}
-          <div className="min-w-0">
+          {/* phone: title and bar take the rest of the row (the bar was squeezed to 12 px); from 640 px unchanged */}
+          <div className="min-w-0 flex-1 sm:flex-initial">
             <h1 className="title-hero text-lg leading-tight">{focus ? `Chaîne de « ${nodeName(graph.nodes.get(focus)!)} »` : summary.name}</h1>
             <div className="mt-1 flex items-center gap-2">
-              <ProgressBar value={summary.done} max={summary.total} className="w-28" label={`Progression de ${summary.name}`} />
+              <ProgressBar value={summary.done} max={summary.total} className="min-w-16 flex-1 sm:w-28 sm:flex-none" label={`Progression de ${summary.name}`} />
               <span className="whitespace-nowrap text-xs text-muted">{summary.done}/{summary.total} · niv. {summary.levelMin}–{summary.levelMax}</span>
             </div>
           </div>
