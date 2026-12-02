@@ -712,3 +712,17 @@ test('character backup: export, wipe the browser, import the file back: the prog
   expect(saved.map((c) => [c.name, c.done, c.checklists])).toEqual([['Sauvegardé', ['quest:1', 'ach:2'], { archimonstres: [2554] }]]);
   expectNoErrors(errors);
 });
+
+test('Compte on a phone: two one-line tabs, « Mot de passe oublié ? » is a link under the login form (was a third tab that wrapped)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/compte');
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveText(['Connexion', 'Créer un compte'], { timeout: 20_000 });
+  for (const t of await tabs.all()) expect(await t.evaluate((b) => b.scrollHeight <= parseFloat(getComputedStyle(b).lineHeight) * 1.5 + 16)).toBe(true);
+  await page.getByRole('button', { name: 'Mot de passe oublié ?' }).click();
+  await expect(page.getByRole('tab', { name: 'Connexion' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('input[type=password]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Recevoir un lien' })).toBeVisible();
+  await page.getByRole('button', { name: 'Retour à la connexion' }).click();
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+});

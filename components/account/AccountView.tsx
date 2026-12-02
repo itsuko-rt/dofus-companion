@@ -49,17 +49,24 @@ function AuthForms() {
     else setError(await (tab === 'login' ? s.login(email, password) : s.register(email, password)));
     setBusy(false);
   };
-  const tabs: [Tab, string][] = [['login', 'Connexion'], ['register', 'Créer un compte'], ['forgot', 'Mot de passe oublié']];
+  const go = (t: Tab) => { setTab(t); setError(null); setInfo(null); };
+  // « Mot de passe oublié » is a link under the login form, not a third tab: three tabs wrapped unevenly at 375 px
+  const tabs: [Tab, string][] = [['login', 'Connexion'], ['register', 'Créer un compte']];
+  const linkBtn = 'self-start text-sm text-accent hover:underline';
 
   return (
     <Card>
       <h2 className="font-display text-lg">Connexion au site</h2>
       <div className="mt-4 flex gap-1 border-b border-line" role="tablist">
-        {tabs.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setError(null); setInfo(null); }}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === id ? 'border-accent text-text' : 'border-transparent text-muted hover:text-text'}`}>{label}</button>
-        ))}
+        {tabs.map(([id, label]) => {
+          const on = tab === id || (id === 'login' && tab === 'forgot');
+          return (
+            <button key={id} role="tab" aria-selected={on} onClick={() => go(id)}
+              className={`-mb-px border-b-2 px-3 py-2 text-sm ${on ? 'border-accent text-text' : 'border-transparent text-muted hover:text-text'}`}>{label}</button>
+          );
+        })}
       </div>
+      {tab === 'forgot' && <p className="mt-4 text-sm text-muted">Mot de passe oublié : indiquez l’adresse de votre compte pour recevoir un lien de réinitialisation.</p>}
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
         <label className="text-sm text-muted">Adresse e-mail
           <input ref={emailInput} type="email" required autoComplete="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -76,6 +83,8 @@ function AuthForms() {
           {busy && <Loader2 size={15} className="animate-spin" />}
           {tab === 'login' ? 'Se connecter' : tab === 'register' ? 'Créer mon compte' : 'Recevoir un lien'}
         </Button>
+        {tab === 'login' && <button type="button" className={linkBtn} onClick={() => go('forgot')}>Mot de passe oublié ?</button>}
+        {tab === 'forgot' && <button type="button" className={linkBtn} onClick={() => go('login')}>Retour à la connexion</button>}
       </form>
     </Card>
   );
