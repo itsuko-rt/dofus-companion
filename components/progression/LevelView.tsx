@@ -63,6 +63,14 @@ export default function LevelView() {
         {!error && !r && <p className="text-sm text-muted">Chargement…</p>}
         {r && (
           <div className="appear flex flex-col gap-6">
+            <nav aria-label="Aller à" className="-mb-3 flex flex-wrap items-center gap-x-1 text-sm text-faint">
+              {([['sugg', 'Suggestions'], ['zones', 'Zones'], ['donjons', 'Donjons']] as const).map(([id, label], i) => (
+                <span key={id} className="inline-flex items-center gap-1">
+                  {i > 0 && <span aria-hidden>·</span>}
+                  <a href={`#${id}`} className="inline-flex items-center px-1 font-medium text-accent underline-offset-2 hover:underline max-sm:min-h-11">{label}</a>
+                </span>
+              ))}
+            </nav>
             <section aria-labelledby="sugg">
               <h2 id="sugg" className="mb-1 font-display text-lg text-text">Suggestions du jeu</h2>
               <p className="mb-3 text-xs text-faint">Les activités que le jeu lui-même propose autour du niveau {level} (fichier des suggestions d’activités). Le lieu affiché est celui que le jeu associe à la suggestion (parfois un panneau d’avis de recherche plutôt que le territoire du monstre).</p>

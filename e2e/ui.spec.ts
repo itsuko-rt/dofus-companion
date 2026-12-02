@@ -817,6 +817,23 @@ test('no scroll box inside the page on a phone: the class choice and « Que fair
   expect(await visibleZones()).toBe(await zones.count());
 });
 
+test('phone touch targets (GUI « Next » 6, items 1, 2, 4): encyclopedia type chips, breadcrumb links, level page jump line', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/encyclopedie');
+  const chips = page.getByRole('group', { name: 'Type de fiche' });
+  for (const b of await chips.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect((await chips.boundingBox())!.height).toBeLessThan(50); // one row that scrolls sideways, not many lines
+  expect(await sidewaysOverflow(page)).toEqual([]);
+  const home = page.getByRole('navigation', { name: 'Fil d’Ariane' }).getByRole('link', { name: 'Accueil' });
+  expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.goto('/progression/niveau?niveau=45');
+  const jump = page.getByRole('navigation', { name: 'Aller à' });
+  await expect(jump).toBeVisible({ timeout: 20_000 });
+  for (const b of await jump.getByRole('link').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await jump.getByRole('link', { name: 'Donjons' }).click();
+  await expect(page.locator('#donjons')).toBeInViewport();
+});
+
 test('Progression pages of a character with progress on a phone: no sideways scroll (quests, open quest sheet, achievements, Dofus, level, scanner)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 375, height: 812 });
