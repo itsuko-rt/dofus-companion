@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-02 Builds filters folded on phones]]
 - [[2026-12-02 Choose the class from the home hero]]
 - [[2026-12-02 Phone footer in the top bar]]
 - [[2026-12-02 Sync tools in sight]]

@@ -7,7 +7,7 @@ import { BRAND } from '../src/brand.ts';
 import { SUPPORTED_BREEDS } from './breeds';
 import { useCharacter } from './useCharacter';
 import { useSession } from './account/useSession';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { warmGame } from './quests/useGame';
 
 // Five sections, labelled at every width (ADR-0018): quests, achievements, Dofus, level and scanner live under
@@ -42,6 +42,17 @@ export default function Nav() {
   const companion = useCompanionSync(); // also keeps the Windows companion in sync on every page, once paired
   const breed = SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed)?.name;
   const breedInfo = SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed);
+  const info = useRef<HTMLDetailsElement>(null);
+  // the phone info panel also closes on a tap outside it or on Escape
+  useEffect(() => {
+    const close = (e: Event) => {
+      const d = info.current;
+      if (d?.open && (e instanceof KeyboardEvent ? e.key === 'Escape' : !d.contains(e.target as Node))) d.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
+  }, []);
   const link = (active: boolean, display = 'inline-flex') =>
     `relative ${display} h-full items-center gap-1.5 px-2.5 font-display text-[13px] uppercase tracking-wide transition ${active
       ? 'text-white after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:bg-cta-hi'
@@ -78,7 +89,7 @@ export default function Nav() {
       </div>
       {/* phone: the fan-site notice stays in sight and opens the site's info links, in place of the footer line (GUI task 4);
           key={path} closes it after a navigation; the panel is fixed because the bar's overflow would clip it */}
-      <details key={path} className="group min-w-0 md:hidden">
+      <details key={path} ref={info} className="group min-w-0 md:hidden">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10px] leading-tight text-faint hover:text-text [&::-webkit-details-marker]:hidden">
           <Info size={14} aria-hidden className="shrink-0" />
           <span className="max-w-[8.5rem]">Site de fan, non affilié à Ankama<span className="sr-only"> : infos du site</span></span>
@@ -107,7 +118,8 @@ export default function Nav() {
           <Link href="/personnage" aria-current={path.startsWith('/personnage') ? 'page' : undefined}
             aria-label={`Personnages : ${ch.character.name}, ${breed ? `${breed}, ` : ''}niveau ${ch.character.level}`}
             className="flex items-center gap-2 rounded-md border border-line bg-surface p-0.5 text-xs hover:border-faint lg:pr-3">
-            <span className="h-8 w-8 overflow-hidden rounded border border-black/40" style={{ background: breedInfo?.hue ?? 'var(--color-surface-2)' }}>
+            <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded border border-black/40 text-muted" style={{ background: breedInfo?.hue ?? 'var(--color-surface-2)' }}>
+              {!breedInfo && <UserRound size={16} aria-hidden />}
               {breedInfo && <img src={breedInfo.art.portrait} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
             </span>
             <span className="hidden leading-tight lg:block">

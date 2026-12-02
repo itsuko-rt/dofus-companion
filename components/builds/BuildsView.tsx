@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Info, Shirt, Wrench, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Info, Shirt, SlidersHorizontal, Wrench, X } from 'lucide-react';
 import type { Element } from '../../src/spells.ts';
 import { DOFUSCOLLECTION } from '../../src/community-links.ts';
 import { sortBuilds, type BuildSort } from '../../src/build-order.ts';
@@ -67,6 +67,7 @@ export default function BuildsView() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [compare, setCompare] = useState<string[]>([]);
+  const [more, setMore] = useState(false);
 
   useEffect(() => { if (ch.character.element) setElement(ch.character.element); }, [ch.character.element]);
   useEffect(() => {
@@ -94,6 +95,9 @@ export default function BuildsView() {
   const toggleCompare = (id: string) => setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c.slice(-1), id]));
   const saved = (id: string) => ch.character.builds.some((b) => b.id === id);
   const control = 'rounded-lg border border-line bg-surface px-3 py-2 text-sm';
+  // phones (GUI task 6): class and level first, the other filters and the tool links folded until asked, so builds show sooner
+  const folded = more ? '' : 'hidden sm:block';
+  const changed = Number(element !== 'all') + Number(sort !== 'match');
 
   // a render function, not a component: a component declared in render remounts every card on each render
   const buildCard = (b: ApiBuild) => {
@@ -163,7 +167,7 @@ export default function BuildsView() {
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-6">
 
-        <Card className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <Card className="grid grid-cols-2 gap-3 lg:grid-cols-6">
           <label className="text-xs text-muted">Classe
             <select className={`${control} mt-1 w-full`} value={breed?.id ?? ''} onChange={(e) => setBreedId(e.target.value ? Number(e.target.value) : null)}>
               <option value="">Choisir…</option>
@@ -173,27 +177,31 @@ export default function BuildsView() {
           <label className="text-xs text-muted">Niveau
             <LevelInput className={`${control} mt-1 w-full`} value={lvl} onLevel={setLevel} />
           </label>
-          <label className="text-xs text-muted">Élément
+          <label className={`${folded} text-xs text-muted`}>Élément
             <select className={`${control} mt-1 w-full`} value={element} onChange={(e) => setElement(e.target.value as Element | 'all')}>
               <option value="all">Tous</option>{(['Feu', 'Eau', 'Terre', 'Air'] as const).map((el) => <option key={el}>{el}</option>)}
             </select>
           </label>
-          <label className="text-xs text-muted">Style de jeu
+          <label className={`${folded} text-xs text-muted`}>Style de jeu
             <select className={`${control} mt-1 w-full`} disabled title="Fashionista ne précise pas le style de jeu de ses builds">
               <option>{PLAYSTYLES.find((s) => s.id === ch.character.playstyle)?.label ?? 'Tous'} (non filtrable)</option>
             </select>
           </label>
-          <label className="text-xs text-muted">Version
+          <label className={`${folded} text-xs text-muted`}>Version
             <select className={`${control} mt-1 w-full`} disabled title="Nos données d’objets couvrent Dofus 3"><option>Dofus 3</option></select>
           </label>
-          <label className="text-xs text-muted">Trier par
+          <label className={`${folded} text-xs text-muted`}>Trier par
             <select className={`${control} mt-1 w-full`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               {SORTS.map((s) => <option key={s.id} value={s.id} disabled={!!s.disabled}>{s.label}{s.disabled ? ` — indisponible (${s.disabled})` : ''}</option>)}
             </select>
           </label>
+          <button type="button" aria-expanded={more} onClick={() => setMore(!more)}
+            className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg border border-line py-2 text-sm text-muted hover:text-text sm:hidden">
+            <SlidersHorizontal size={15} aria-hidden /> {more ? 'Moins de filtres' : `Plus de filtres et d’outils${changed ? ` (${changed})` : ''}`}
+          </button>
         </Card>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className={`mt-3 flex-wrap gap-2 ${more ? 'flex' : 'hidden'} sm:flex`}>
           <ButtonLink href="https://dofusfashionista.gg/setup/" target="_blank" rel="noopener noreferrer" variant="secondary"><Wrench size={15} aria-hidden /> Créer un build optimisé (Fashionista)</ButtonLink>
           <ButtonLink href="https://dofusbuilds.com/" target="_blank" rel="noopener noreferrer" variant="ghost">Simuler les dégâts (Dofus Builds) <ExternalLink size={13} /></ButtonLink>
           <ButtonLink href="https://dofuscreator.com/" target="_blank" rel="noopener noreferrer" variant="ghost">Dofus Creator <ExternalLink size={13} /></ButtonLink>

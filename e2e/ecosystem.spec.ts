@@ -71,6 +71,11 @@ test('community links: DofHub, DofusCollection and Doflinks open in a new tab wh
   await page.goto('/carte');
   await external(/^Doflinks$/, 'https://doflinks.fr/');
   await page.goto('/builds');
+  if (test.info().project.name === 'mobile') { // phones: filters and tool links folded behind one button (GUI task 6)
+    await expect(page.getByLabel('Trier par')).toBeHidden();
+    await page.getByRole('button', { name: /Plus de filtres/ }).click();
+    await expect(page.getByLabel('Trier par')).toBeVisible();
+  }
   await external(/DofusCollection/, 'https://www.dofuscollection.com/accueil');
 });
 
