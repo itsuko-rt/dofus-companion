@@ -4,8 +4,25 @@ import { character, collectErrors, expectNoErrors, localStore, seedLocal, STORE 
 // The sitemap (≈ 620 pages since the encyclopaedia dungeons and zones) is checked in 6 equal batches so each test stays far from its timeout when workers run in
 // parallel; the batch size follows the sitemap, so a growing sitemap never leaves pages unchecked.
 const SITEMAP_BATCHES = 6;
+
+// Pages scroll inside their own `overflow-y-auto` container, not the document (GUI « Next » 3, item 1): any vertical scroller
+// that also scrolls sideways is a bug. Boxes that ask for sideways scrolling (`overflow-x-auto`, `overflow-auto`: tables,
+// the quest map, carousels) are legit and skipped.
+const sidewaysOverflow = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const out: string[] = [];
+  const de = document.documentElement;
+  if (de.scrollWidth > innerWidth + 1) out.push(`document ${de.scrollWidth} > ${innerWidth}`);
+  for (const el of [document.querySelector('main'), ...document.querySelectorAll('main *')] as HTMLElement[]) {
+    if (!el || !el.clientWidth || /(^|\s)overflow-(x-)?(auto|scroll)(\s|$)/.test(el.getAttribute('class') ?? '')) continue;
+    const { overflowX } = getComputedStyle(el);
+    if ((overflowX === 'auto' || overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1) {
+      out.push(`${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').split(/\s+/).slice(0, 3).join('.')} ${el.scrollWidth} > ${el.clientWidth}`);
+    }
+  }
+  return out;
+});
 for (let b = 0; b < SITEMAP_BATCHES; b++) {
-  test(`every sitemap page loads with one h1, no script error and no CSP violation (batch ${b + 1}/${SITEMAP_BATCHES})`, async ({ page, request }) => {
+  test(`every sitemap page loads with one h1, no script error and no CSP violation (batch ${b + 1}/${SITEMAP_BATCHES})`, async ({ page, request, isMobile }) => {
     test.setTimeout(120_000);
     const xml = await (await request.get('/sitemap.xml')).text();
     const all = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
@@ -20,6 +37,10 @@ for (let b = 0; b < SITEMAP_BATCHES; b++) {
       if (r?.status() !== 200) bad.push(`${p}: ${r?.status()}`);
       const h1 = await page.locator('h1').count();
       if (h1 !== 1 && !/^\/(progression\/quetes|progression\/scan)/.test(p)) bad.push(`${p}: ${h1} h1`);
+      if (isMobile) {
+        await page.waitForLoadState('load'); // client-rendered lists (Dofus cards…) are there by then
+        for (const o of await sidewaysOverflow(page)) bad.push(`${p}: ${o}`);
+      }
     }
     expect(bad, bad.join('\n')).toEqual([]);
     expectNoErrors(errors);
@@ -28,7 +49,7 @@ for (let b = 0; b < SITEMAP_BATCHES; b++) {
 
 // Items, monsters and sets (≈ 27,700 sheets) are too many to crawl: robots.txt must list their sitemaps, and a sample of
 // each (first, last and three spread between) must load.
-test('robots.txt lists the encyclopaedia sitemaps; a sample of their item, monster and set sheets loads', async ({ page, request }) => {
+test('robots.txt lists the encyclopaedia sitemaps; a sample of their item, monster and set sheets loads', async ({ page, request, isMobile }) => {
   test.setTimeout(120_000);
   const robots = await (await request.get('/robots.txt')).text();
   const errors = collectErrors(page);
@@ -44,6 +65,15 @@ test('robots.txt lists the encyclopaedia sitemaps; a sample of their item, monst
       const res = await page.goto(p, { waitUntil: 'domcontentloaded' });
       if (res?.status() !== 200) bad.push(`${p}: ${res?.status()}`);
       if (await page.locator('h1').count() !== 1) bad.push(`${p}: not one h1`);
+      if (isMobile) { await page.waitForLoadState('load'); for (const o of await sidewaysOverflow(page)) bad.push(`${p}: ${o}`); }
+    }
+  }
+  // pages outside the sitemaps (no index), same sideways check on a phone
+  if (isMobile) {
+    await seedLocal(page);
+    for (const p of ['/compte', '/personnage', '/compagnon']) {
+      await page.goto(p, { waitUntil: 'load' });
+      for (const o of await sidewaysOverflow(page)) bad.push(`${p}: ${o}`);
     }
   }
   expect(bad, bad.join('\n')).toEqual([]);
@@ -654,6 +684,14 @@ test('quest list header: the region progress bar is readable at 375 px and on de
     await expect(bar).toBeVisible({ timeout: 20_000 });
     expect((await bar.boundingBox())!.width, `bar at ${width} px`).toBeGreaterThanOrEqual(64);
   }
+});
+
+test('Succès title band on a phone: the line under the title is shown whole (was cut with an ellipsis)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/progression/succes');
+  const line = page.locator('header').getByText('Aucun personnage : la progression reste dans ce navigateur.');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
 });
 
 test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {

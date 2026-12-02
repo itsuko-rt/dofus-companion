@@ -256,7 +256,7 @@ function Dashboard({ loaded, all, ready, who, query, setQuery }: { loaded: boole
           <div className="min-w-0">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#e9c784]">Journal de l’aventurier</p>
             <h1 className="title-hero text-2xl leading-tight text-white sm:text-[1.75rem]">Succès</h1>
-            <p className="truncate text-xs text-muted">{who}</p>
+            <p className="line-clamp-2 text-xs text-muted">{who}</p>
           </div>
         </div>
         {loaded && (
