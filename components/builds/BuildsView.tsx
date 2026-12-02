@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Info, Shirt, SlidersHorizontal, Wrench, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ExternalLink, Eye, GitCompare, Heart, Shirt, SlidersHorizontal, Wrench, X } from 'lucide-react';
 import type { Element } from '../../src/spells.ts';
 import { DOFUSCOLLECTION } from '../../src/community-links.ts';
 import { sortBuilds, type BuildSort } from '../../src/build-order.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
-import { Button, ButtonLink, Card, ElementTag, EmptyState, PageHero, SECTION, Term } from '../ui';
+import { Button, ButtonLink, Card, ElementTag, EmptyState, PageHero, SECTION, SourceNote, Term } from '../ui';
 import { LevelInput } from '../LevelInput';
 import { PLAYSTYLES, useCharacter } from '../useCharacter';
 
@@ -237,11 +237,10 @@ export default function BuildsView() {
           </>
         )}
 
-        <p className="mt-8 flex gap-2 text-xs text-faint">
-          <Info size={14} className="shrink-0" />
+        <SourceNote className="mt-8">
           Popularité et vues : chiffres publiés par Fashionista. Stats indicatives : objets au jet maximal, bonus de panoplie, points et parchemins du build.
           Non disponibles faute de source fiable : budget, prix, dégâts vérifiés et style de jeu.
-        </p>
+        </SourceNote>
         {compared.length === 2 && <ComparePanel a={compared[0]} b={compared[1]} onClose={() => setCompare([])} />}
       </div>
     </div>

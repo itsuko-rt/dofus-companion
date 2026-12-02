@@ -1,6 +1,6 @@
 // Shared UI primitives. Pages use these instead of repeating class strings.
 import Link from 'next/link';
-import { Check, CircleHelp, Lock, Play, X } from 'lucide-react';
+import { Check, CircleHelp, Info, Lock, Play, X } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { Status } from '../src/graph.ts';
 import type { Element } from '../src/spells.ts';
@@ -150,6 +150,16 @@ export function Drawer({ open, onClose, title, children }: { open: boolean; onCl
       </div>
       <div className="flex-1 overflow-y-auto p-4">{children}</div>
     </aside>
+  );
+}
+
+/** Small note on where the page's facts come from (or what is left out), usually at the end of a page. One look site-wide. */
+export function SourceNote({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cx('flex gap-2 text-xs leading-relaxed text-faint', className)}>
+      <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
+      <span>{children}</span>
+    </p>
   );
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PageHero } from '../../../../components/ui';
+import { PageHero, SourceNote } from '../../../../components/ui';
 import { dofusChain, dofusSlugs, guideContext, regions } from '../../../../src/guides-data.ts';
 import { pageMeta } from '../../../../src/seo.ts';
 
@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </section>
           );
         })}
-        <p className="mt-8 text-xs text-faint">Source : récompenses et conditions des quêtes et succès dans les fichiers du jeu ({c.version}).</p>
+        <SourceNote className="mt-8">Source : récompenses et conditions des quêtes et succès dans les fichiers du jeu ({c.version}).</SourceNote>
       </article>
     </div>
   );

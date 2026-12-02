@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
-import { PageHero } from '../../components/ui';
+import { PageHero, SourceNote } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
 import { DOFLINKS } from '../../src/community-links.ts';
 
@@ -50,10 +50,10 @@ export default function Page() {
             </li>
           ))}
         </ul>
-        <p className="text-xs leading-relaxed text-faint">
+        <SourceNote>
           Sites indépendants, sans lien avec Atlas des Douze ni avec Ankama. Leurs contenus, publicités et règles de confidentialité sont les leurs.
           D’autres outils de fans sont répertoriés sur <a href={DOFLINKS} target="_blank" rel="noopener noreferrer" className="underline">Doflinks</a>.
-        </p>
+        </SourceNote>
       </div>
     </div>
   );

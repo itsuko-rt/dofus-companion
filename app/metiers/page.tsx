@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import ProfessionsIndex from '../../components/professions/ProfessionsIndex';
-import { PageHero } from '../../components/ui';
+import { PageHero, SourceNote } from '../../components/ui';
 import { latestDb } from '../../src/load.ts';
 import { pageMeta } from '../../src/seo.ts';
 import { DOFHUB } from '../../src/community-links.ts';
@@ -21,9 +21,9 @@ export default function Page() {
         <p className="max-w-2xl text-sm text-white/80">Ressources par niveau, lieux de récolte et recettes, d’après les données du jeu.</p>
       </PageHero>
       <div className="mx-auto max-w-4xl px-4 py-6">
-        <p className="text-sm text-muted">Prix des ressources et rentabilité des fabrications : Atlas ne les calcule pas, voyez <a href={DOFHUB} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">DofHub</a> (site externe, nouvel onglet).</p>
-        {jobs.length ? <div className="mt-4"><ProfessionsIndex jobs={jobs} /></div>
-          : <p className="mt-4 text-sm text-muted">Données des métiers absentes : lancez <code>npm run import</code>.</p>}
+        {jobs.length ? <ProfessionsIndex jobs={jobs} />
+          : <p className="text-sm text-muted">Données des métiers absentes : lancez <code>npm run import</code>.</p>}
+        <SourceNote className="mt-6">Prix des ressources et rentabilité des fabrications : Atlas ne les calcule pas, voyez <a href={DOFHUB} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">DofHub</a> (site externe, nouvel onglet).</SourceNote>
       </div>
     </div>
   );

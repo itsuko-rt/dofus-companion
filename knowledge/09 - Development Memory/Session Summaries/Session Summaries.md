@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-02 One source note component]]
 - [[2026-12-02 Job levels and shorter title bands]]
 - [[2026-12-02 Quest list groups folded]]
 - [[2026-12-02 Quest list on phones]]

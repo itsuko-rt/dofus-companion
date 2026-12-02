@@ -10,7 +10,7 @@ import { checkInput, plan } from '../../src/craft-calc.ts';
 import SourceLabel from './SourceLabel';
 import { jobSlug } from '../../src/professions-shared.ts';
 import { useCharacter } from '../useCharacter';
-import { Button, ButtonLink, Card, ProgressBar, SectionTitle } from '../ui';
+import { Button, ButtonLink, Card, ProgressBar, SectionTitle, SourceNote } from '../ui';
 import { ItemIcon } from './jobIcons';
 
 const PAGE = 40;
@@ -96,9 +96,9 @@ export default function JobGuide({ details, recipeTotal }: { details: JobDetails
               );
             })}
           </ol>
-          <p className="mt-2 text-xs text-faint">
+          <SourceNote className="mt-2">
             Paliers et zones : données officielles du jeu {version}. L’expérience gagnée par récolte, l’affluence sur les spots et les prix ne font pas partie de ces données : ils ne sont pas affichés plutôt que devinés.
-          </p>
+          </SourceNote>
         </section>
       )}
 
@@ -146,7 +146,7 @@ function Recipes({ recipes, total, level, jobs }: { recipes: RecipeInfo[]; total
       </ul>
       {shown.length === 0 && <p className="mt-2 text-sm text-muted">Aucune recette ne correspond.</p>}
       {limit < shown.length && <Button className="mt-3 w-full" onClick={() => setLimit((n) => n + PAGE)}>Afficher les {Math.min(PAGE, shown.length - limit)} suivantes ({shown.length - limit} restantes)</Button>}
-      <p className="mt-2 text-xs text-faint">« Butin » : ni récolté ni fabriqué ; jusqu’à 3 monstres qui le lâchent, avec leur chance de base avant prospection (données du jeu). « Butin ou achat » : aucun monstre ne le lâche dans les données (boutique, quête…). L’expérience de fabrication et le coût n’y figurent pas.</p>
+      <SourceNote className="mt-2">« Butin » : ni récolté ni fabriqué ; jusqu’à 3 monstres qui le lâchent, avec leur chance de base avant prospection (données du jeu). « Butin ou achat » : aucun monstre ne le lâche dans les données (boutique, quête…). L’expérience de fabrication et le coût n’y figurent pas.</SourceNote>
     </section>
   );
 }

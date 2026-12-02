@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ChevronRight, Gem, Scroll, Trophy, type LucideIcon } from 'lucide-react';
-import { PageHero, SECTION } from '../ui';
+import { PageHero, SECTION, SourceNote } from '../ui';
 import type { AchievementRef, Ref } from '../../src/encyclopedia.ts';
 import type { EncyKind } from '../../src/encyclopedia-shared.ts';
 import { KIND_ICON } from './icons';
@@ -25,7 +25,7 @@ export function SheetLayout({ kind, kicker, title, meta, crumbs, children, aside
         <div className="flex min-w-0 flex-col gap-5">{children}</div>
         {aside && <aside className="flex min-w-0 flex-col gap-5">{aside}</aside>}
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-[11px] text-faint">{VERSION_NOTE}</p>
+      <SourceNote className="mx-auto max-w-6xl px-4 pb-8">{VERSION_NOTE}</SourceNote>
     </div>
   );
 }

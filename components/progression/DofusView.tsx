@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { Fragment } from 'react';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { DofusInfo } from '../../src/load.ts';
 import { nodeName } from '../../src/graph.ts';
 import { nextOnTheWay } from '../../src/views.ts';
 import { useGame } from '../quests/useGame';
 import { questHref, regionPath } from '../quests/NextSteps';
-import { Card, PageHero, ProgressBar, StatusPill } from '../ui';
+import { Card, PageHero, ProgressBar, SourceNote, StatusPill } from '../ui';
 
 export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
   const { status, ch, graph } = useGame();
@@ -86,7 +86,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
             );
           })}
         </ul>
-        <p className="mt-6 flex items-center gap-1 text-xs text-faint"><ExternalLink size={12} /> Source : récompenses de quêtes et de succès des fichiers du jeu.</p>
+        <SourceNote className="mt-6">Source : récompenses de quêtes et de succès des fichiers du jeu.</SourceNote>
       </div>
     </div>
   );

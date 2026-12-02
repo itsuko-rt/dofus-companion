@@ -7,7 +7,7 @@ import { encyHref } from '../../src/encyclopedia-shared.ts';
 import { Search, Shirt } from 'lucide-react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { useCharacter } from '../useCharacter';
-import { Card, EmptyState, PageHero, SECTION } from '../ui';
+import { Card, EmptyState, PageHero, SECTION, SourceNote } from '../ui';
 
 interface ItemRow { id: number; name: string; type: string; level: number; setId: number | null; setName: string | null; effects: string[]; obtain: IngredientSource; ingredients: { id: number; qty: number; name: string; known: boolean }[] }
 
@@ -77,7 +77,7 @@ export default function EquipmentView({ types }: { types: { id: number; name: st
             </ul>
           </>
         )}
-        <p className="mt-6 text-xs text-faint">Les données du jeu ne définissent pas de « rareté » pour les objets de Dofus 3 : aucune n’est affichée.</p>
+        <SourceNote className="mt-6">Les données du jeu ne définissent pas de « rareté » pour les objets de Dofus 3 : aucune n’est affichée.</SourceNote>
       </div>
     </div>
   );
