@@ -67,7 +67,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                     {d.quests.map((q) => (
                       <Fragment key={`q${q.id}`}>
                         <Link href={`${regionPath(q.category)}#quest:${q.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
-                          <span className="min-w-0 truncate">Quête : {q.name}</span>{graph && <StatusPill status={status(`quest:${q.id}`)} />}
+                          <span className="line-clamp-2 min-w-0 leading-snug" title={q.name}>Quête : {q.name}</span>{graph && <StatusPill status={status(`quest:${q.id}`)} className="shrink-0" />}
                         </Link>
                         {!has && nextStep(`quest:${q.id}`)}
                       </Fragment>
@@ -75,7 +75,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                     {d.achievements.map((a) => (
                       <Fragment key={`a${a.id}`}>
                         <Link href="/progression/succes" className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
-                          <span className="min-w-0 truncate">Succès : {a.name}</span>{graph && <StatusPill status={status(`ach:${a.id}`)} />}
+                          <span className="line-clamp-2 min-w-0 leading-snug" title={a.name}>Succès : {a.name}</span>{graph && <StatusPill status={status(`ach:${a.id}`)} className="shrink-0" />}
                         </Link>
                         {!has && nextStep(`ach:${a.id}`)}
                       </Fragment>
