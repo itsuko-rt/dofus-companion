@@ -58,7 +58,8 @@ export default function Nav() {
         const active = l.match(path);
         return (
           <Link key={l.href} href={l.href} aria-current={active ? 'page' : undefined} className={link(active, 'hidden md:inline-flex')}>
-            <Icon size={15} aria-hidden /> {l.label}
+            {/* words only at 768–1023 px, so the companion and account links fit without a sideways scroll (GUI task 7) */}
+            <Icon size={15} aria-hidden className="hidden lg:block" /> {l.label}
           </Link>
         );
       })}
@@ -76,13 +77,15 @@ export default function Nav() {
         })}
       </div>
       <div className="ml-auto flex h-full shrink-0 items-center gap-2">
-        {companion.paired && (
-          <Link href="/compagnon" className={`flex items-center gap-1 rounded-md px-2 py-1 text-xs ${companion.connected ? 'text-done' : 'text-muted'}`}
-            aria-label={companion.connected ? `Compagnon Windows relié${companion.pending.length ? `, ${companion.pending.length} à confirmer` : ''}` : 'Compagnon Windows déconnecté'}>
-            {companion.connected ? <MonitorCheck size={16} aria-hidden /> : <MonitorX size={16} aria-hidden />}
-            {companion.pending.length > 0 && <span className="rounded-full bg-accent px-1.5 text-[10px] font-semibold text-accent-ink">{companion.pending.length}</span>}
-          </Link>
-        )}
+        {/* the sync tools stay in sight (GUI task 3): « Compagnon » before pairing, its status after */}
+        <Link href="/compagnon" aria-current={path.startsWith('/compagnon') ? 'page' : undefined}
+          className={`${link(path.startsWith('/compagnon'))} ${companion.paired ? (companion.connected ? '!text-done' : '') : ''}`}
+          title="Compagnon Windows"
+          aria-label={!companion.paired ? 'Compagnon' : companion.connected ? `Compagnon Windows relié${companion.pending.length ? `, ${companion.pending.length} à confirmer` : ''}` : 'Compagnon Windows déconnecté'}>
+          {companion.paired && !companion.connected ? <MonitorX size={16} aria-hidden /> : <MonitorCheck size={16} aria-hidden />}
+          <span className="hidden 2xl:inline">Compagnon</span>
+          {companion.pending.length > 0 && <span className="rounded-full bg-accent px-1.5 text-[10px] font-semibold text-accent-ink">{companion.pending.length}</span>}
+        </Link>
         {/* the characters page sits behind the active character (portrait only below 1024 px) */}
         {ch.hasCharacter ? (
           <Link href="/personnage" aria-current={path.startsWith('/personnage') ? 'page' : undefined}

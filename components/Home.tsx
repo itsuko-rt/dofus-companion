@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, ScanLine, Swords, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, MonitorCheck, RefreshCw, ScanLine, Swords, Trophy } from 'lucide-react';
+import { useCompanionSync } from './companion/companion-sync';
 import type { DofusInfo } from '../src/load.ts';
 import { nodeName, type Graph, type Status } from '../src/graph.ts';
 import { nextOnTheWay } from '../src/views.ts';
@@ -38,8 +39,27 @@ function Gauge({ label, value, max, color }: { label: string; value: number; max
 const SHORTCUTS = [
   { href: '/builds', label: 'Builds', text: 'Des builds réels pour votre classe et votre niveau.', icon: Swords, color: 'var(--color-sec-builds)' },
   { href: '/progression/succes', label: 'Succès', text: 'Votre journal d’aventurier, objectif par objectif.', icon: Trophy, color: 'var(--color-sec-achievements)' },
-  { href: '/progression/scan', label: 'Scanner', text: 'Une capture de Dofus, et votre progression se met à jour.', icon: ScanLine, color: 'var(--color-sec-scan)' },
 ];
+
+// GUI task 3: both ways to bring in-game progress to the site, side by side (the scanner and the Windows companion)
+function SyncCard() {
+  const companion = useCompanionSync();
+  const sub = 'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-2';
+  return (
+    <section aria-labelledby="sync-title" className="flex h-full flex-col gap-2 rounded-md border border-line bg-surface p-4">
+      <Diamond color="var(--color-sec-scan)" size={26}><RefreshCw size={15} /></Diamond>
+      <h2 id="sync-title" className="font-display uppercase tracking-wide">Synchroniser</h2>
+      <p className="text-sm text-muted">Votre progression dans Dofus, reportée ici.</p>
+      <div className="-mx-2 mt-auto flex flex-col">
+        <Link href="/progression/scan" className={sub}><ScanLine size={14} className="text-accent" aria-hidden /> Scanner une capture</Link>
+        <Link href="/compagnon" className={sub}>
+          <MonitorCheck size={14} className="text-accent" aria-hidden />
+          Compagnon Windows <span className={`ml-auto text-xs ${companion.connected ? 'text-done' : 'text-muted'}`}>{!companion.paired ? 'non relié' : companion.connected ? 'relié' : 'déconnecté'}</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 function WhatNow({ dofus, dungeons, level, graph, done, status }: {
   dofus: DofusInfo[]; dungeons: Dungeon[]; level: number; graph: Graph; done: ReadonlySet<string>; status: (id: string) => Status;
@@ -212,6 +232,7 @@ export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[
                 </li>
               );
             })}
+            <li><SyncCard /></li>
           </ul>
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME} />
           {breed && (

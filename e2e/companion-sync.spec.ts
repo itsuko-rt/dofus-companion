@@ -200,4 +200,6 @@ test('without pairing, nothing calls the companion and the site works as before'
   await page.waitForTimeout(1500);
   expect(calls).toEqual([]);
   await expect(page.getByRole('link', { name: /Compagnon Windows/ })).toHaveCount(0);
+  // GUI task 3: the bar still offers the companion page before pairing, under its plain name
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Compagnon', exact: true })).toBeVisible();
 });

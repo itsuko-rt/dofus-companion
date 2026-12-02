@@ -73,6 +73,17 @@ test('navigation bar reaches every section; skip link works from the keyboard', 
   await expect(nav.getByRole('link', { name: 'Encyclopédie' })).toHaveAttribute('aria-current', 'page');
   // the bar fits the phone width (no horizontal page scroll)
   if (isMobile) expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  // GUI tasks 3 and 7: the companion link is always in the bar, and the bar does not scroll sideways
+  for (const width of [768, 800, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(nav.getByRole('link', { name: 'Compagnon', exact: true })).toBeVisible();
+    expect(await nav.evaluate((el) => el.scrollWidth <= el.clientWidth), `bar scrolls at ${width} px`).toBe(true);
+  }
+  // the home page's « Synchroniser » card links both sync tools
+  await page.goto('/');
+  const sync = page.getByRole('region', { name: 'Synchroniser' });
+  await expect(sync.getByRole('link', { name: 'Scanner une capture' })).toHaveAttribute('href', '/progression/scan');
+  await expect(sync.getByRole('link', { name: /Compagnon Windows/ })).toHaveAttribute('href', '/compagnon');
   expectNoErrors(errors);
 });
 
