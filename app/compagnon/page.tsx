@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
   if (popup) return <div className="h-full"><CompanionView standalone /></div>;
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color={SECTION.scan} kicker="Pendant que vous jouez" title="Compagnon" />
+      <PageHero trail={[['Accueil', '/'], ['Compagnon', '/compagnon']]} color={SECTION.scan} kicker="Pendant que vous jouez" title="Compagnon" />
       <div className="px-4 pt-4"><CompanionSyncPanel /></div>
       <CompanionView />
     </div>

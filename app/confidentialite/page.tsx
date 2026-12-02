@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Breadcrumbs from '../../components/Breadcrumbs';
 import ConsentButton from '../../components/ConsentButton';
 import { Card, PageHero } from '../../components/ui';
 import { BRAND } from '../../src/brand.ts';
@@ -20,9 +19,8 @@ export default function Page() {
   const analytics = !!process.env.NEXT_PUBLIC_CF_BEACON_TOKEN;
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-account)" kicker={BRAND.name} title="Confidentialité et cookies" />
+      <PageHero width="max-w-3xl" trail={[['Accueil', '/'], ['Confidentialité et cookies', '/confidentialite']]} color="var(--color-sec-account)" kicker={BRAND.name} title="Confidentialité et cookies" />
       <article className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 text-sm leading-relaxed text-muted">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Confidentialité et cookies', '/confidentialite']]} />
         <p className="text-xs text-faint">Dernière mise à jour : 20 novembre 2026.</p>
 
         <section>

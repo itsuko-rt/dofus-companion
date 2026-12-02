@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BookOpen, Egg, ExternalLink, Map as MapIcon } from 'lucide-react';
 import AdSlot from '../../../../components/AdSlot';
-import Breadcrumbs from '../../../../components/Breadcrumbs';
 import { ButtonLink, PageHero } from '../../../../components/ui';
 import { guideContext, regionQuests, regions } from '../../../../src/guides-data.ts';
 import { pageMeta } from '../../../../src/seo.ts';
@@ -34,15 +33,14 @@ export default async function Page({ params }: { params: Promise<{ region: strin
   const chains = `${r.chains} chaîne${r.chains > 1 ? 's' : ''}`;
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-quests)" kicker={`${r.groupLabel} · ${levels(r.levelMin, r.levelMax)}`} title={`Quêtes : ${r.name}`}>
+      <PageHero width="max-w-4xl" trail={[['Accueil', '/'], ['Guides', '/guides'], ['Quêtes', '/guides/quetes'], [r.name, `/guides/quetes/${r.slug}`]]} color="var(--color-sec-quests)" kicker={`${r.groupLabel} · ${levels(r.levelMin, r.levelMax)}`} title={`Quêtes : ${r.name}`}>
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm text-white/80">{r.quests} quêtes · {chains} · données du jeu {c.version}</p>
           <ButtonLink href={`/progression/quetes/${r.slug}`} variant="primary"><MapIcon size={15} /> Ouvrir la carte interactive</ButtonLink>
         </div>
       </PageHero>
       <article className="mx-auto max-w-4xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides'], ['Quêtes', '/guides/quetes'], [r.name, `/guides/quetes/${r.slug}`]]} />
-        <section className="mt-5 text-sm leading-relaxed text-muted">
+        <section className="text-sm leading-relaxed text-muted">
           <h2 className="mb-1 font-display text-base text-text">En bref</h2>
           <p>
             {r.name} compte <b className="text-text">{r.quests} quêtes</b> ({levels(r.levelMin, r.levelMax)}) : {chains} de quêtes liées

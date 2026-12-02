@@ -24,7 +24,7 @@ What works and stays: the home page's « Que faire maintenant ? » for the activ
 
 ## Ordered GUI tasks
 1. ~~Five labelled sections at every width, a bottom tab bar on phones, characters behind the chip, Équipement under Encyclopédie~~ **built and tested 2026-12-02** ([[2026-12-02 GUI audit and labelled navigation]]). Fixes 1, 2, 3.
-2. **One page header**: `PageHero` with the breadcrumbs inside the band, used by Encyclopédie, Métiers, Builds, Équipement, Compagnon; drop the radial-glow variant. Fixes 5.
+2. ~~One page header: `PageHero` with the breadcrumbs inside the band, used by Encyclopédie, Métiers, Builds, Équipement, Compagnon; drop the radial-glow variant~~ **built and tested 2026-12-02** ([[2026-12-02 One page header]]): every page that has a band now uses `PageHero` (24 files, encyclopedia sheets included), breadcrumbs at the top of the band, band width matched to the page body. Left apart on purpose: the achievement journal's header (a progress ring and three counters, not a title band) keeps its glow. Fixes 5.
 3. **Sync tools in sight**: the companion status link always in the top bar (« Compagnon » when not paired), and a « Synchroniser » card on the home page linking the scanner and the companion. Fixes 4.
 4. **Phone footer**: one « Infos » link (or the links at the end of the page content) instead of a line on every screen. Fixes 6.
 5. **New character hero**: the empty portrait becomes a « Choisir la classe » call to action. Fixes 7.

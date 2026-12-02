@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Breadcrumbs from '../../components/Breadcrumbs';
 import { PageHero } from '../../components/ui';
 import { BRAND } from '../../src/brand.ts';
 import { pageMeta } from '../../src/seo.ts';
@@ -14,11 +13,10 @@ export const metadata: Metadata = pageMeta({
 export default function Page() {
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-quests)" kicker="À propos" title={BRAND.name}>
+      <PageHero width="max-w-3xl" trail={[['Accueil', '/'], ['À propos', '/a-propos']]} color="var(--color-sec-quests)" kicker="À propos" title={BRAND.name}>
         <p className="max-w-2xl text-sm text-white/80">{BRAND.tagline}</p>
       </PageHero>
       <article className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6 text-sm leading-relaxed text-muted">
-        <Breadcrumbs trail={[['Accueil', '/'], ['À propos', '/a-propos']]} />
         <section>
           <h2 className="mb-1 font-display text-base text-text">Ce que fait le site</h2>
           <ul className="list-disc pl-5">

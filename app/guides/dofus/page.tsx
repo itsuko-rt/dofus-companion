@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Breadcrumbs from '../../../components/Breadcrumbs';
 import { PageHero } from '../../../components/ui';
 import { dofusChain, dofusSlugs, guideContext } from '../../../src/guides-data.ts';
 import { pageMeta } from '../../../src/seo.ts';
@@ -19,12 +18,11 @@ export default function Page() {
   const slugs = dofusSlugs(list);
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="#7a4a12" kicker="Guide" title="Comment obtenir chaque Dofus">
+      <PageHero width="max-w-5xl" trail={[['Accueil', '/'], ['Guides', '/guides'], ['Dofus', '/guides/dofus']]} color="#7a4a12" kicker="Guide" title="Comment obtenir chaque Dofus">
         <p className="max-w-2xl text-sm text-white/80">Les {list.length} Dofus du jeu, du plus accessible au plus exigeant. Données du jeu {c?.version ?? ''}.</p>
       </PageHero>
       <article className="mx-auto max-w-5xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides'], ['Dofus', '/guides/dofus']]} />
-        <section className="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
+        <section className="max-w-3xl text-sm leading-relaxed text-muted">
           <h2 className="mb-1 font-display text-base text-text">Ce qu’il faut savoir</h2>
           <p>
             Les Dofus sont des œufs de dragon qui se portent comme un équipement. La plupart s’obtiennent en terminant une quête

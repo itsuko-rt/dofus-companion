@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen, Castle, Map as MapIcon, MapPin, Package, Shirt, Skull } from 'lucide-react';
-import Breadcrumbs from '../../components/Breadcrumbs';
+import { PageHero, SECTION } from '../../components/ui';
 import EncyclopediaSearch from '../../components/encyclopedia/EncyclopediaSearch';
 import { latestDb } from '../../src/load.ts';
 import { loadBrowse } from '../../src/encyclopedia.ts';
@@ -20,21 +20,11 @@ export default function Page() {
   const b = db ? loadBrowse(db) : null;
   return (
     <div className="h-full overflow-y-auto">
-      <header className="relative isolate overflow-hidden border-b border-accent/25 bg-surface">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_srgb,var(--color-sec-achievements)_35%,transparent),transparent_65%)]" />
-        <div className="mx-auto max-w-6xl px-4 pb-6 pt-3">
-          <Breadcrumbs trail={[['Accueil', '/'], ['Encyclopédie', '/encyclopedie']]} />
-          <div className="mt-3 flex items-center gap-3">
-            <BookOpen size={26} className="text-accent" aria-hidden />
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#e9c784]">Monde des Douze</p>
-              <h1 className="title-hero text-2xl text-white sm:text-[1.75rem]">Encyclopédie</h1>
-            </div>
-          </div>
-          {b && <p className="mt-2 max-w-2xl text-sm text-muted">{fmt(b.counts.monsters)} monstres, {fmt(b.counts.items)} objets, {fmt(b.counts.dungeons)} donjons, {fmt(b.counts.zones)} zones et {fmt(b.counts.sets)} panoplies, reliés entre eux : d’un monstre à ses butins, d’un objet à sa recette, d’un donjon à ses succès.</p>}
-          <div className="mt-4 max-w-2xl"><EncyclopediaSearch autoFocus /></div>
-        </div>
-      </header>
+      <PageHero color={SECTION.achievements} width="max-w-6xl" trail={[['Accueil', '/'], ['Encyclopédie', '/encyclopedie']]}
+        icon={<BookOpen size={26} className="text-accent" aria-hidden />} kicker="Monde des Douze" title="Encyclopédie">
+        {b && <p className="max-w-2xl text-sm text-muted">{fmt(b.counts.monsters)} monstres, {fmt(b.counts.items)} objets, {fmt(b.counts.dungeons)} donjons, {fmt(b.counts.zones)} zones et {fmt(b.counts.sets)} panoplies, reliés entre eux : d’un monstre à ses butins, d’un objet à sa recette, d’un donjon à ses succès.</p>}
+        <div className="mt-2 max-w-2xl"><EncyclopediaSearch autoFocus /></div>
+      </PageHero>
       {!b ? <p className="p-8 text-sm text-muted">Base de jeu absente : lancez l’import.</p> : (
         <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-2">
           <section>

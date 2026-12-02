@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Breadcrumbs from '../../../components/Breadcrumbs';
 import { Card, PageHero } from '../../../components/ui';
 import { guideContext, regions } from '../../../src/guides-data.ts';
 import { REGION_GROUPS } from '../../../src/regions.ts';
@@ -17,12 +16,11 @@ export default function Page() {
   const total = rs.reduce((s, r) => s + r.quests, 0);
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-quests)" kicker="Guide" title="Les quêtes de DOFUS, région par région">
+      <PageHero width="max-w-6xl" trail={[['Accueil', '/'], ['Guides', '/guides'], ['Quêtes', '/guides/quetes']]} color="var(--color-sec-quests)" kicker="Guide" title="Les quêtes de DOFUS, région par région">
         <p className="max-w-2xl text-sm text-white/80">{total} quêtes réparties en {rs.length} catégories, d’après les données du jeu {c?.version ?? ''}.</p>
       </PageHero>
       <article className="mx-auto max-w-6xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides'], ['Quêtes', '/guides/quetes']]} />
-        <section className="mt-5 max-w-3xl text-sm leading-relaxed text-muted">
+        <section className="max-w-3xl text-sm leading-relaxed text-muted">
           <h2 className="mb-1 font-display text-base text-text">Comment lire ce guide</h2>
           <p>
             Une quête ne devient disponible que lorsque ses conditions sont remplies : terminer d’autres quêtes, atteindre un niveau,

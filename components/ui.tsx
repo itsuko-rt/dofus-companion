@@ -4,6 +4,7 @@ import { Check, CircleHelp, Lock, Play, X } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { Status } from '../src/graph.ts';
 import type { Element } from '../src/spells.ts';
+import Breadcrumbs from './Breadcrumbs';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -37,19 +38,27 @@ export const SECTION = {
 /**
  * Banner at the top of a page: dark band tinted with the section colour and underlined in it, optional official
  * artwork on the right (local copy, see scripts/fetch-assets.ts) that simply does not show when it was not downloaded.
- * One scrim, only over artwork, for legibility.
+ * One scrim, only over artwork, for legibility. The one page header of the site (ADR-0018): the breadcrumbs, when the
+ * page has some, sit at the top of the band; `width` matches the page body's max width so both line up.
  */
-export function PageHero({ title, kicker, color, image, children, className }: {
-  title: ReactNode; kicker?: ReactNode; color: string; image?: string; children?: ReactNode; className?: string;
+export function PageHero({ title, kicker, color, image, icon, trail, width = 'max-w-7xl', children, className }: {
+  title: ReactNode; kicker?: ReactNode; color: string; image?: string; icon?: ReactNode; trail?: [string, string][];
+  width?: string; children?: ReactNode; className?: string;
 }) {
+  const heading = (
+    <div className="min-w-0">
+      {kicker && <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#ffe2a6]">{kicker}</p>}
+      <h1 className="title-hero text-2xl leading-tight text-white sm:text-3xl">{title}</h1>
+    </div>
+  );
   return (
     <header className={cx('relative isolate overflow-hidden border-b-2', className)}
       style={{ borderColor: color, backgroundColor: `color-mix(in srgb, ${color} 22%, var(--color-bg))`,
         backgroundImage: image ? `url(${image})` : undefined, backgroundSize: 'cover', backgroundPosition: 'right center' }}>
       {image && <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/70 to-transparent" aria-hidden />}
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 sm:py-8">
-        {kicker && <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#ffe2a6]">{kicker}</p>}
-        <h1 className="title-hero text-2xl leading-tight text-white sm:text-3xl">{title}</h1>
+      <div className={cx('mx-auto flex flex-col gap-2 px-4 pb-6 sm:pb-8', trail ? 'pt-3' : 'pt-6 sm:pt-8', width)}>
+        {trail && <div className="mb-2"><Breadcrumbs trail={trail} /></div>}
+        {icon ? <div className="flex items-center gap-3">{icon}{heading}</div> : heading}
         {children}
       </div>
     </header>

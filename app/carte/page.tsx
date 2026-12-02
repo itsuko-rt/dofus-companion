@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
-import Breadcrumbs from '../../components/Breadcrumbs';
 import { PageHero } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
 import { DOFLINKS } from '../../src/community-links.ts';
@@ -26,11 +25,10 @@ const TOOLS = [
 export default function Page() {
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-quests)" kicker="Cartes" title="Cartes du monde">
+      <PageHero width="max-w-3xl" trail={[['Accueil', '/'], ['Cartes', '/carte']]} color="var(--color-sec-quests)" kicker="Cartes" title="Cartes du monde">
         <p className="max-w-2xl text-sm text-white/80">Deux outils de la communauté, chacun dans son domaine. Ils s’ouvrent dans un nouvel onglet.</p>
       </PageHero>
       <div className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Cartes', '/carte']]} />
         <ul className="grid gap-4 sm:grid-cols-2">
           {TOOLS.map((t) => (
             <li key={t.name}>

@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-02 One page header]]
 - [[2026-12-02 GUI audit and labelled navigation]]
 - [[2026-12-01 Map OU choice opens drawer]]
 - [[2026-12-01 Quest map hidden first load crash]]

@@ -8,7 +8,6 @@ import { Search, Shirt } from 'lucide-react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { useCharacter } from '../useCharacter';
 import { Card, EmptyState, PageHero, SECTION } from '../ui';
-import Breadcrumbs from '../Breadcrumbs';
 
 interface ItemRow { id: number; name: string; type: string; level: number; setId: number | null; setName: string | null; effects: string[]; obtain: IngredientSource; ingredients: { id: number; qty: number; name: string; known: boolean }[] }
 
@@ -35,12 +34,11 @@ export default function EquipmentView({ types }: { types: { id: number; name: st
 
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color={SECTION.builds} kicker="Encyclopédie" title="Équipement">
+      <PageHero width="max-w-6xl" trail={[['Accueil', '/'], ['Encyclopédie', '/encyclopedie'], ['Équipement', '/equipement']]} color={SECTION.achievements} kicker="Encyclopédie" title="Équipement">
         <p className="text-sm text-white/80">Tous les objets équipables du jeu, avec leurs effets officiels.</p>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Encyclopédie', '/encyclopedie'], ['Équipement', '/equipement']]} />
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="relative w-full sm:w-72">
             <span className="sr-only">Rechercher un objet</span>
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />

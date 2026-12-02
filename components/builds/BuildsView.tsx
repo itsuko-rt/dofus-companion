@@ -42,7 +42,8 @@ const GROUPS: { title: string; stats: [string, string, string?][] }[] = [
     ['waterElementResistPercent', 'Eau %'], ['airElementResistPercent', 'Air %'],
   ] },
 ];
-const KEY_STATS = ['actionPoints', 'movementPoints', 'range', 'vitality'];
+const TRAIL: [string, string][] = [['Accueil', '/'], ['Builds', '/builds']];
+const KEY_STATS =['actionPoints', 'movementPoints', 'range', 'vitality'];
 
 type Sort = BuildSort;
 const SORTS: { id: Sort | 'budget' | 'damage'; label: string; disabled?: string }[] = [
@@ -88,7 +89,7 @@ export default function BuildsView() {
   }, [data, element, lvl, sort]);
 
   // server HTML and first paint: the page title, before the character is read from the browser
-  if (!ch.ready) return <div className="h-full overflow-y-auto"><PageHero color={SECTION.builds} kicker="Forge et équipement" title="Builds de la communauté" /></div>;
+  if (!ch.ready) return <div className="h-full overflow-y-auto"><PageHero width="max-w-6xl" trail={TRAIL} color={SECTION.builds} kicker="Forge et équipement" title="Builds de la communauté" /></div>;
   const compared = data?.builds.filter((b) => compare.includes(b.id)) ?? [];
   const toggleCompare = (id: string) => setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c.slice(-1), id]));
   const saved = (id: string) => ch.character.builds.some((b) => b.id === id);
@@ -154,7 +155,7 @@ export default function BuildsView() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color={SECTION.builds} kicker="Forge et équipement" title="Builds de la communauté" image={SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed)?.art.scene}>
+      <PageHero width="max-w-6xl" trail={TRAIL} color={SECTION.builds} kicker="Forge et équipement" title="Builds de la communauté" image={SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed)?.art.scene}>
         <p className="max-w-3xl text-sm text-white/80">
           Des équipements complets partagés sur <a className="text-[#ffe2a6] underline" href="https://dofusfashionista.gg" target="_blank" rel="noopener noreferrer">Dofus Fashionista</a>,
           classés pour votre personnage. Objets et stats sont recalculés avec les données officielles du jeu.
@@ -162,7 +163,7 @@ export default function BuildsView() {
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-6">
 
-        <Card className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <Card className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <label className="text-xs text-muted">Classe
             <select className={`${control} mt-1 w-full`} value={breed?.id ?? ''} onChange={(e) => setBreedId(e.target.value ? Number(e.target.value) : null)}>
               <option value="">Choisir…</option>

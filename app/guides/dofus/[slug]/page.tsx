@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Breadcrumbs from '../../../../components/Breadcrumbs';
 import { PageHero } from '../../../../components/ui';
 import { dofusChain, dofusSlugs, guideContext, regions } from '../../../../src/guides-data.ts';
 import { pageMeta } from '../../../../src/seo.ts';
@@ -38,11 +37,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const icon = d.iconId != null ? `/ankama/items/${d.iconId}.png` : null;
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="#7a4a12" kicker={`Dofus · niveau ${d.levels.join(' ou ')}`} title={d.name}>
+      <PageHero width="max-w-4xl" trail={[['Accueil', '/'], ['Guides', '/guides'], ['Dofus', '/guides/dofus'], [d.name, `/guides/dofus/${slug}`]]} color="#7a4a12" kicker={`Dofus · niveau ${d.levels.join(' ou ')}`} title={d.name}>
         {icon && <img src={icon} alt={`Icône du ${d.name}`} width={64} height={64} />}
       </PageHero>
       <article className="mx-auto max-w-4xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides'], ['Dofus', '/guides/dofus'], [d.name, `/guides/dofus/${slug}`]]} />
         {chains.length > 0 && (
           <a href={`/compagnon?guide=${slug}`} className="mt-4 inline-flex items-center gap-2 rounded-md border border-accent/50 bg-accent/10 px-3 py-1.5 text-sm text-text transition-colors hover:border-accent">
             Suivre pas à pas dans le compagnon, par-dessus le jeu

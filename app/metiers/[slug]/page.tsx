@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Breadcrumbs from '../../../components/Breadcrumbs';
 import JobGuide from '../../../components/professions/JobGuide';
 import { KIND_LABEL } from '../../../components/professions/jobIcons';
 import { PageHero } from '../../../components/ui';
@@ -32,11 +31,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!d) notFound();
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="#5b6236" kicker={`Métier · ${KIND_LABEL[d.job.kind]}`} title={d.job.name} />
+      <PageHero width="max-w-4xl" trail={[['Accueil', '/'], ['Métiers', '/metiers'], [d.job.name, `/metiers/${d.job.slug}`]]} color="#5b6236" kicker={`Métier · ${KIND_LABEL[d.job.kind]}`} title={d.job.name} />
       <div className="mx-auto max-w-4xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Métiers', '/metiers'], [d.job.name, `/metiers/${d.job.slug}`]]} />
         {/* the first recipes are in the HTML; the rest (up to 700+) is fetched by the page, not inlined */}
-        <div className="mt-4"><JobGuide details={{ ...d, recipes: d.recipes.slice(0, 40) }} recipeTotal={d.recipes.length} /></div>
+        <div><JobGuide details={{ ...d, recipes: d.recipes.slice(0, 40) }} recipeTotal={d.recipes.length} /></div>
       </div>
     </div>
   );

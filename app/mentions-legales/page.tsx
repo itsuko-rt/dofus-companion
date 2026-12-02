@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Breadcrumbs from '../../components/Breadcrumbs';
 import { PageHero } from '../../components/ui';
 import { BRAND } from '../../src/brand.ts';
 import { pageMeta } from '../../src/seo.ts';
@@ -16,9 +15,8 @@ export default function Page() {
   const missing = <span className="rounded bg-accent/15 px-1 text-accent">à compléter avant la mise en ligne</span>;
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-account)" kicker={BRAND.name} title="Mentions légales" />
+      <PageHero width="max-w-3xl" trail={[['Accueil', '/'], ['Mentions légales', '/mentions-legales']]} color="var(--color-sec-account)" kicker={BRAND.name} title="Mentions légales" />
       <article className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-6 text-sm leading-relaxed text-muted">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Mentions légales', '/mentions-legales']]} />
         <section>
           <h2 className="mb-1 font-display text-base text-text">Éditeur</h2>
           <p>{PUBLISHER ?? missing}</p>

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Compass, Egg, Trophy } from 'lucide-react';
-import Breadcrumbs from '../../components/Breadcrumbs';
 import { Diamond, PageHero } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
 import { latestDb, loadAchievementCategories, loadDofus } from '../../src/load.ts';
@@ -33,12 +32,11 @@ const guides = (n: number | null, a: number | null) => [
 export default function Page() {
   return (
     <div className="h-full overflow-y-auto">
-      <PageHero color="var(--color-sec-quests)" kicker="Références" title="Guides DOFUS">
+      <PageHero width="max-w-5xl" trail={[['Accueil', '/'], ['Guides', '/guides']]} color="var(--color-sec-quests)" kicker="Références" title="Guides DOFUS">
         <p className="max-w-2xl text-sm text-white/80">Des pages lisibles sans compte, générées à partir des données officielles du jeu. Chaque guide renvoie vers l’outil interactif correspondant.</p>
       </PageHero>
       <article className="mx-auto max-w-5xl px-4 py-6">
-        <Breadcrumbs trail={[['Accueil', '/'], ['Guides', '/guides']]} />
-        <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-3">
           {guides(dofusCount(), achievementCount()).map((g) => {
             const Icon = g.icon;
             return (
