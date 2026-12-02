@@ -21,5 +21,6 @@ One note per decision, never rewritten. A change of mind is a new ADR that super
 | [[ADR-0015 Almanax offerings link the DPLN calendar page]] | 2026-12-01 | accepted |
 | [[ADR-0016 DPLN pages checked by hand fill the last quest links]] | 2026-12-01 | accepted |
 | [[ADR-0017 Game-data answers are revalidated with an ETag]] | 2026-12-01 | accepted |
+| [[ADR-0018 GUI direction - keep the pages, fix the frame]] | 2026-12-02 | accepted |
 
-Next number: ADR-0017.
+Next number: ADR-0019.

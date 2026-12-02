@@ -41,7 +41,7 @@ export const viewport: Viewport = { themeColor: '#15110d', colorScheme: 'dark' }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${roboto.variable} ${rowdies.variable}`}>
-      <body className="flex h-dvh flex-col font-sans antialiased">
+      <body className="flex h-dvh flex-col pb-14 font-sans antialiased md:pb-0">{/* pb-14: room for the phone tab bar (Nav) */}
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Aller au contenu</a>
         <Nav />
         <main id="contenu" className="min-h-0 flex-1">{children}</main>

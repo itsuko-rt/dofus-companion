@@ -312,7 +312,7 @@ function BuildDetail({ b, spells, breedId, current, onWear }: { b: ApiBuild; spe
 function ComparePanel({ a, b, onClose }: { a: ApiBuild; b: ApiBuild; onClose: () => void }) {
   const rows = GROUPS.flatMap((g) => g.stats).filter(([k]) => (a.totals?.[k] ?? 0) !== 0 || (b.totals?.[k] ?? 0) !== 0);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 max-h-[60vh] overflow-y-auto border-t border-line bg-surface p-4 shadow-2xl shadow-black/60" role="dialog" aria-label="Comparaison de builds">
+    <div className="fixed inset-x-0 bottom-14 z-30 max-h-[60vh] md:bottom-0 overflow-y-auto border-t border-line bg-surface p-4 shadow-2xl shadow-black/60" role="dialog" aria-label="Comparaison de builds">
       <div className="mx-auto max-w-3xl">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-display text-base font-semibold">Comparaison</h2>

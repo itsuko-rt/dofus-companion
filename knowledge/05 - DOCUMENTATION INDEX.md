@@ -123,6 +123,7 @@ Every note in the vault, and every long report in the repository's `docs/` folde
 |---|---|
 | [[Components]] | Shared UI components and where each section's components live |
 | [[Design Decisions]] | Dated design decisions with their reason and source |
+| [[GUI Audit and Plan]] | The 2026-12-02 GUI audit (desktop and phone) and the ordered list of GUI tasks, one per agent run |
 | [[UI UX Guidelines]] | From docs/DESIGN_SYSTEM.md (rules section) and docs/AUDIT_UX.md |
 | [[Visual Identity]] | Source: docs/DESIGN_SYSTEM.md, docs/RAPPORT_REFONTE_VISUELLE.md, app/globals.css |
 

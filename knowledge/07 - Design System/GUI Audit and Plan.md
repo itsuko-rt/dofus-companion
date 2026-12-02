@@ -1,0 +1,34 @@
+# GUI audit and plan
+
+Started 2026-12-02 on the owner's request to « work on the GUI of the web site and find the best one for what we want to do ». Direction chosen: [[ADR-0018 GUI direction - keep the pages, fix the frame]]. One task from the list below per `atlas-dev` run, each visible, tested and committed alone.
+
+## What the site is for
+Two jobs, in this order of frequency for a returning player: **follow one character** (what to do next, quests, achievements, Dofus, level, professions, synced by the scanner and the Windows companion), and **look something up** (a monster, an item, a dungeon, a profession recipe, a build). Visitors from a search engine land on the lookup sheets, often with no character yet.
+
+## Audit (2026-12-02)
+Looked at on `next start` port 3100 in the browser pane, desktop 800 px and 768 px, phone 375 px (fresh profile of that origin, one default character). Status marks: *seen* = observed in the pane; *measured* = number read in the page.
+
+| # | Where | Found | Seen / measured |
+|---|---|---|---|
+| 1 | Main bar | 7 links, words only from 1280 px: below that, 7 bare icons (shirt, crossed swords, pickaxe…) | seen at 800 px and 375 px |
+| 2 | Main bar, phone | Icons in a scrolling top bar, far from the thumb; character chip hidden below 640 px | seen at 375 px |
+| 3 | Main bar | « Personnages » twice (bar link and character chip); « Équipement » beside « Encyclopédie », which already lists items | seen |
+| 4 | Sync tools | The scanner is the 5th sub-tab of Progression; the companion page is in the bar only once paired, otherwise reached from the home page or a quest « Épingler » button | seen; links found with grep |
+| 5 | Page headers | Breadcrumbs above the band (Encyclopédie), below it (Métiers), none (Équipement, Builds, Compagnon); two band styles (radial glow on Encyclopédie, `PageHero` elsewhere) | seen |
+| 6 | Phone footer | The legal links take a line of the screen on every page | seen at 375 px |
+| 7 | Home, new character | « Classe non choisie » with an empty portrait square in the hero | seen |
+| 8 | Builds | Six filters fill the first screen before any build; on a phone the results start below the fold | seen at 800 px |
+| 9 | Top bar, 768 px | Five labelled sections fit with 10 px to spare; with the paired-companion icon it scrolls sideways | measured (links end at 663 px, right group 674–756 px) |
+
+What works and stays: the home page's « Que faire maintenant ? » for the active character; the quest map, drawer and filters; the achievement journal; the parchment for reading content; the colour, type and radius rules of [[UI UX Guidelines]].
+
+## Ordered GUI tasks
+1. ~~Five labelled sections at every width, a bottom tab bar on phones, characters behind the chip, Équipement under Encyclopédie~~ **built and tested 2026-12-02** ([[2026-12-02 GUI audit and labelled navigation]]). Fixes 1, 2, 3.
+2. **One page header**: `PageHero` with the breadcrumbs inside the band, used by Encyclopédie, Métiers, Builds, Équipement, Compagnon; drop the radial-glow variant. Fixes 5.
+3. **Sync tools in sight**: the companion status link always in the top bar (« Compagnon » when not paired), and a « Synchroniser » card on the home page linking the scanner and the companion. Fixes 4.
+4. **Phone footer**: one « Infos » link (or the links at the end of the page content) instead of a line on every screen. Fixes 6.
+5. **New character hero**: the empty portrait becomes a « Choisir la classe » call to action. Fixes 7.
+6. **Builds filters**: class and level first, the other filters folded on phones until asked. Fixes 8.
+7. **768–800 px bar**: check with the companion paired; shorten or drop the account word if it scrolls. Fixes 9.
+
+Rejected for now (see the ADR): a character dashboard replacing the sections; task-named menus with sub-menus.

@@ -60,11 +60,17 @@ test('navigation bar reaches every section; skip link works from the keyboard', 
   await expect(skip).toBeVisible();
   await skip.evaluate((el) => (el as HTMLElement).blur()); // a focused skip link sits over the logo
   const nav = page.getByRole('navigation', { name: 'Navigation principale' });
-  for (const [label, url] of [['Progression', /\/progression\/quetes/], ['Builds', /\/builds/], ['Équipement', /\/equipement/], ['Personnages', /\/personnage/], ['Mon compte', /\/compte/], ['Accueil', /\/$/]] as const) {
+  // ADR-0018: five labelled sections (a bottom tab bar on phones), characters behind the character chip
+  for (const [label, url] of [['Progression', /\/progression\/quetes/], ['Métiers', /\/metiers/], ['Builds', /\/builds/], ['Encyclopédie', /\/encyclopedie$/], ['Personnages', /\/personnage/], ['Mon compte', /\/compte/], ['Accueil', /\/$/]] as const) {
     await nav.getByRole('link', { name: label }).click();
     await expect(page).toHaveURL(url);
     await expect(page.locator('main#contenu')).toBeVisible();
   }
+  // the equipment list moved from the bar to the encyclopedia, and stays marked as part of it
+  await nav.getByRole('link', { name: 'Encyclopédie' }).click();
+  await page.locator('main').getByRole('link', { name: 'Équipement', exact: true }).click();
+  await expect(page).toHaveURL(/\/equipement/);
+  await expect(nav.getByRole('link', { name: 'Encyclopédie' })).toHaveAttribute('aria-current', 'page');
   // the bar fits the phone width (no horizontal page scroll)
   if (isMobile) expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expectNoErrors(errors);

@@ -8,6 +8,7 @@ import { Search, Shirt } from 'lucide-react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
 import { useCharacter } from '../useCharacter';
 import { Card, EmptyState, PageHero, SECTION } from '../ui';
+import Breadcrumbs from '../Breadcrumbs';
 
 interface ItemRow { id: number; name: string; type: string; level: number; setId: number | null; setName: string | null; effects: string[]; obtain: IngredientSource; ingredients: { id: number; qty: number; name: string; known: boolean }[] }
 
@@ -38,6 +39,7 @@ export default function EquipmentView({ types }: { types: { id: number; name: st
         <p className="text-sm text-white/80">Tous les objets équipables du jeu, avec leurs effets officiels.</p>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-6">
+        <Breadcrumbs trail={[['Accueil', '/'], ['Encyclopédie', '/encyclopedie'], ['Équipement', '/equipement']]} />
         <div className="mt-4 flex flex-wrap gap-2">
           <label className="relative w-full sm:w-72">
             <span className="sr-only">Rechercher un objet</span>
