@@ -673,6 +673,11 @@ test('Compagnon page: the in-browser tools come before Windows pairing below 768
     await expect(pairing).toBeVisible({ timeout: 20_000 });
     const [t, p] = [(await tools.boundingBox())!.y, (await pairing.boundingBox())!.y];
     expect(t < p, `at ${width} px`).toBe(toolsFirst);
+    // keyboard and screen-reader order (the markup) match what is seen
+    await expect.poll(() => tools.evaluate((h) => {
+      const pair = [...document.querySelectorAll('main *')].find((e) => e.textContent?.trim() === 'Compagnon Windows')!;
+      return Boolean(h.compareDocumentPosition(pair) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }), { message: `DOM order at ${width} px` }).toBe(toolsFirst);
   }
 });
 
@@ -726,3 +731,4 @@ test('Compte on a phone: two one-line tabs, « Mot de passe oublié ? » is a li
   await page.getByRole('button', { name: 'Retour à la connexion' }).click();
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
 });
+

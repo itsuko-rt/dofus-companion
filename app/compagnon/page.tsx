@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import CompanionView from '../../components/companion/CompanionView';
 import CompanionSyncPanel from '../../components/companion/CompanionSyncPanel';
+import CompanionPageLayout from '../../components/companion/CompanionPageLayout';
 import { PageHero, SECTION } from '../../components/ui';
 import { pageMeta } from '../../src/seo.ts';
 
@@ -16,11 +17,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
   return (
     <div className="h-full overflow-y-auto">
       <PageHero trail={[['Accueil', '/'], ['Compagnon', '/compagnon']]} color={SECTION.scan} kicker="Pendant que vous jouez" title="Compagnon" />
-      {/* below 768 px the in-browser tools come first: pairing the Windows app is done from the PC */}
-      <div className="flex flex-col">
-        <div className="order-last px-4 pb-6 md:order-none md:pb-0 md:pt-4"><CompanionSyncPanel /></div>
-        <div><CompanionView /></div>
-      </div>
+      <CompanionPageLayout pairing={<CompanionSyncPanel />} tools={<CompanionView />} />
     </div>
   );
 }
