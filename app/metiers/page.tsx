@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <div className="h-full overflow-y-auto">
       <PageHero width="max-w-4xl" trail={[['Accueil', '/'], ['Métiers', '/metiers']]} color="#5b6236" kicker="Carnet du récolteur" title="Métiers">
-        <p className="max-w-2xl text-sm text-white/80">Les ressources débloquées à chaque niveau, où les récolter et ce qu’on en fabrique, d’après les données officielles du jeu.</p>
+        <p className="max-w-2xl text-sm text-white/80">Ressources par niveau, lieux de récolte et recettes, d’après les données du jeu.</p>
       </PageHero>
       <div className="mx-auto max-w-4xl px-4 py-6">
         <p className="text-sm text-muted">Prix des ressources et rentabilité des fabrications : Atlas ne les calcule pas, voyez <a href={DOFHUB} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">DofHub</a> (site externe, nouvel onglet).</p>

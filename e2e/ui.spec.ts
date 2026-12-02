@@ -230,7 +230,7 @@ test('first visit without a saved character: pages opened directly render their 
   await page.goto('/personnage');
   await expect(page.getByText('Quelle est votre classe')).toBeVisible();
   await page.goto('/builds');
-  await expect(page.getByText(/Des équipements complets partagés sur Dofus Fashionista/)).toBeVisible();
+  await expect(page.getByText(/Des builds partagés sur Dofus Fashionista/)).toBeVisible();
   expectNoErrors(errors);
 });
 

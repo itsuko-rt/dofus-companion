@@ -161,8 +161,8 @@ export default function BuildsView() {
     <div className="h-full overflow-y-auto">
       <PageHero width="max-w-6xl" trail={TRAIL} color={SECTION.builds} kicker="Forge et équipement" title="Builds de la communauté" image={SUPPORTED_BREEDS.find((b) => b.id === ch.character.profile.breed)?.art.scene}>
         <p className="max-w-3xl text-sm text-white/80">
-          Des équipements complets partagés sur <a className="text-[#ffe2a6] underline" href="https://dofusfashionista.gg" target="_blank" rel="noopener noreferrer">Dofus Fashionista</a>,
-          classés pour votre personnage. Objets et stats sont recalculés avec les données officielles du jeu.
+          Des builds partagés sur <a className="text-[#ffe2a6] underline" href="https://dofusfashionista.gg" target="_blank" rel="noopener noreferrer">Dofus Fashionista</a>,
+          classés pour votre personnage, stats recalculées avec les données du jeu.
         </p>
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-6">
