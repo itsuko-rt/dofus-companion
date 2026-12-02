@@ -38,6 +38,8 @@ export default function ProfessionsIndex({ jobs }: { jobs: JobSummary[] }) {
                           {[j.resources ? `${j.resources} ressources récoltables` : '', j.recipes ? `${j.recipes} recettes` : ''].filter(Boolean).join(' · ') || 'Pas de récolte ni de recette dans les données'}
                         </span>
                       </span>
+                      {/* phones: the level only when the character has it, the column below needs 640 px */}
+                      {lvl ? <span className="shrink-0 rounded-md border border-line bg-surface-2 px-2 py-0.5 text-xs tabular-nums text-text sm:hidden">niv. {lvl}</span> : null}
                       <span className="hidden w-32 shrink-0 sm:block">
                         <span className="block text-right text-xs tabular-nums text-muted">{lvl ? `niv. ${lvl} / 200` : 'niveau non renseigné'}</span>
                         {lvl ? <ProgressBar value={lvl} max={200} className="mt-1 !h-1" label={`${j.name} : niveau ${lvl} sur 200`} /> : null}

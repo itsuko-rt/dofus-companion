@@ -12,6 +12,11 @@ test('profession level is saved on the character; the guide links to the externa
   await page.getByRole('link', { name: 'Cartes interactives' }).click();
   await expect(page).toHaveURL(/\/carte$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // phone list: the known level shows on its row, an unknown one shows nothing (GUI « Next » item 5)
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/metiers');
+  await expect(page.getByRole('link', { name: /Bûcheron/ }).first()).toContainText('niv. 45');
+  await expect(page.getByRole('link', { name: /Mineur/ }).first()).not.toContainText('niv.');
   expectNoErrors(errors);
 });
 
