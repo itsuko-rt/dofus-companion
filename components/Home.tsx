@@ -139,15 +139,15 @@ export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[
         <section className="relative isolate overflow-hidden border-b border-black/40 bg-sec-characters"
           style={{ backgroundImage: `url(${SUPPORTED_BREEDS.find((b) => b.id === 9)!.art.scene})`, backgroundSize: 'cover', backgroundPosition: 'right center' }}>
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/70 to-transparent" aria-hidden />
-          <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+          <div className="mx-auto max-w-5xl px-4 py-6 sm:py-16">{/* phones: shorter band so the class choice shows in the first screen (GUI « Next » 2, item 2) */}
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#ffe2a6]">Bienvenue, aventurier</p>
-            <h1 className="title-hero mt-2 max-w-2xl text-3xl leading-tight text-white sm:text-4xl">Votre aventure dans le Monde des Douze, étape par étape</h1>
-            <p className="mt-3 max-w-xl text-white/80">
+            <h1 className="title-hero mt-2 max-w-2xl text-2xl leading-tight text-white sm:text-4xl">Votre aventure dans le Monde des Douze, étape par étape</h1>
+            <p className="mt-3 max-w-xl text-sm text-white/80 sm:text-base">
               {BRAND.name} vous dit quelles quêtes faire, comment les débloquer et quel équipement porter, à partir des données officielles du jeu.
             </p>
           </div>
         </section>
-        <div className="mx-auto max-w-3xl px-4 py-8">
+        <div className="mx-auto max-w-3xl px-4 py-5 sm:py-8">
           <h2 className="mb-3 font-display text-lg">Créez votre personnage <span className="text-sm text-muted">· 30 secondes</span></h2>
           <Onboarding />
           <div className="mt-6"><AlmanaxCard /></div>
