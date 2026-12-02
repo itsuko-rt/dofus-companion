@@ -199,7 +199,8 @@ export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[1fr_360px]">
+      {/* minmax(0,1fr): a long truncated quest name must not widen the column past the screen (was 559 px at 375) */}
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex flex-col gap-5">
           {graph && <WhatNow dofus={dofus} dungeons={dungeons} level={c.level} graph={graph} done={ch.progress.done} status={status} />}
           <Card>

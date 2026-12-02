@@ -732,3 +732,12 @@ test('Compte on a phone: two one-line tabs, « Mot de passe oublié ? » is a li
   await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
 });
 
+test('home of a character with progress on a phone: no sideways scroll (a long truncated quest name widened the column to 559 px)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
+    [STORE, character('cphone', 'Telephone', { level: 60, profile: { breed: 9, playstyle: 'pvm-solo', element: 'agility' } })] as const);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Donjons à votre niveau' })).toBeVisible({ timeout: 20_000 });
+  await page.waitForLoadState('load');
+  expect(await sidewaysOverflow(page)).toEqual([]);
+});
