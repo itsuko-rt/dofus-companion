@@ -13,7 +13,7 @@ export default function Breadcrumbs({ trail }: { trail: [string, string][] }) {
             <li key={path} className="flex items-center gap-1">
               {i > 0 && <ChevronRight size={12} className="text-faint" aria-hidden />}
               {i === trail.length - 1 ? <span aria-current="page" className="text-text">{name}</span>
-                : <Link href={path} className="hover:text-text hover:underline">{name}</Link>}
+                : <Link href={path} className="hover:text-text hover:underline max-sm:-my-3.5 max-sm:inline-block max-sm:py-3.5">{name}</Link>}
             </li>
           ))}
         </ol>
