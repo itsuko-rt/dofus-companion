@@ -191,7 +191,7 @@ export default function ScanView() {
 
         <Card>
           <SectionTitle>1. Que montre votre capture ?</SectionTitle>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Contenu de la capture">
+          <div className="grid gap-2 sm:flex sm:flex-wrap" role="radiogroup" aria-label="Contenu de la capture">
             {MODES.map((m) => (
               <button key={m.id} role="radio" aria-checked={mode === m.id} onClick={() => setMode(m.id)}
                 className={`rounded-lg border px-3 py-2 text-left text-sm ${mode === m.id ? 'border-brand bg-brand/15' : 'border-line hover:border-faint'}`}>
