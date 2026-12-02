@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-03 Fewer zones on a phone, Dofus source names, scanner choices]]
 - [[2026-12-03 Quest pill, achievement undo, touch targets]]
 - [[2026-12-02 No scroll boxes on a phone and fifth walk]]
 - [[2026-12-02 Achievement rows, quest close button, toast on a phone]]
