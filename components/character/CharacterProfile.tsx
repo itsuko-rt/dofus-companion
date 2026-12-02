@@ -93,7 +93,7 @@ export default function CharacterProfile() {
               <input className={field} value={c.name} maxLength={40} onChange={(e) => ch.setInfo({ name: e.target.value })} />
             </label>
             <label className="text-sm text-muted">Classe
-              <select className={field} value={p.breed ?? ''} onChange={(e) => ch.setProfile({ breed: opt(e.target.value) })}>
+              <select id="classe" className={`${field} scroll-mt-4`} value={p.breed ?? ''} onChange={(e) => ch.setProfile({ breed: opt(e.target.value) })}>
                 <option value="">Non choisie</option>
                 {SUPPORTED_BREEDS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, MonitorCheck, RefreshCw, ScanLine, Swords, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Castle, Compass, Egg, History, MapPin, MonitorCheck, RefreshCw, ScanLine, Swords, Trophy, UserPlus } from 'lucide-react';
 import { useCompanionSync } from './companion/companion-sync';
 import type { DofusInfo } from '../src/load.ts';
 import { nodeName, type Graph, type Status } from '../src/graph.ts';
@@ -172,10 +172,16 @@ export default function Home({ dofus = [], dungeons = [] }: { dofus?: DofusInfo[
         style={{ backgroundColor: breed?.hue ?? 'var(--color-sec-characters)', backgroundImage: breed ? `url(${breed.art.scene})` : undefined, backgroundSize: 'cover', backgroundPosition: 'right center' }}>
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-bg via-bg/70 to-transparent" aria-hidden />
         <div className="mx-auto flex max-w-6xl flex-wrap items-end gap-5 px-4 py-8 sm:py-10">
-          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border-2 border-[#ffe2a6]/60 sm:h-28 sm:w-28"
-            style={{ background: breed?.hue ?? 'var(--color-surface-2)' }}>
-            {breed && <img src={breed.art.portrait} alt={`Portrait de ${breed.name}`} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
-          </div>
+          {breed ? (
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-md border-2 border-[#ffe2a6]/60 sm:h-28 sm:w-28" style={{ background: breed.hue }}>
+              <img src={breed.art.portrait} alt={`Portrait de ${breed.name}`} className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            </div>
+          ) : (
+            // no class yet: the empty portrait becomes the way to choose it (GUI task 5)
+            <Link href="/personnage#classe" className="flex h-24 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-[#ffe2a6]/60 bg-surface-2 p-2 text-center text-xs font-medium text-[#ffe2a6] transition-colors hover:border-[#ffe2a6] hover:bg-surface sm:h-28 sm:w-28">
+              <UserPlus size={22} aria-hidden /> Choisir la classe
+            </Link>
+          )}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#ffe2a6]">{breed ? `${breed.name} · ${breed.title}` : 'Classe non choisie'}</p>
             <h1 className="title-hero text-3xl leading-tight text-white sm:text-4xl">{c.name}</h1>

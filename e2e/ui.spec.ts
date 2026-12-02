@@ -232,6 +232,17 @@ test('first visit without a saved character: pages opened directly render their 
   expectNoErrors(errors);
 });
 
+test('home of a character without a class: the empty portrait opens the class choice (GUI task 5)', async ({ page }) => {
+  await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
+    [STORE, character('cnoclass', 'Sansclasse', { profile: {} })] as const);
+  const errors = collectErrors(page);
+  await page.goto('/');
+  await page.locator('main').getByRole('link', { name: 'Choisir la classe' }).click();
+  await expect(page).toHaveURL(/\/personnage#classe$/);
+  await expect(page.locator('select#classe')).toBeVisible();
+  expectNoErrors(errors);
+});
+
 test('class-aware progression: an Iop sees its class quests and achievements, not the Crâ class quest', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the region list is a drawer on mobile; the logic is the same');
   const errors = collectErrors(page);
