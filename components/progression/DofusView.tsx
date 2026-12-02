@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { Fragment } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Egg } from 'lucide-react';
 import type { DofusInfo } from '../../src/load.ts';
 import { nodeName } from '../../src/graph.ts';
 import { nextOnTheWay } from '../../src/views.ts';
@@ -44,7 +44,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
           <p className="text-sm">{owned} / {dofus.length} Dofus obtenus</p>
           <ProgressBar value={owned} max={dofus.length} className="mt-1.5" label="Dofus obtenus" />
         </Card>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {dofus.map((d) => {
             const has = obtained(d);
             return (
@@ -52,7 +52,10 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                 <Card className={`flex h-full flex-col gap-2 ${has ? 'border-done/60' : ''}`}>
                   <div className="flex items-start gap-3">
                     <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full border ${has ? 'border-accent/70 bg-accent/15' : 'border-line bg-surface-2'}`}>
-                      {d.iconId != null && <img src={`/ankama/items/${d.iconId}.png`} alt="" width={48} height={48} loading="lazy" className={has ? '' : 'opacity-80 saturate-50'} onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                      {/* the egg shows when there is no icon or its file is missing (icons not downloaded) */}
+                      {d.iconId != null && <img src={`/ankama/items/${d.iconId}.png`} alt="" width={48} height={48} loading="lazy" className={`peer data-[missing]:hidden ${has ? '' : 'opacity-80 saturate-50'}`} onError={(e) => { e.currentTarget.dataset.missing = ''; }}
+                        ref={(el) => { if (el?.complete && !el.naturalWidth) el.dataset.missing = ''; }} /* failed before hydration: onError never ran */ />}
+                      <Egg size={24} aria-hidden data-testid="dofus-card-egg" className={`${d.iconId != null ? 'hidden peer-data-[missing]:block' : ''} ${has ? 'text-accent' : 'text-faint'}`} />
                     </span>
                     <div className="min-w-0 flex-1">
                       <h2 className="font-display">{d.name}</h2>
@@ -64,7 +67,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                     {d.quests.map((q) => (
                       <Fragment key={`q${q.id}`}>
                         <Link href={`${regionPath(q.category)}#quest:${q.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
-                          <span className="truncate">Quête : {q.name}</span>{graph && <StatusPill status={status(`quest:${q.id}`)} />}
+                          <span className="min-w-0 truncate">Quête : {q.name}</span>{graph && <StatusPill status={status(`quest:${q.id}`)} />}
                         </Link>
                         {!has && nextStep(`quest:${q.id}`)}
                       </Fragment>
@@ -72,7 +75,7 @@ export default function DofusView({ dofus }: { dofus: DofusInfo[] }) {
                     {d.achievements.map((a) => (
                       <Fragment key={`a${a.id}`}>
                         <Link href="/progression/succes" className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 px-2.5 py-1.5 hover:bg-line">
-                          <span className="truncate">Succès : {a.name}</span>{graph && <StatusPill status={status(`ach:${a.id}`)} />}
+                          <span className="min-w-0 truncate">Succès : {a.name}</span>{graph && <StatusPill status={status(`ach:${a.id}`)} />}
                         </Link>
                         {!has && nextStep(`ach:${a.id}`)}
                       </Fragment>

@@ -624,6 +624,16 @@ test('Dofus page: a locked Dofus source names the first quest of its chain the c
   expectNoErrors(errors);
 });
 
+test('Dofus page on a phone: no sideways scroll, and an egg where an icon file is missing', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route('**/ankama/items/**', (r) => r.fulfill({ status: 404, body: '' })); // as where the icons were never downloaded
+  await page.goto('/progression/dofus');
+  await expect(page.getByTestId('dofus-card-egg').first()).toBeVisible({ timeout: 20_000 });
+  // the page scrolls inside its own container, not the document
+  const scroller = page.locator('ul.grid').first().locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]');
+  expect(await scroller.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 test('Compagnon page: the in-browser tools come before Windows pairing below 768 px, after it on desktop', async ({ page }) => {
   for (const [width, toolsFirst] of [[375, true], [1280, false]] as const) {
     await page.setViewportSize({ width, height: 812 });
