@@ -167,7 +167,7 @@ export default function BuildsView() {
       </PageHero>
       <div className="mx-auto max-w-6xl px-4 py-6">
 
-        <Card className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        <Card className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <label className="text-xs text-muted">Classe
             <select className={`${control} mt-1 w-full`} value={breed?.id ?? ''} onChange={(e) => setBreedId(e.target.value ? Number(e.target.value) : null)}>
               <option value="">Choisir…</option>

@@ -28,5 +28,8 @@ A big region (Frigost, 228 quests) was one long list; what a player looks for on
 ## Remaining issues
 - The fold state is not kept across regions or reloads.
 
+## Second commit: Builds filters in three columns
+« Next » item 2 of the GUI plan. `components/builds/BuildsView.tsx`: the filter card is `grid-cols-2 md:grid-cols-3 lg:grid-cols-6`, so from 768 to 1023 px the six filters take two rows instead of three. Below 640 px (folded filters) and from 1024 px nothing changed. Checks: typecheck clean, build OK, E2E « builds » test desktop and mobile 2 passed; seen in the pane at 800 px (three columns, no console error). The 640–767 px band was not looked at (unchanged code path).
+
 ## Next recommended actions
-1. « Next » item 2: Builds filters in three columns from 768 px.
+1. « Next » item 3: phone title bands on Builds and Métiers (description four lines at 375 px).
