@@ -15,6 +15,7 @@ import type { HistoryEntry } from '../../src/character.ts';
 import { useAchievementProgress } from './useAchievementProgress';
 import AchievementCard, { AchievementDetails, Medal, rootIcon, type CardCtx } from './AchievementCard';
 import { Button, ButtonLink, EmptyState, ProgressBar } from '../ui';
+import UndoToast from '../UndoToast';
 
 type View = { kind: 'foryou' } | { kind: 'cat'; root: number; sub: number | null };
 type Filter = 'all' | AchievementState;
@@ -76,6 +77,8 @@ export default function AchievementsView({ categories }: { categories: Achieveme
   const [open, setOpen] = useState<number | null>(null);
   const [openA, setOpenA] = useState<AchievementInfo | null>(null); // the opened entry, when it was clicked (saves a fetch)
   const [navOpen, setNavOpen] = useState(false); // mobile category drawer
+  // « Je l'ai obtenu » can remove the row from « Pour vous »: a toast takes the mark back (the progress before it)
+  const [undo, setUndo] = useState<{ label: string; done: string[]; active: string[] } | null>(null);
   const [collapsed, setCollapsed] = useState<Set<Family>>(() => new Set(['seasonal']));
 
   // the view lives in the URL (?c=root&s=sub) so the browser's back button moves between categories
@@ -185,7 +188,11 @@ export default function AchievementsView({ categories }: { categories: Achieveme
     </div>
   );
 
-  const ctx: CardCtx = { graph, progress: ch.progress, setMark: ch.setMark, goTo, provenance };
+  const setMark: CardCtx['setMark'] = (id, value, source, label) => {
+    if (value === 'done' && id.startsWith('ach:')) setUndo({ label, done: [...ch.character.done], active: [...ch.character.active] });
+    ch.setMark(id, value, source, label);
+  };
+  const ctx: CardCtx = { graph, progress: ch.progress, setMark, goTo, provenance };
   const pOf = (a: AchievementInfo) => progress.get(a.id) ?? achievementProgress(a.id, [], ch.progress);
   const dOf = (a: AchievementInfo): DisplayState => displayState(pOf(a).state, a.level, ch.character.level, ch.hasCharacter);
   const detail = (a: AchievementInfo, onClose?: () => void) => (
@@ -242,6 +249,8 @@ export default function AchievementsView({ categories }: { categories: Achieveme
         )}
       </div>
       {navOpen && <Drawer onClose={() => setNavOpen(false)}>{nav}</Drawer>}
+      {undo && <UndoToast label={undo.label} onClose={() => setUndo(null)} className="fixed bottom-[4.5rem] left-1/2 md:bottom-4"
+        onUndo={() => { ch.restoreProgress(undo.done, undo.active); setUndo(null); }} />}
     </div>
   );
 }

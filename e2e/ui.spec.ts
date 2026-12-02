@@ -196,6 +196,13 @@ test('achievements: "Pour vous", search, grouped categories, details, completion
   const details = page.getByRole('region', { name: /^Détails : / });
   await expect(details).toContainText('Ce qu’il faut faire'); // the objectives
   await expect(details).toContainText('Donjon : Crypte de Kardorim'); // related content from the game's dungeon data
+  // a mistaken « Je l'ai obtenu » can be taken back from the toast
+  await details.getByRole('button', { name: 'Je l’ai obtenu' }).click();
+  const toast = page.getByRole('status').filter({ hasText: /marqué obtenu/ });
+  await expect(row.getByRole('button').first()).toContainText('Obtenu');
+  await toast.getByRole('button', { name: 'Annuler' }).click();
+  await expect(toast).toBeHidden();
+  await expect(details.getByRole('button', { name: 'Je l’ai obtenu' })).toBeVisible();
   await details.getByRole('button', { name: 'Je l’ai obtenu' }).click();
   await expect(row.getByRole('button').first()).toContainText('Obtenu');
   await page.getByRole('group', { name: 'Filtrer par état' }).getByRole('button', { name: /^Obtenus 1$/ }).click(); // the count follows

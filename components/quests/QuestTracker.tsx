@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTypedBeforeHydration } from '../useTypedBeforeHydration';
-import { ChevronDown, ChevronRight, CircleHelp, List as ListIcon, Map as MapIcon, Network, MousePointerClick, Search, SlidersHorizontal, Undo2, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleHelp, List as ListIcon, Map as MapIcon, Network, MousePointerClick, Search, SlidersHorizontal } from 'lucide-react';
 import { REGION_GROUPS, completionLabel, isRecommended, regionLayout, regionSummaries, type RegionGroup, type RegionOutline, type RegionSummary } from '../../src/regions.ts';
 import { focusView, preds, prerequisitesToComplete, questListGroups, wayToComplete, type ListGroup } from '../../src/views.ts';
 import { nodeName, type GNode, type Status } from '../../src/graph.ts';
 import { classQuests, reservedToOtherClass } from '../../src/class-quests.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import FlowCanvas from '../FlowCanvas';
+import UndoToast from '../UndoToast';
 import { Button, ProgressBar, STATUS } from '../ui';
 import { LevelInput } from '../LevelInput';
 import type { Mark } from '../useCharacter';
@@ -223,15 +224,6 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
     ch.restoreProgress(undo.done, undo.active);
     setUndo(null);
   };
-  useEffect(() => {
-    if (!undo) return;
-    const t = setTimeout(() => setUndo(null), 10_000);
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) { e.preventDefault(); doUndo(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => { clearTimeout(t); window.removeEventListener('keydown', onKey); };
-  }, [undo]); // doUndo only reads `undo`
 
   const regionGroups = (rows: (RegionSummary | RegionOutline)[]) => REGION_GROUPS.map((g) => {
     const rs = rows.filter((r) => r.group === g.id);
@@ -552,13 +544,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               onMark={mark} onSelect={select} onFocusChain={(id) => { setFocus(id); setSelected(id); }}
               onClose={() => { setSelected(null); history.replaceState(null, '', window.location.pathname); }} />
           )}
-          {undo && (
-            <div role="status" className="absolute bottom-4 left-1/2 z-30 flex w-max max-w-[92%] -translate-x-1/2 items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2 text-sm shadow-2xl">
-              <span className="line-clamp-2 min-w-0">{undo.label}</span>
-              <button onClick={doUndo} className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 font-semibold text-brand hover:underline"><Undo2 size={14} /> Annuler</button>
-              <button aria-label="Fermer" onClick={() => setUndo(null)} className="-m-3.5 inline-flex size-11 shrink-0 items-center justify-center text-faint hover:text-text"><X size={14} /></button>
-            </div>
-          )}
+          {undo && <UndoToast label={undo.label} onUndo={doUndo} onClose={() => setUndo(null)} className="absolute bottom-4 left-1/2" />}
         </section>
       </>
   ));
