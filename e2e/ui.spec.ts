@@ -624,6 +624,18 @@ test('Dofus page: a locked Dofus source names the first quest of its chain the c
   expectNoErrors(errors);
 });
 
+test('Compagnon page: the in-browser tools come before Windows pairing below 768 px, after it on desktop', async ({ page }) => {
+  for (const [width, toolsFirst] of [[375, true], [1280, false]] as const) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto('/compagnon');
+    const tools = page.getByRole('heading', { name: 'Vos outils, par-dessus le jeu' });
+    const pairing = page.getByText('Compagnon Windows', { exact: true });
+    await expect(pairing).toBeVisible({ timeout: 20_000 });
+    const [t, p] = [(await tools.boundingBox())!.y, (await pairing.boundingBox())!.y];
+    expect(t < p, `at ${width} px`).toBe(toolsFirst);
+  }
+});
+
 test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {
   await page.addInitScript(([key, c]) => {
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })); }

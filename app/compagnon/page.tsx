@@ -16,8 +16,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
   return (
     <div className="h-full overflow-y-auto">
       <PageHero trail={[['Accueil', '/'], ['Compagnon', '/compagnon']]} color={SECTION.scan} kicker="Pendant que vous jouez" title="Compagnon" />
-      <div className="px-4 pt-4"><CompanionSyncPanel /></div>
-      <CompanionView />
+      {/* below 768 px the in-browser tools come first: pairing the Windows app is done from the PC */}
+      <div className="flex flex-col">
+        <div className="order-last px-4 pb-6 md:order-none md:pb-0 md:pt-4"><CompanionSyncPanel /></div>
+        <div><CompanionView /></div>
+      </div>
     </div>
   );
 }
