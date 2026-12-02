@@ -790,3 +790,16 @@ test('no scroll box inside the page on a phone: the class choice and « Que fair
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   expect(await shown()).toBe(await list.locator('li').count());
 });
+
+test('Progression pages of a character with progress on a phone: no sideways scroll (quests, open quest sheet, achievements, Dofus, level, scanner)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
+    [STORE, character('cprog', 'Progression', { level: 45, profile: { breed: 8 }, done: ['quest:18', 'ach:1678'], active: ['quest:164'] })] as const);
+  for (const p of ['/progression/quetes', '/progression/quetes#quest:164', '/progression/succes', '/progression/dofus', '/progression/niveau', '/progression/scan']) {
+    await page.goto(p);
+    await page.waitForLoadState('networkidle');
+    if (p.includes('#quest:')) await expect(page.locator('aside[role="dialog"]')).toBeVisible({ timeout: 20_000 });
+    expect(await sidewaysOverflow(page), p).toEqual([]);
+  }
+});
