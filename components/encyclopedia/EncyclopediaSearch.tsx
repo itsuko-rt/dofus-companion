@@ -63,10 +63,10 @@ export default function EncyclopediaSearch({ autoFocus, compact, onPick, only, p
         {q && <button onClick={() => setQ('')} aria-label="Effacer la recherche" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-faint hover:text-text"><X size={15} aria-hidden /></button>}
       </label>
       {!compact && !only && (
-        <div role="group" aria-label="Type de fiche" className="flex flex-wrap gap-1">
+        <div role="group" aria-label="Type de fiche" className="flex gap-1 overflow-x-auto sm:flex-wrap">
           {KINDS.map((k) => (
             <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k}
-              className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${kind === k ? 'border-accent/70 bg-accent/15 text-text' : 'border-line text-muted hover:text-text'}`}>
+              className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs transition-colors max-sm:min-h-11 max-sm:px-3.5 ${kind === k ? 'border-accent/70 bg-accent/15 text-text' : 'border-line text-muted hover:text-text'}`}>
               {k === 'all' ? 'Tout' : `${KIND_LABEL[k]}s`}
             </button>
           ))}
