@@ -45,8 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Aller au contenu</a>
         <Nav />
         <main id="contenu" className="min-h-0 flex-1">{children}</main>
-        <footer className="flex shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-0.5 border-t border-black/40 bg-surface px-3 py-1 text-[11px] text-faint">
-          <span className="hidden sm:inline">{BRAND.disclaimer}</span>
+        {/* from 768 px; on phones the notice and these links sit in the top bar (Nav, GUI task 4) */}
+        <footer className="hidden shrink-0 flex-wrap items-center justify-center gap-x-4 gap-y-0.5 border-t border-black/40 bg-surface px-3 py-1 text-[11px] text-faint md:flex">
+          <span>{BRAND.disclaimer}</span>
           <Link href="/guides" className="hover:text-text">Guides</Link>
           <Link href="/a-propos" className="hover:text-text">À propos</Link>
           <Link href="/confidentialite" className="hover:text-text">Confidentialité et cookies</Link>

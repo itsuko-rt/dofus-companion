@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Compass, Home, Pickaxe, Swords, UserRound, CircleUser, MonitorCheck, MonitorX } from 'lucide-react';
+import { BookOpen, Compass, Home, Info, Pickaxe, Swords, UserRound, CircleUser, MonitorCheck, MonitorX } from 'lucide-react';
 import { useCompanionSync } from './companion/companion-sync';
 import { BRAND } from '../src/brand.ts';
 import { SUPPORTED_BREEDS } from './breeds';
@@ -76,6 +76,22 @@ export default function Nav() {
           );
         })}
       </div>
+      {/* phone: the fan-site notice stays in sight and opens the site's info links, in place of the footer line (GUI task 4);
+          key={path} closes it after a navigation; the panel is fixed because the bar's overflow would clip it */}
+      <details key={path} className="group min-w-0 md:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[10px] leading-tight text-faint hover:text-text [&::-webkit-details-marker]:hidden">
+          <Info size={14} aria-hidden className="shrink-0" />
+          <span className="max-w-[8.5rem]">Site de fan, non affilié à Ankama<span className="sr-only"> : infos du site</span></span>
+        </summary>
+        <div className="fixed inset-x-0 top-14 z-40 border-b border-line bg-surface px-4 py-3 text-sm shadow-lg">
+          <p className="mb-2 text-xs text-muted">{BRAND.disclaimer}</p>
+          <ul className="flex flex-col">
+            {[['/guides', 'Guides'], ['/a-propos', 'À propos'], ['/confidentialite', 'Confidentialité et cookies'], ['/mentions-legales', 'Mentions légales']].map(([href, label]) => (
+              <li key={href}><Link href={href} className="block py-2 text-text hover:text-white">{label}</Link></li>
+            ))}
+          </ul>
+        </div>
+      </details>
       <div className="ml-auto flex h-full shrink-0 items-center gap-2">
         {/* the sync tools stay in sight (GUI task 3): « Compagnon » before pairing, its status after */}
         <Link href="/compagnon" aria-current={path.startsWith('/compagnon') ? 'page' : undefined}

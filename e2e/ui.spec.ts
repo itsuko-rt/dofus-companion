@@ -73,6 +73,20 @@ test('navigation bar reaches every section; skip link works from the keyboard', 
   await expect(nav.getByRole('link', { name: 'Encyclopédie' })).toHaveAttribute('aria-current', 'page');
   // the bar fits the phone width (no horizontal page scroll)
   if (isMobile) expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  // GUI task 4: on phones no footer line; the fan-site notice stays in the bar and opens the info links
+  if (isMobile) {
+    await expect(page.locator('body > footer')).toBeHidden();
+    const notice = nav.locator('summary', { hasText: 'Site de fan, non affilié à Ankama' });
+    await expect(notice).toBeVisible();
+    await notice.click();
+    for (const label of ['Guides', 'À propos', 'Confidentialité et cookies']) await expect(nav.getByRole('link', { name: label, exact: true })).toBeVisible();
+    await nav.getByRole('link', { name: 'Mentions légales' }).click();
+    await expect(page).toHaveURL(/\/mentions-legales$/);
+    await expect(nav.getByRole('link', { name: 'Guides', exact: true })).toBeHidden(); // closed after navigating
+  } else {
+    await expect(page.locator('body > footer')).toContainText('non affilié à Ankama');
+    await expect(page.locator('body > footer').getByRole('link', { name: 'Mentions légales' })).toBeVisible();
+  }
   // GUI tasks 3 and 7: the companion link is always in the bar, and the bar does not scroll sideways
   for (const width of [768, 800, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
