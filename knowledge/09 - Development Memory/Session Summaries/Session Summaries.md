@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-02 Achievement rows, quest close button, toast on a phone]]
 - [[2026-12-02 Compte tabs, Compagnon order, home on a phone]]
 - [[2026-12-02 Sideways scroll check in the crawl]]
 - [[2026-12-02 Compagnon order, quest header bar, Dofus egg]]

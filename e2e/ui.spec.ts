@@ -504,6 +504,8 @@ test('quest drawer: « Terminer avec ses prérequis » marks the branch picked a
   await page.getByRole('button', { name: 'Terminer avec ses prérequis' }).click();
   const toast = page.getByRole('status').filter({ hasText: 'et 1 prérequis marqués terminés' });
   await expect(toast).toBeVisible();
+  // the toast names the quest in full, on up to two lines (was cut on one line at 375 px)
+  expect(await toast.locator('span').first().evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
   const saved = async (): Promise<string[]> => (await localStore(page)).characters[0]?.done ?? [];
   await expect.poll(saved).toEqual(expect.arrayContaining(['quest:711', 'quest:1317']));
   expect(await saved()).not.toContain('quest:710');

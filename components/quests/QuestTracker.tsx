@@ -553,10 +553,10 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
               onClose={() => { setSelected(null); history.replaceState(null, '', window.location.pathname); }} />
           )}
           {undo && (
-            <div role="status" className="absolute bottom-4 left-1/2 z-30 flex max-w-[92%] -translate-x-1/2 items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2 text-sm shadow-2xl">
-              <span className="min-w-0 truncate">{undo.label}</span>
-              <button onClick={doUndo} className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand hover:underline"><Undo2 size={14} /> Annuler</button>
-              <button aria-label="Fermer" onClick={() => setUndo(null)} className="shrink-0 text-faint hover:text-text"><X size={14} /></button>
+            <div role="status" className="absolute bottom-4 left-1/2 z-30 flex w-max max-w-[92%] -translate-x-1/2 items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-2 text-sm shadow-2xl">
+              <span className="line-clamp-2 min-w-0">{undo.label}</span>
+              <button onClick={doUndo} className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 font-semibold text-brand hover:underline"><Undo2 size={14} /> Annuler</button>
+              <button aria-label="Fermer" onClick={() => setUndo(null)} className="-m-3.5 inline-flex size-11 shrink-0 items-center justify-center text-faint hover:text-text"><X size={14} /></button>
             </div>
           )}
         </section>
