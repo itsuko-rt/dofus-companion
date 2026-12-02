@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { forLevel, type ZoneData } from '../../src/zones-shared.ts';
 import { LevelInput } from '../LevelInput';
 import { encyHref } from '../../src/encyclopedia-shared.ts';
+import { deName } from '../../src/site.ts';
 import { useCharacter } from '../useCharacter';
 import { Card, EmptyState, PageHero, SECTION, SectionTitle } from '../ui';
 
@@ -18,6 +19,7 @@ const fetchZones = () => (cache ??= fetch('/api/zones').then(async (r) => {
 
 const BANDS = [5, 10, 20];
 const PHONE_ROWS = 6;
+const PHONE_ZONES = 3;
 const CATEGORY_ORDER = ['Donjon', 'Quête', 'Archimonstre', 'Recherché', 'Découverte', 'Événement', 'Autres'];
 const n = (x: number) => x.toLocaleString('fr-FR');
 const pct = (x: number) => `${x.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
@@ -29,6 +31,7 @@ export default function LevelView() {
   const [own, setOwn] = useState<number | null>(null);
   const [band, setBand] = useState(10);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const [allZones, setAllZones] = useState(false);
   useEffect(() => {
     fetchZones().then(setData, (e: Error) => setError(e.message));
     // ?niveau=N: opened from another page (an achievement's monster, zone or dungeon) at that level
@@ -51,7 +54,7 @@ export default function LevelView() {
               {BANDS.map((b) => <option key={b} value={b}>± {b} niveaux</option>)}
             </select>
           </label>
-          <span className="text-xs text-white/70">{ch.hasCharacter && own == null ? `Niveau de ${ch.character.name}` : 'Données du jeu ' + (data?.version ?? '')}</span>
+          <span className="text-xs text-white/70">{ch.hasCharacter && own == null ? `Niveau ${deName(ch.character.name)}` : 'Données du jeu ' + (data?.version ?? '')}</span>
         </div>
       </PageHero>
 
@@ -98,9 +101,11 @@ export default function LevelView() {
                 Butin : chance de base avant prospection, sans les butins sous condition (évènements, quêtes). Aucun prix : il n’est pas dans les données.
               </p>
               {r.zones.length === 0 ? <EmptyState title="Aucune zone à ce niveau">Élargissez l’écart.</EmptyState> : (
-                <div className="grid gap-3 lg:grid-cols-2">
-                  {r.zones.map((z) => (
-                    <Card key={z.id}>
+                <>
+                {/* phones: the first zones, then « Voir les N autres zones », so the dungeons come sooner (GUI « Next » 5, item 4) */}
+                <div id="zones-list" className="grid gap-3 lg:grid-cols-2">
+                  {r.zones.map((z, i) => (
+                    <Card key={z.id} className={i >= PHONE_ZONES && !allZones ? 'max-sm:hidden' : undefined}>
                       <SectionTitle hint={z.area ?? undefined}><Link href={encyHref('zone', z.id, z.name)} className="hover:text-accent hover:underline">{z.name}</Link></SectionTitle>
                       <ul className="flex flex-col gap-0.5 text-sm">
                         {z.monsters.slice(0, 8).map((m) => (
@@ -116,6 +121,13 @@ export default function LevelView() {
                     </Card>
                   ))}
                 </div>
+                {r.zones.length > PHONE_ZONES && (
+                  <button type="button" aria-expanded={allZones} aria-controls="zones-list" onClick={() => setAllZones((v) => !v)}
+                    className="mt-2 min-h-11 text-sm font-medium text-accent hover:underline sm:hidden">
+                    {allZones ? 'Voir moins de zones' : `Voir les ${r.zones.length - PHONE_ZONES} autres zones`}
+                  </button>
+                )}
+                </>
               )}
             </section>
 

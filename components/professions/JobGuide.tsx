@@ -9,6 +9,7 @@ import { brackets, currentBracket, MAX_JOB_LEVEL, selfSufficient, type Ingredien
 import { checkInput, plan } from '../../src/craft-calc.ts';
 import SourceLabel from './SourceLabel';
 import { jobSlug } from '../../src/professions-shared.ts';
+import { deName } from '../../src/site.ts';
 import { useCharacter } from '../useCharacter';
 import { Button, ButtonLink, Card, ProgressBar, SectionTitle, SourceNote } from '../ui';
 import { ItemIcon } from './jobIcons';
@@ -38,8 +39,8 @@ export default function JobGuide({ details, recipeTotal }: { details: JobDetails
       <Card>
         <SectionTitle hint={ch.hasCharacter ? `Enregistré sur ${ch.character.name}` : 'Créez un personnage pour l’enregistrer'}>Mon niveau</SectionTitle>
         <div className="flex flex-wrap items-center gap-3">
-          <input type="range" min={1} max={MAX_JOB_LEVEL} value={level} onChange={(e) => setLevel(Number(e.target.value))} aria-label={`Niveau de ${job.name}`} className="min-w-40 flex-1 accent-[var(--color-accent)]" />
-          <input type="number" min={1} max={MAX_JOB_LEVEL} value={level} onChange={(e) => setLevel(Number(e.target.value))} aria-label={`Niveau de ${job.name} (nombre)`}
+          <input type="range" min={1} max={MAX_JOB_LEVEL} value={level} onChange={(e) => setLevel(Number(e.target.value))} aria-label={`Niveau ${deName(job.name)}`} className="min-w-40 flex-1 accent-[var(--color-accent)]" />
+          <input type="number" min={1} max={MAX_JOB_LEVEL} value={level} onChange={(e) => setLevel(Number(e.target.value))} aria-label={`Niveau ${deName(job.name)} (nombre)`}
             className="w-20 rounded-md border border-line bg-bg px-2 py-1.5 text-center font-semibold" />
         </div>
         <ProgressBar value={level} max={MAX_JOB_LEVEL} className="mt-3" label={`${job.name} : niveau ${level} sur ${MAX_JOB_LEVEL}`} />

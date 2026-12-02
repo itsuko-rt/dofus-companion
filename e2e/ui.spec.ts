@@ -805,6 +805,16 @@ test('no scroll box inside the page on a phone: the class choice and « Que fair
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   expect(await shown()).toBe(await list.locator('li').count());
+  // zones: the first 3, then « Voir les N autres zones », so the dungeons come sooner (GUI « Next » 5, item 4)
+  const zones = page.locator('#zones-list > *');
+  const visibleZones = () => zones.evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).length);
+  expect(await visibleZones()).toBe(3);
+  const allZones = page.getByRole('button', { name: /^Voir les \d+ autres zones$/ });
+  await expect(allZones).toHaveAttribute('aria-expanded', 'false');
+  expect((await allZones.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await allZones.click();
+  await expect(page.getByRole('button', { name: 'Voir moins de zones' })).toHaveAttribute('aria-expanded', 'true');
+  expect(await visibleZones()).toBe(await zones.count());
 });
 
 test('Progression pages of a character with progress on a phone: no sideways scroll (quests, open quest sheet, achievements, Dofus, level, scanner)', async ({ page }) => {

@@ -1,7 +1,7 @@
 // Reference pages: built from the imported game DB (skipped without it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slugify } from '../src/site.ts';
+import { deName, slugify } from '../src/site.ts';
 import { dataSkip } from './game-data.ts';
 import { dofusSlugs, latestDb, mergeDofusByName, type DofusInfo } from '../src/load.ts';
 
@@ -9,6 +9,15 @@ test('slugs: accents, apostrophes, ligatures', () => {
   assert.equal(slugify('Île de Frigost'), 'ile-de-frigost');
   assert.equal(slugify("Royaume d'Amakna"), 'royaume-d-amakna');
   assert.equal(slugify('Dofus Cœur'), 'dofus-coeur');
+});
+
+test('deName: « de » elided before a vowel, accented or capital', () => {
+  assert.equal(deName('Essai Walk'), 'd’Essai Walk');
+  assert.equal(deName('Écaflip'), 'd’Écaflip');
+  assert.equal(deName('alchimiste'), 'd’alchimiste');
+  assert.equal(deName('Bob'), 'de Bob');
+  assert.equal(deName('Hélène'), 'de Hélène'); // shortcut: h kept as « de »
+  assert.equal(deName('Yugo'), 'de Yugo');
 });
 
 test('Dofus sharing a name: one entry, levels and sources combined, one slug', () => {
