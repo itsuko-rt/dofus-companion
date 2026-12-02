@@ -411,6 +411,13 @@ test('quest tracker on a phone: the region opens as a list, a quest opens its dr
   await expect(page.locator('.react-flow__node-quest').first()).toBeAttached();
   await page.getByRole('button', { name: 'Liste', exact: true }).click();
   await expect(list).toBeVisible();
+  // locked and done quests start folded, with their count
+  const locked = list.getByRole('button', { name: /Verrouillées · \d+/ });
+  await expect(locked).toHaveAttribute('aria-expanded', 'false');
+  const before = await list.getByRole('listitem').count();
+  await locked.click();
+  await expect(locked).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => list.getByRole('listitem').count()).toBeGreaterThan(before);
   await page.goto('/progression/quetes/9#quest:64'); // a deep link: map and drawer, as on the desktop
   await expect(drawer).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.react-flow__node-quest').first()).toBeAttached();

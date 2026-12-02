@@ -30,6 +30,8 @@ const PREFS_KEY = 'dofus-companion:tracker:v1';
 const DEFAULT_PREFS: Prefs = { hideDone: false, upToLevel: false, status: 'all', guide: 'all', closedGroups: ['side'], collapsed: {} };
 // the phone's quest list: group titles
 const LIST_TITLES: Record<ListGroup, string> = { active: 'En cours', available: 'Disponibles', unknown: 'À vérifier en jeu', locked: 'Verrouillées', done: 'Terminées' };
+// folded until tapped (a big region, Frigost has 228 quests, was one long list); a group alone stays open
+const FOLDED_LIST: ReadonlySet<ListGroup> = new Set(['locked', 'done']);
 const field = 'rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-sm text-text';
 
 function usePrefs() {
@@ -99,6 +101,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
   // below 640 px the region opens as a list (the graph was cramped there); the map is one tap away. Desktop: map only.
   const [phone, setPhone] = useState(false);
   const [phoneMap, setPhoneMap] = useState(false);
+  const [openList, setOpenList] = useState<ReadonlySet<ListGroup>>(new Set());
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)');
     const on = () => setPhone(mq.matches);
@@ -502,10 +505,17 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
           )}
           {view.nodes.size > 0 && showList ? (
             <div className="absolute inset-0 overflow-y-auto px-4 py-3" aria-label={`Quêtes de ${summary.name}`} role="region">
-              {listGroups.map(({ group, ids }) => (
+              {listGroups.map(({ group, ids }) => { const fold = FOLDED_LIST.has(group) && listGroups.length > 1; return (
                 <section key={group} className="mb-4">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">{LIST_TITLES[group]} · {ids.length}</h2>
-                  <ul className="mt-1 flex flex-col">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-wide text-faint">
+                    {fold ? (
+                      <button aria-expanded={openList.has(group)} onClick={() => setOpenList((o) => { const n = new Set(o); if (!n.delete(group)) n.add(group); return n; })}
+                        className="flex min-h-11 w-full items-center gap-1 text-left uppercase hover:text-text">
+                        {openList.has(group) ? <ChevronDown size={14} aria-hidden /> : <ChevronRight size={14} aria-hidden />} {LIST_TITLES[group]} · {ids.length}
+                      </button>
+                    ) : <>{LIST_TITLES[group]} · {ids.length}</>}
+                  </h2>
+                  {(!fold || openList.has(group)) && <ul className="mt-1 flex flex-col">
                     {ids.map((id) => {
                       const n = graph.nodes.get(id)!;
                       const s = STATUS[status(id)];
@@ -521,9 +531,9 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
                         </li>
                       );
                     })}
-                  </ul>
+                  </ul>}
                 </section>
-              ))}
+              ); })}
             </div>
           ) : view.nodes.size > 0 ? (
             <FlowCanvas graph={graph} nodeIds={view.nodes} edges={view.edges} status={status} isActive={isActive} selected={selected}
