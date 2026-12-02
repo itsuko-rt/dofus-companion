@@ -125,3 +125,13 @@ test('quest list: in progress first, then available, to check, locked, done; low
     { group: 'done', ids: ['quest:4', 'quest:6'] },
   ]);
 });
+
+import { listGroupOf } from '../src/views.ts';
+
+test('quest status shown on its sheet: « en cours » when started and not done, the same rule as the list', () => {
+  assert.equal(listGroupOf('available', true), 'active');
+  assert.equal(listGroupOf('locked', true), 'active');
+  assert.equal(listGroupOf('unknown', true), 'active');
+  assert.equal(listGroupOf('done', true), 'done');
+  assert.equal(listGroupOf('available', false), 'available');
+});

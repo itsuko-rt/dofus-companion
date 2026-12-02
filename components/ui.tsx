@@ -1,6 +1,6 @@
 // Shared UI primitives. Pages use these instead of repeating class strings.
 import Link from 'next/link';
-import { Check, CircleHelp, Info, Lock, Play, X } from 'lucide-react';
+import { Check, CircleHelp, Info, Lock, Play, Timer, X } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import type { Status } from '../src/graph.ts';
 import type { Element } from '../src/spells.ts';
@@ -94,8 +94,11 @@ export const STATUS: Record<Status, { label: string; help: string; icon: typeof 
   unknown: { label: 'À vérifier en jeu', help: "Une condition ne peut pas être vérifiée ici (objet possédé, jour de l'Almanax…).", icon: CircleHelp, text: 'text-check', bg: 'bg-check/10', border: 'border-check/50 border-dashed' },
 };
 
-export function StatusPill({ status, className }: { status: Status; className?: string }) {
-  const s = STATUS[status];
+// a quest the player marked started (not a graph status: see listGroupOf in src/views.ts)
+const ACTIVE_PILL = { label: 'En cours', help: 'Vous avez marqué cette quête comme commencée.', icon: Timer, text: 'text-info', bg: 'bg-info/10', border: 'border-info/60' };
+
+export function StatusPill({ status, className }: { status: Status | 'active'; className?: string }) {
+  const s = status === 'active' ? ACTIVE_PILL : STATUS[status];
   const Icon = s.icon;
   return (
     <span title={s.help} className={cx('inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs font-medium', s.text, s.bg, s.border, className)}>

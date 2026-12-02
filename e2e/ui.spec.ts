@@ -505,6 +505,13 @@ test('quest drawer: « Terminer avec ses prérequis » marks the branch picked a
   const choices = page.getByTestId('way-choices');
   await expect(choices).toBeVisible({ timeout: 20_000 });
   await choices.getByRole('combobox').selectOption('quest:711'); // La fatalité
+  // started: the sheet's status pill says « En cours », like the list and the button (it said its graph status)
+  const drawer = page.locator('aside[role="dialog"]');
+  const startedPill = drawer.getByTitle('Vous avez marqué cette quête comme commencée.');
+  await drawer.getByRole('button', { name: 'Je l’ai commencée' }).click();
+  await expect(startedPill).toHaveText('En cours');
+  await drawer.getByRole('button', { name: 'Plus en cours' }).click();
+  await expect(startedPill).toBeHidden();
   await page.getByRole('button', { name: 'Terminer avec ses prérequis' }).click();
   const toast = page.getByRole('status').filter({ hasText: 'et 1 prérequis marqués terminés' });
   await expect(toast).toBeVisible();

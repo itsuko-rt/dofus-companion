@@ -115,6 +115,9 @@ export function nextOnTheWay(g: Graph, id: string, done: ReadonlySet<string>, st
 export type ListGroup = 'active' | Status;
 const LIST_ORDER: ListGroup[] = ['active', 'available', 'unknown', 'locked', 'done'];
 
+/** What a quest shows as its status: « en cours » when the player marked it started and it is not done, else its graph status. */
+export const listGroupOf = (status: Status, active: boolean): ListGroup => (status !== 'done' && active ? 'active' : status);
+
 /**
  * The region's quests as a list (the phone's default view): those in progress first, then what can be done now,
  * what must be checked in game, what is locked, what is done; lowest level first inside a group. Gates are left out.
@@ -123,8 +126,7 @@ export function questListGroups(g: Graph, ids: Iterable<string>, status: (id: st
   const by = new Map<ListGroup, string[]>(LIST_ORDER.map((k) => [k, []]));
   for (const id of ids) {
     if (!id.startsWith('quest:')) continue;
-    const s = status(id);
-    by.get(s !== 'done' && isActive(id) ? 'active' : s)!.push(id);
+    by.get(listGroupOf(status(id), isActive(id)))!.push(id);
   }
   const level = (id: string) => g.nodes.get(id)?.level ?? 0;
   const name = (id: string) => g.nodes.get(id)?.label ?? id;

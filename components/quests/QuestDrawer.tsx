@@ -11,7 +11,7 @@ import { BookOpen, CalendarDays, Check, CheckCheck, ExternalLink, Gift, GitBranc
 import type { QuestDetails } from '../../src/load.ts';
 import { reference, type Atom } from '../../src/criteria.ts';
 import { describe } from '../../src/codes.ts';
-import { nextOnTheWay, preds, wayToComplete } from '../../src/views.ts';
+import { listGroupOf, nextOnTheWay, preds, wayToComplete } from '../../src/views.ts';
 import { nodeName, type GNode, type Graph, type Status } from '../../src/graph.ts';
 import { SUPPORTED_BREEDS } from '../breeds';
 import { Button, Drawer, STATUS, StatusPill } from '../ui';
@@ -134,7 +134,7 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
       <>
         <p className="text-xs uppercase tracking-wide text-muted">{kind}{region ? ` · ${region}` : ''}{node.level ? ` · niv. ${node.level}` : ''}</p>
         <h2 className="font-display text-lg font-semibold leading-snug">{nodeName(node)}</h2>
-        <div className="mt-1.5 flex flex-wrap gap-1.5"><StatusPill status={st} />
+        <div className="mt-1.5 flex flex-wrap gap-1.5"><StatusPill status={listGroupOf(st, isActive)} />
           {givesDofus && <span className="inline-flex items-center rounded-sm border border-accent/60 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Donne un Dofus</span>}
         </div>
       </>
