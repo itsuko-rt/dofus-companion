@@ -41,7 +41,7 @@ Keep the task small enough to finish, test and document in one run. If it turns 
 
 ### 5. Verify (all must pass before any commit)
 - `npm run typecheck` and `npm test`.
-- If the site's pages or API change: `npx next build`, then start `node node_modules/next/dist/bin/next start --port 3100 --hostname 127.0.0.1` in the background and run `E2E_BASE_URL=http://127.0.0.1:3100 npx playwright test`. Stop that server afterwards (PowerShell: `Get-NetTCPConnection -LocalPort 3100 | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`). If a real companion runs on port 47120, do not kill it: report that E2E could not run.
+- If the site's pages or API change: `NEXT_DIST_DIR=.next-test npx next build`, then start `NEXT_DIST_DIR=.next-test node node_modules/next/dist/bin/next start --port 3100 --hostname 127.0.0.1` in the background and run `E2E_BASE_URL=http://127.0.0.1:3100 npx playwright test`. Always build into `.next-test`: the owner's site on port 3101 serves `.next`, and rebuilding `.next` under it breaks its pages (CSS and scripts answer 500). Stop that server afterwards (PowerShell: `Get-NetTCPConnection -LocalPort 3100 | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`). If a real companion runs on port 47120, do not kill it: report that E2E could not run.
 - If a visible page changed and the browser pane is available, look at it once and check the console.
 - If a check fails and you cannot fix it properly, **do not commit**. Discard your change only if it is entirely your own, and report what failed.
 

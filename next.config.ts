@@ -27,6 +27,8 @@ const csp = [
 ].join('; ');
 
 const config: NextConfig = {
+  // test builds (atlas-dev, E2E on port 3100) use NEXT_DIST_DIR=.next-test, so a running site on .next is never swapped under it
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Type checking runs through `npm run typecheck` (TypeScript 7), not inside next build.
   typescript: { ignoreBuildErrors: true },
   poweredByHeader: false,
