@@ -531,7 +531,7 @@ export default function QuestTracker({ region: regionParam, outline }: { region?
           ) : view.nodes.size > 0 ? (
             <FlowCanvas graph={graph} nodeIds={view.nodes} edges={view.edges} status={status} isActive={isActive} selected={selected}
               onSelect={select} onToggleDone={toggleDone} viewKey={focus ? `f${focus}` : `r${region}`} external={focus ? undefined : external}
-              dofus={isDofus} dim={dim} collapsed={focus ? undefined : collapsed} onToggleChain={focus ? undefined : toggleChain} centerOn={centerOn}
+              dofus={isDofus} dim={dim} collapsed={focus ? undefined : collapsed} onToggleChain={focus ? undefined : toggleChain} centerOn={centerOn} phone={phone}
               fitIds={focus ? [focus, ...preds(graph, focus).map((e) => e.from)] : undefined} />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted">

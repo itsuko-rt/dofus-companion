@@ -101,6 +101,8 @@ interface Props {
   centerOn?: string | null;
   /** Nodes framed on open; by default the first chains. */
   fitIds?: string[];
+  /** Below 640 px: the first framing (no deep link, no focus) aims at the first quest only. */
+  phone?: boolean;
 }
 
 function CenterOn({ id, pos }: { id?: string | null; pos: Map<string, { x: number; y: number }> }) {
@@ -116,7 +118,7 @@ function CenterOn({ id, pos }: { id?: string | null; pos: Map<string, { x: numbe
 }
 
 export default function FlowCanvas(p: Props) {
-  const { graph, nodeIds, edges, status, isActive, selected, onSelect, onToggleDone, viewKey, external, dofus, dim, collapsed, onToggleChain, centerOn, fitIds } = p;
+  const { graph, nodeIds, edges, status, isActive, selected, onSelect, onToggleDone, viewKey, external, dofus, dim, collapsed, onToggleChain, centerOn, fitIds, phone } = p;
   const viewEdges = useMemo(() => edges.filter((e) => e.kind !== 'excludes' && nodeIds.has(e.from) && nodeIds.has(e.to)), [edges, nodeIds]);
 
   // Layout depends only on the view, not on progress: positions stay put when you tick a quest.
@@ -191,8 +193,10 @@ export default function FlowCanvas(p: Props) {
     const left = Math.min(...placed.map((n) => layout.pos.get(n)!.x));
     const start = placed.filter((n) => layout.pos.get(n)!.x < left + 900)
       .sort((a, b) => layout.pos.get(a)!.y - layout.pos.get(b)!.y || layout.pos.get(a)!.x - layout.pos.get(b)!.x).slice(0, 6);
+    // a phone frames only the first quest, so the zoom stays at 1 (names 12.5 px) instead of the 0.55 floor
+    if (phone) return start.length ? [start[0]] : [`chain:${first.id}`];
     return first.nodes.length <= 24 ? [`chain:${first.id}`, ...layout.chains.slice(1, 3).map((c) => `chain:${c.id}`)] : start;
-  }, [fitIds, layout, centerOn]);
+  }, [fitIds, layout, centerOn, phone]);
 
   return (
     <ReactFlow

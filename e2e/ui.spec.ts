@@ -488,6 +488,39 @@ test('quest tracker on a phone: the region opens as a list, a quest opens its dr
   expectNoErrors(errors);
 });
 
+// The map's zoom (scale of the viewport) and whether a node lies wholly inside the map pane.
+const mapFrame = (page: import('@playwright/test').Page, nodeSelector: string) => page.evaluate((sel) => {
+  const m = /scale\(([\d.]+)\)/.exec((document.querySelector('.react-flow__viewport') as HTMLElement | null)?.style.transform ?? '');
+  const pane = document.querySelector('section[aria-label="Carte des quêtes"]')!.getBoundingClientRect();
+  const inside = [...document.querySelectorAll(sel)].some((n) => {
+    const r = n.getBoundingClientRect();
+    return r.width > 0 && r.left >= pane.left && r.right <= pane.right && r.top >= pane.top && r.bottom <= pane.bottom;
+  });
+  return { zoom: m ? Number(m[1]) : 0, inside };
+}, nodeSelector);
+
+test('quest map on a phone: « Carte » opens on the first quest at a readable zoom (was ~55 %, 7 px names); a deep link still frames its quest', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'below 640 px only; the desktop framing is unchanged');
+  await seedLocal(page);
+  const errors = collectErrors(page);
+  await page.goto('/progression/quetes/9');
+  await expect(page.getByRole('region', { name: /^Quêtes de / })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Carte', exact: true }).click();
+  await expect(page.locator('.react-flow__node-quest').first()).toBeAttached({ timeout: 20_000 });
+  // quest names are 12.5 px at zoom 1: at least 12 px on screen, with one quest wholly in view
+  await expect.poll(async () => (await mapFrame(page, '.react-flow__node-quest')).zoom).toBeGreaterThanOrEqual(12 / 12.5);
+  expect((await mapFrame(page, '.react-flow__node-quest')).inside).toBe(true);
+  const name = page.locator('.react-flow__node-quest .line-clamp-2').first();
+  expect(parseFloat(await name.evaluate((n) => getComputedStyle(n).fontSize))).toBe(12.5);
+  await expect(page.locator('.react-flow__viewport')).not.toHaveAttribute('style', /NaN/);
+  // a deep link frames its own quest, as before
+  await page.goto('/progression/quetes/9#quest:64');
+  await expect(page.locator('aside[role="dialog"]')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => (await mapFrame(page, '.react-flow__node[data-id="quest:64"]')).inside).toBe(true);
+  expect((await mapFrame(page, '.react-flow__node-quest')).zoom).toBeGreaterThanOrEqual(0.9);
+  expectNoErrors(errors);
+});
+
 test('quest drawer: reward items open their item sheet', async ({ page }) => {
   await seedLocal(page);
   const errors = collectErrors(page);
