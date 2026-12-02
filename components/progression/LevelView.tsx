@@ -17,6 +17,7 @@ const fetchZones = () => (cache ??= fetch('/api/zones').then(async (r) => {
 }).catch((e) => { cache = null; throw e; }));
 
 const BANDS = [5, 10, 20];
+const PHONE_ROWS = 6;
 const CATEGORY_ORDER = ['Donjon', 'Quête', 'Archimonstre', 'Recherché', 'Découverte', 'Événement', 'Autres'];
 const n = (x: number) => x.toLocaleString('fr-FR');
 const pct = (x: number) => `${x.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} %`;
@@ -27,6 +28,7 @@ export default function LevelView() {
   const [error, setError] = useState<string | null>(null);
   const [own, setOwn] = useState<number | null>(null);
   const [band, setBand] = useState(10);
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
   useEffect(() => {
     fetchZones().then(setData, (e: Error) => setError(e.message));
     // ?niveau=N: opened from another page (an achievement's monster, zone or dungeon) at that level
@@ -66,14 +68,22 @@ export default function LevelView() {
                   {CATEGORY_ORDER.filter((c) => r.byCategory.has(c)).map((c) => (
                     <Card key={c}>
                       <SectionTitle hint={`${r.byCategory.get(c)!.length}`}>{c}</SectionTitle>
-                      <ul className="flex max-h-72 flex-col gap-1.5 overflow-y-auto text-sm">
-                        {r.byCategory.get(c)!.map((a) => (
-                          <li key={a.id}>
+                      {/* phones: no inner scroll box; the first rows, then « Voir tout » (GUI « Next » 4, item 3) */}
+                      <ul id={`sugg-${c}`} className="flex flex-col gap-1.5 text-sm sm:max-h-72 sm:overflow-y-auto">
+                        {r.byCategory.get(c)!.map((a, i) => (
+                          <li key={a.id} className={i >= PHONE_ROWS && !open.has(c) ? 'max-sm:hidden' : undefined}>
                             <span className="text-text">{a.name}</span> <span className="text-xs text-muted">niv. {a.level}{a.zone ? ` · ${a.zone}` : ''}</span>
                             {a.description && !a.zone && <span className="block text-xs text-faint">{a.description}</span>}
                           </li>
                         ))}
                       </ul>
+                      {r.byCategory.get(c)!.length > PHONE_ROWS && (
+                        <button type="button" aria-expanded={open.has(c)} aria-controls={`sugg-${c}`}
+                          onClick={() => setOpen((s) => { const t = new Set(s); if (!t.delete(c)) t.add(c); return t; })}
+                          className="mt-2 min-h-11 text-sm font-medium text-accent hover:underline sm:hidden">
+                          {open.has(c) ? 'Voir moins' : `Voir tout (${r.byCategory.get(c)!.length})`}
+                        </button>
+                      )}
                     </Card>
                   ))}
                 </div>

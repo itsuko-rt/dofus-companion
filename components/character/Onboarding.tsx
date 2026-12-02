@@ -49,7 +49,8 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
         <fieldset>
           <legend className="font-display text-lg font-semibold">Quelle est votre classe ?</legend>
           <p className="mb-4 text-sm text-muted">La classe définit vos sorts. Titre, rôles et complexité viennent des fichiers du jeu.</p>
-          <div className="grid max-h-[28rem] gap-2 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+          {/* phones: no inner scroll box, the page scrolls (GUI « Next » 4, item 3) */}
+          <div className="grid gap-2 sm:max-h-[28rem] sm:grid-cols-2 sm:overflow-y-auto sm:pr-1 lg:grid-cols-3">
             {SUPPORTED_BREEDS.map((b) => (
               <button key={b.id} type="button" aria-pressed={breed === b.id} onClick={() => setBreed(b.id)} className="rounded-xl text-left">
                 <ClassCard breed={b} selected={breed === b.id} compact />
@@ -110,7 +111,8 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
         </fieldset>
       )}
 
-      <div className="mt-6 flex justify-between">
+      {/* phones: the bar sticks to the bottom of the page so « Continuer » is in reach right after picking a class */}
+      <div className="mt-6 flex justify-between max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-5 max-sm:-mb-5 max-sm:rounded-b-2xl max-sm:border-t max-sm:border-line max-sm:bg-surface max-sm:px-5 max-sm:py-3">
         <Button variant="ghost" onClick={() => setStep(step - 1)} disabled={step === 0}><ArrowLeft size={15} /> Retour</Button>
         {step < steps.length - 1
           ? <Button variant="primary" onClick={() => setStep(step + 1)} disabled={!canNext}>Continuer <ArrowRight size={15} /></Button>

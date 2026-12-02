@@ -317,7 +317,11 @@ test('level page opens at the level an achievement links to (?niveau=)', async (
   const errors = collectErrors(page);
   await page.goto('/progression/niveau?niveau=176'); // "voir ce niveau" next to the Scoliopode objective
   await expect(page.getByLabel('Niveau', { exact: true })).toHaveValue('176');
-  await expect(page.getByText('Catacombres').first()).toBeVisible({ timeout: 20_000 }); // where the Scoliopode lives
+  await expect(page.getByText('Catacombres').first()).toBeAttached({ timeout: 20_000 }); // where the Scoliopode lives
+  // on a phone, suggestion rows after the first 6 wait behind « Voir tout »
+  const more = page.getByRole('button', { name: /^Voir tout/ }).filter({ visible: true });
+  while (await more.count()) await more.first().click(); // each click renames its button « Voir moins »
+  await expect(page.getByText('Catacombres').first()).toBeVisible();
   expectNoErrors(errors);
 });
 
@@ -765,4 +769,24 @@ test('home of a character with progress on a phone: no sideways scroll (a long t
   await expect(page.getByRole('heading', { name: 'Donjons à votre niveau' })).toBeVisible({ timeout: 20_000 });
   await page.waitForLoadState('load');
   expect(await sidewaysOverflow(page)).toEqual([]);
+});
+
+test('no scroll box inside the page on a phone: the class choice and « Que faire à mon niveau » (were 448 and 288 px boxes)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const zobal = page.getByRole('button', { name: /Zobal/ });
+  await zobal.click();
+  const box = await page.locator('fieldset .grid').evaluate((el) => getComputedStyle(el).overflowY);
+  expect(box).toBe('visible');
+  await expect(page.getByRole('button', { name: 'Continuer' })).toBeInViewport(); // the bar sticks to the bottom of the page
+  await page.goto('/progression/niveau?niveau=60');
+  const more = page.locator('button[aria-controls^="sugg-"]').first();
+  await expect(more).toHaveAttribute('aria-expanded', 'false', { timeout: 20_000 });
+  const list = page.locator(`[id="${await more.getAttribute('aria-controls')}"]`);
+  expect(await list.evaluate((el) => getComputedStyle(el).overflowY)).toBe('visible');
+  const shown = () => list.locator('li').evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).length);
+  expect(await shown()).toBe(6);
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  expect(await shown()).toBe(await list.locator('li').count());
 });
