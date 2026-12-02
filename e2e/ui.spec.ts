@@ -234,7 +234,27 @@ test('first visit without a saved character: pages opened directly render their 
   expectNoErrors(errors);
 });
 
-test('home of a character without a class: the empty portrait opens the class choice (GUI task 5)', async ({ page }) => {
+test('page introuvable: unknown address and unknown sheet id answer 404 with a French page, a search and the sections', async ({ page }) => {
+  const errors = collectErrors(page);
+  for (const path of ['/cette-page-n-existe-pas', '/encyclopedie/monstre/999999999']) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page introuvable');
+    await expect(page.locator('h1')).toHaveCount(1);
+    expect(await page.locator('meta[name=robots]').first().getAttribute('content')).toContain('noindex');
+    const sections = page.getByRole('navigation', { name: 'Sections du site' });
+    for (const name of ['Accueil', 'Progression', 'Encyclopédie', 'Métiers', 'Builds']) await expect(sections.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await page.getByRole('combobox').first().fill('Bouftou');
+  await expect(page.getByRole('option').first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('navigation', { name: 'Sections du site' }).getByRole('link', { name: /^Métiers/ }).click();
+  await expect(page).toHaveURL(/\/metiers$/);
+  // the 404 document itself is logged by the browser as a failed resource; nothing else may be
+  expectNoErrors(errors.filter((e) => !/status of 404/.test(e)));
+});
+
+test('home of a character without a class:the empty portrait opens the class choice (GUI task 5)', async ({ page }) => {
   await page.addInitScript(([key, c]) => localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })),
     [STORE, character('cnoclass', 'Sansclasse', { profile: {} })] as const);
   const errors = collectErrors(page);
