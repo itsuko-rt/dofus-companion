@@ -699,6 +699,18 @@ test('Succès title band on a phone: the line under the title is shown whole (wa
   expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
 });
 
+test('achievement rows on a phone: titles are shown whole, the status sits under the title (titles had 155 px and were cut)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/progression/succes?c=3&s=11');
+  await expect(page.locator('li[id^="ach-"]').first()).toBeVisible({ timeout: 20_000 });
+  const titles = page.locator('li[id^="ach-"] button > span.min-w-0 > span:first-child');
+  const sizes = await titles.evaluateAll((els) => els.map((el) => ({ w: el.clientWidth, cut: el.scrollHeight > el.clientHeight + 1, name: el.textContent })));
+  expect(sizes.length).toBeGreaterThan(5);
+  expect(sizes.filter((s) => s.cut)).toEqual([]);
+  expect(Math.min(...sizes.map((s) => s.w))).toBeGreaterThanOrEqual(180); // 195 at 375 px (measured), 155 before
+  await expect(page.locator('li[id^="ach-"]').first().getByText(/· niv\. \d+/)).toBeVisible(); // the status line under the title
+});
+
 test('character backup: export, wipe the browser, import the file back: the progress returns', async ({ page }) => {
   await page.addInitScript(([key, c]) => {
     if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem(key, JSON.stringify({ activeId: c.id, characters: [c] })); }

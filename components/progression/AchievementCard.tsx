@@ -117,7 +117,11 @@ export default function AchievementCard({ a, p, display, root, path, note, open,
         <span className={`absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent transition-opacity duration-150 ${open ? 'opacity-100' : 'opacity-0'}`} aria-hidden />
         <Medal root={root} display={display} met={p.met} total={p.total} />
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[14.5px] font-medium leading-snug ${display === 'later' ? 'text-muted' : 'text-text'}`}>{a.name}</span>
+          {/* the title may take two lines; on a phone the status sits under it, so the right column holds only the points */}
+          <span className={`line-clamp-2 text-[14.5px] font-medium leading-snug ${display === 'later' ? 'text-muted' : 'text-text'}`}>{a.name}</span>
+          <span className={`block text-[11px] font-medium tabular-nums sm:hidden ${m.text}`} title={DISPLAY[display].help}>
+            {DISPLAY[display].label}{p.total > 0 && !done ? ` · ${p.met}/${p.total}` : ''}<span className="text-faint"> · niv. {a.level}</span>
+          </span>
           {preview && <span className={`block text-[12.5px] leading-snug ${note ? 'line-clamp-2 text-accent/90' : 'truncate text-muted'}`}>{preview}</span>}
           {path && <span className="block truncate text-[11px] text-faint">{path}</span>}
         </span>
@@ -126,9 +130,8 @@ export default function AchievementCard({ a, p, display, root, path, note, open,
             <span className="hidden text-[11px] tabular-nums text-faint sm:inline">niv. {a.level}</span>
             <Points value={a.points} done={done} />
           </span>
-          <span className={`text-[11px] font-medium tabular-nums ${m.text}`} title={DISPLAY[display].help}>
+          <span className={`hidden text-[11px] font-medium tabular-nums sm:block ${m.text}`} title={DISPLAY[display].help}>
             {DISPLAY[display].label}{p.total > 0 && !done ? ` · ${p.met}/${p.total}` : ''}
-            <span className="text-faint sm:hidden"> · niv. {a.level}</span>
           </span>
         </span>
         <ChevronRight size={16} aria-hidden className={`hidden shrink-0 text-faint transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-muted sm:block ${open ? (inline ? 'rotate-90 text-accent' : 'text-accent') : ''}`} />
