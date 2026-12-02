@@ -330,23 +330,23 @@ export function AchievementDetails({ a, p, display, root, where, ctx, onClose, i
           <>
             <span className="flex items-center gap-2 font-medium text-done"><span className="flex size-6 items-center justify-center rounded-full bg-done text-white"><Check size={14} strokeWidth={3} aria-hidden /></span>Obtenu</span>
             {src && <span className="text-xs text-faint">{CHANGE_SOURCES[src.source]} · {new Date(src.at).toLocaleDateString('fr-FR')}</span>}
-            <Button variant="ghost" className="ml-auto !px-2.5 !py-1 text-xs" onClick={() => ctx.setMark(`ach:${a.id}`, null, 'manual', `« ${a.name} » n’est plus marqué obtenu`)}><Undo2 size={13} aria-hidden /> Annuler « obtenu »</Button>
+            <Button variant="ghost" className="ml-auto !px-2.5 !py-1 text-xs max-sm:min-h-11" onClick={() => ctx.setMark(`ach:${a.id}`, null, 'manual', `« ${a.name} » n’est plus marqué obtenu`)}><Undo2 size={13} aria-hidden /> Annuler « obtenu »</Button>
           </>
         ) : p.state === 'ready' ? (
           <>
             <span className="min-w-0 flex-1 text-xs text-muted">Tout est rempli d’après votre progression. Vérifiez dans le jeu, puis confirmez.</span>
-            <Button variant="primary" className="!px-3 !py-1.5 text-xs" onClick={() => confirm('objectives')}><Check size={14} aria-hidden /> Tous les objectifs sont remplis : confirmer</Button>
+            <Button variant="primary" className="!px-3 !py-1.5 text-xs max-sm:min-h-11" onClick={() => confirm('objectives')}><Check size={14} aria-hidden /> Tous les objectifs sont remplis : confirmer</Button>
           </>
         ) : (
           <>
             <span className="min-w-0 flex-1 text-xs text-muted">Déjà obtenu dans le jeu ? Marquez-le : vos suggestions se mettent à jour.</span>
-            <Button variant="primary" className="!px-3 !py-1.5 text-xs" onClick={() => confirm('manual')}><Check size={14} aria-hidden /> Je l’ai obtenu</Button>
+            <Button variant="primary" className="!px-3 !py-1.5 text-xs max-sm:min-h-11" onClick={() => confirm('manual')}><Check size={14} aria-hidden /> Je l’ai obtenu</Button>
           </>
         )}
         <span className="flex w-full flex-wrap items-center gap-x-4 gap-y-1">
         <PinButton id={a.id} name={a.name} />
         {a.guide && (
-          <a href={a.guide.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-accent underline-offset-2 hover:underline">
+          <a href={a.guide.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-accent underline-offset-2 hover:underline max-sm:min-h-11">
             <BookOpen size={13} aria-hidden /> Guide sur {a.guide.site} <ExternalLink size={11} aria-hidden />
           </a>
         )}

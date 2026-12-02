@@ -196,6 +196,8 @@ test('achievements: "Pour vous", search, grouped categories, details, completion
   const details = page.getByRole('region', { name: /^Détails : / });
   await expect(details).toContainText('Ce qu’il faut faire'); // the objectives
   await expect(details).toContainText('Donjon : Crypte de Kardorim'); // related content from the game's dungeon data
+  if (isMobile) for (const b of [details.getByRole('button', { name: 'Je l’ai obtenu' }), details.getByRole('button', { name: /^Épingler « / })])
+    expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44); // touch targets on a phone
   // a mistaken « Je l'ai obtenu » can be taken back from the toast
   await details.getByRole('button', { name: 'Je l’ai obtenu' }).click();
   const toast = page.getByRole('status').filter({ hasText: /marqué obtenu/ });
