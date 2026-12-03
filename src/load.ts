@@ -3,6 +3,13 @@ import { readdirSync } from 'node:fs';
 import { Graph, type GEdge, type NodeInput } from './graph.ts';
 import type { RenderedEffect } from './effects.ts';
 import type { Item, ItemSet } from './stats.ts';
+import { objectiveTargets } from './objective-targets.ts';
+import { classAchievements, classQuests } from './class-quests.ts';
+import { regionSlugMap } from './regions.ts';
+import type { AlmanaxEntry } from './almanax-shared.ts';
+import { itemSources } from './professions.ts';
+import { slugify } from './site.ts';
+import type { IngredientSource } from './professions-shared.ts';
 
 /** Latest data/game-<version>.sqlite, or null if the import has not run. */
 export function latestDb(dir = 'data'): string | null {
@@ -130,6 +137,8 @@ export interface QuestDetails {
   start: { npc: string | null; zone: string | null };
   steps: { name: string | null; description: string | null; objectives: string[]; rewards: QuestReward[] }[];
   guides: { site: string; url: string; language: string; status: string; checkedAt: string }[];
+  /** monsters and items named by the objectives (exact game names): where the monsters live, where the items come from */
+  targets: { monsters: { name: string; zones: string[] }[]; items: { name: string; source: IngredientSource }[] };
 }
 
 export function loadQuestDetails(path: string, questId: number): QuestDetails | null {
@@ -142,10 +151,36 @@ export function loadQuestDetails(path: string, questId: number): QuestDetails | 
       .map((s) => ({ name: s.name, description: cleanGameText(s.description), objectives: JSON.parse(s.objectives ?? '[]'), rewards: JSON.parse(s.rewards ?? '[]') }));
     const guides = (db.prepare('SELECT site, url, language, status, checked_at FROM external_guide WHERE quest_id = ?').all(questId) as Record<string, any>[])
       .map((g) => ({ site: g.site, url: g.url, language: g.language, status: g.status, checkedAt: g.checked_at }));
-    return { id: questId, start: { npc: start?.npc_name ?? null, zone: start?.subarea_name ?? null }, steps, guides };
+    return { id: questId, start: { npc: start?.npc_name ?? null, zone: start?.subarea_name ?? null }, steps, guides, targets: questTargets(db, steps.flatMap((s) => s.objectives as string[])) };
   } finally {
     db.close();
   }
+}
+
+function questTargets(db: DatabaseSync, objectives: string[]): QuestDetails['targets'] {
+  const monsters: QuestDetails['targets']['monsters'] = [], items: QuestDetails['targets']['items'] = [];
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'monster_subarea'").get()) return { monsters, items }; // creatures import not run
+  const zonesOf = db.prepare(`SELECT DISTINCT s.name FROM monster m JOIN monster_subarea ms ON ms.monster_id = m.id
+    JOIN world_subarea s ON s.id = ms.subarea_id WHERE m.name = ? ORDER BY s.name`);
+  const itemId = db.prepare('SELECT id FROM item WHERE name = ? ORDER BY id LIMIT 1');
+  const source = itemSources(db);
+  const seen = new Set<string>();
+  for (const o of objectives) {
+    const t = objectiveTargets(o);
+    const key = t.monster ? `m:${t.monster}` : t.item ? `i:${t.item}` : null;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    if (t.monster) {
+      const zones = (zonesOf.all(t.monster) as { name: string }[]).map((z) => z.name);
+      if (zones.length) monsters.push({ name: t.monster, zones });
+    } else if (t.item) {
+      const id = (itemId.get(t.item) as { id: number } | undefined)?.id;
+      if (id == null) continue;
+      const s = source(id);
+      if (s.kind !== 'other' || s.drops.length) items.push({ name: t.item, source: s });
+    }
+  }
+  return { monsters, items };
 }
 
 export function withDb<T>(path: string, fn: (db: DatabaseSync) => T): T {
@@ -163,12 +198,19 @@ export const loadAchievementCategories = (path: string) => withDb(path, (db) => 
 export interface AchievementReward { xp: boolean; kamas: boolean; items: { id: number; name: string | null; qty: number }[]; titles: number; emotes: number; ornaments: number; spells: number }
 export interface AchievementInfo {
   id: number; name: string; description: string | null; level: number; points: number; categoryId: number;
-  objectives: { id: number; name: string | null; criterion: string }[];
+  objectives: { id: number; name: string | null; criterion: string; place?: ObjectivePlace }[];
   /** merged over the game's reward rows (some depend on level or class) */
   rewards: AchievementReward | null;
   guide: { site: string; url: string; checkedAt: string } | null;
-  dofus: string[];
+  /** Dofus this achievement counts towards, with the slug of their guide page (/guides/dofus/<slug>) */
+  dofus: { name: string; slug: string }[];
+  /** dungeons the game ties to this achievement (dungeonsdata), with their recommended level */
+  dungeons: { name: string; level: number }[];
 }
+/** What an objective's text names in the game data (exact name match): a monster (its level range and the zones it
+ *  lives in), a zone (its region and level) or a dungeon (its optimal level). Several monsters or zones can share a
+ *  name (variants, homonyms): their levels and zones are merged. */
+export interface ObjectivePlace { kind: 'monster' | 'zone' | 'dungeon'; level: [number, number] | null; zones: string[] }
 const mergeRewards = (json: string | null): AchievementReward | null => {
   const rs = JSON.parse(json ?? '[]') as AchievementReward[];
   if (!rs.length) return null;
@@ -181,28 +223,145 @@ const mergeRewards = (json: string | null): AchievementReward | null => {
   };
   return r.xp || r.kamas || r.items.length || r.titles || r.emotes || r.ornaments || r.spells ? r : null;
 };
+/** Achievements of some categories (a category page), sorted by level. */
 export const loadAchievements = (path: string, categoryIds: number[]) => withDb(path, (db) => {
   const ids = categoryIds.filter(Number.isInteger).slice(0, 50);
   if (!ids.length) return [];
-  const rows = db.prepare(
-    `SELECT id, name, description, level, points, category_id, rewards FROM achievement WHERE category_id IN (${ids.map(() => '?').join(',')}) ORDER BY level, name`).all(...ids) as Record<string, any>[];
-  const obj = db.prepare('SELECT id, name, criterion_raw AS criterion FROM achievement_objective WHERE achievement_id = ? ORDER BY ordinal');
-  const guide = db.prepare('SELECT site, url, checked_at FROM achievement_guide WHERE achievement_id = ? LIMIT 1');
-  const dofusByAch = new Map<number, string[]>();
-  for (const d of db.prepare('SELECT name, achievement_ids FROM dofus').all() as Record<string, any>[]) {
-    for (const a of JSON.parse(d.achievement_ids) as number[]) dofusByAch.set(a, [...(dofusByAch.get(a) ?? []), d.name]);
+  return buildAchievements(db, path, `SELECT id FROM achievement WHERE category_id IN (${ids.map(() => '?').join(',')})`, ids, 'level, name');
+});
+
+/** Achievements by id, in the order given (recommendations, search results). */
+export const loadAchievementsByIds = (path: string, achievementIds: number[]) => withDb(path, (db) => {
+  const ids = [...new Set(achievementIds.filter(Number.isInteger))].slice(0, 100);
+  if (!ids.length) return [];
+  const byId = new Map(buildAchievements(db, path, `SELECT id FROM achievement WHERE id IN (${ids.map(() => '?').join(',')})`, ids, 'id').map((a) => [a.id, a]));
+  return ids.map((id) => byId.get(id)).filter((a): a is AchievementInfo => !!a);
+});
+
+// one query per table for the whole set (not one per achievement: Donjons has 743); `idsSql` selects the achievement ids
+// names → places, built once per database file (≈ 5 k monsters, 1 k zones, 200 dungeons)
+const placeIndexes = new Map<string, Map<string, ObjectivePlace>>();
+function placeIndex(db: DatabaseSync, path: string) {
+  let idx = placeIndexes.get(path);
+  if (idx) return idx;
+  idx = new Map();
+  const range = (p: ObjectivePlace, lo: number | null, hi: number | null) => {
+    if (lo == null || hi == null) return;
+    p.level = p.level ? [Math.min(p.level[0], lo), Math.max(p.level[1], hi)] : [lo, hi];
+  };
+  const zones = new Map<string, ObjectivePlace>();
+  for (const z of db.prepare('SELECT s.name, s.level, a.name area FROM world_subarea s LEFT JOIN world_area a ON a.id = s.area_id WHERE s.name IS NOT NULL').all() as Record<string, any>[]) {
+    const p = zones.get(z.name) ?? { kind: 'zone' as const, level: null, zones: [] };
+    range(p, z.level || null, z.level || null);
+    if (z.area && !p.zones.includes(z.area)) p.zones.push(z.area);
+    zones.set(z.name, p);
+  }
+  const monsters = new Map<string, ObjectivePlace>();
+  for (const m of db.prepare('SELECT m.name, MIN(g.level) lo, MAX(g.level) hi FROM monster m LEFT JOIN monster_grade g ON g.monster_id = m.id WHERE m.name IS NOT NULL GROUP BY m.id').all() as Record<string, any>[]) {
+    const p = monsters.get(m.name) ?? { kind: 'monster' as const, level: null, zones: [] };
+    range(p, m.lo, m.hi);
+    monsters.set(m.name, p);
+  }
+  for (const z of db.prepare('SELECT m.name, s.name zone FROM monster m JOIN monster_subarea ms ON ms.monster_id = m.id JOIN world_subarea s ON s.id = ms.subarea_id ORDER BY s.level, s.name').all() as Record<string, any>[]) {
+    const p = monsters.get(z.name);
+    if (p && z.zone && !p.zones.includes(z.zone)) p.zones.push(z.zone);
+  }
+  // a name shared by a dungeon and its boss or zone points to the dungeon; a monster wins over a homonymous zone
+  for (const [k, v] of zones) idx.set(k, v);
+  for (const [k, v] of monsters) idx.set(k, v);
+  for (const d of db.prepare('SELECT name, optimal_level level FROM dungeon WHERE name IS NOT NULL').all() as Record<string, any>[]) {
+    idx.set(d.name, { kind: 'dungeon', level: d.level ? [d.level, d.level] : null, zones: [] });
+  }
+  placeIndexes.set(path, idx);
+  return idx;
+}
+
+const baseSlug = (name: string) => slugify(name.replace(/^Dofus\s+/i, '')) || slugify(name);
+/** item id → slug; the game has a few Dofus sharing a name (two "Dofus Cacao"…): those get their item id appended. */
+export function dofusSlugs(list: { itemId: number; name: string }[]): Map<number, string> {
+  const count = new Map<string, number>();
+  for (const d of list) count.set(baseSlug(d.name), (count.get(baseSlug(d.name)) ?? 0) + 1);
+  return new Map(list.map((d) => [d.itemId, count.get(baseSlug(d.name))! > 1 ? `${baseSlug(d.name)}-${d.itemId}` : baseSlug(d.name)]));
+}
+
+function buildAchievements(db: DatabaseSync, path: string, idsSql: string, args: number[], order: string): AchievementInfo[] {
+  const places = placeIndex(db, path);
+  const rows = db.prepare(`SELECT id, name, description, level, points, category_id, rewards FROM achievement WHERE id IN (${idsSql}) ORDER BY ${order}`).all(...args) as Record<string, any>[];
+  const inSet = `IN (${idsSql})`;
+  const objectives = new Map<number, { id: number; name: string; criterion: string }[]>();
+  for (const o of db.prepare(`SELECT achievement_id, id, name, criterion_raw AS criterion FROM achievement_objective WHERE achievement_id ${inSet} ORDER BY achievement_id, ordinal`).all(...args) as Record<string, any>[]) {
+    const list = objectives.get(o.achievement_id) ?? [];
+    const place = o.name ? places.get(o.name) : undefined;
+    list.push({ id: o.id, name: o.name, criterion: o.criterion, ...(place ? { place } : {}) });
+    objectives.set(o.achievement_id, list);
+  }
+  const guides = new Map<number, Record<string, any>>();
+  for (const g of db.prepare(`SELECT achievement_id, site, url, checked_at FROM achievement_guide WHERE achievement_id ${inSet}`).all(...args) as Record<string, any>[]) {
+    if (!guides.has(g.achievement_id)) guides.set(g.achievement_id, g); // first row, like the former LIMIT 1
+  }
+  const dungeons = new Map<number, { name: string; level: number }[]>();
+  for (const d of db.prepare(`SELECT da.achievement_id a, d.name, d.optimal_level level FROM dungeon_achievement da JOIN dungeon d ON d.id = da.dungeon_id
+    WHERE d.name IS NOT NULL AND da.achievement_id ${inSet} ORDER BY d.optimal_level, d.name`).all(...args) as Record<string, any>[]) {
+    dungeons.set(d.a, [...(dungeons.get(d.a) ?? []), { name: d.name, level: d.level }]);
+  }
+  const dofusByAch = new Map<number, { name: string; slug: string }[]>();
+  const dofusRows = db.prepare('SELECT item_id itemId, name, achievement_ids FROM dofus').all() as Record<string, any>[];
+  const slugs = dofusSlugs(dofusRows as { itemId: number; name: string }[]);
+  for (const d of dofusRows) {
+    for (const a of JSON.parse(d.achievement_ids) as number[]) dofusByAch.set(a, [...(dofusByAch.get(a) ?? []), { name: d.name, slug: slugs.get(d.itemId)! }]);
   }
   return rows.map((a): AchievementInfo => {
-    const g = guide.get(a.id) as Record<string, any> | undefined;
+    const g = guides.get(a.id);
     return {
       id: a.id, name: a.name, description: cleanGameText(a.description)?.replace(/\s*\[challenge,\d+\]/g, '') ?? null,
       level: a.level, points: a.points, categoryId: a.category_id,
-      objectives: plainRows(obj.all(a.id)),
+      objectives: objectives.get(a.id) ?? [],
       rewards: mergeRewards(a.rewards),
       guide: g ? { site: g.site, url: g.url, checkedAt: g.checked_at } : null,
       dofus: dofusByAch.get(a.id) ?? [],
+      dungeons: dungeons.get(a.id) ?? [],
     };
   });
+}
+
+export type AchievementMatch = 'name' | 'dungeon' | 'objective' | 'category' | 'description';
+export interface AchievementHit { id: number; match: AchievementMatch; text: string }
+/** Lowercase without accents: "Forêt" and "foret" match. */
+export const foldText = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+// searchable texts of every achievement, built once per database file (≈ 12 k short strings)
+const searchIndexes = new Map<string, { id: number; match: AchievementMatch; text: string; folded: string }[]>();
+function searchIndex(db: DatabaseSync, path: string) {
+  let idx = searchIndexes.get(path);
+  if (idx) return idx;
+  idx = [];
+  const add = (id: number, match: AchievementMatch, text: string | null) => { if (text) idx!.push({ id, match, text, folded: foldText(text) }); };
+  for (const a of db.prepare(`SELECT a.id, a.name, a.description, c.name cat, p.name parent FROM achievement a
+    LEFT JOIN achievement_category c ON c.id = a.category_id LEFT JOIN achievement_category p ON p.id = c.parent_id`).all() as Record<string, any>[]) {
+    add(a.id, 'name', a.name);
+    add(a.id, 'category', a.parent ? `${a.parent} › ${a.cat}` : a.cat);
+    add(a.id, 'description', cleanGameText(a.description));
+  }
+  for (const o of db.prepare('SELECT achievement_id, name FROM achievement_objective').all() as Record<string, any>[]) add(o.achievement_id, 'objective', o.name);
+  for (const d of db.prepare('SELECT da.achievement_id, d.name FROM dungeon_achievement da JOIN dungeon d ON d.id = da.dungeon_id').all() as Record<string, any>[]) add(d.achievement_id, 'dungeon', d.name);
+  searchIndexes.set(path, idx);
+  return idx;
+}
+
+const MATCH_RANK: Record<AchievementMatch, number> = { name: 0, dungeon: 1, objective: 2, category: 3, description: 4 };
+/** Achievements whose name, dungeon, objective text (monsters, quests, places…), category or description contain every word
+ *  of the query, best match first (name before dungeon before objective…), then by level. */
+export const searchAchievements = (path: string, query: string, limit = 40) => withDb(path, (db): AchievementHit[] => {
+  const words = foldText(query).split(/\s+/).filter((w) => w.length >= 2).slice(0, 6);
+  if (!words.length) return [];
+  const best = new Map<number, AchievementHit>();
+  for (const e of searchIndex(db, path)) {
+    if (!words.every((w) => e.folded.includes(w))) continue;
+    const cur = best.get(e.id);
+    if (!cur || MATCH_RANK[e.match] < MATCH_RANK[cur.match]) best.set(e.id, { id: e.id, match: e.match, text: e.text });
+  }
+  const level = new Map((db.prepare('SELECT id, level FROM achievement').all() as { id: number; level: number }[]).map((r) => [r.id, r.level]));
+  return [...best.values()].sort((a, b) => MATCH_RANK[a.match] - MATCH_RANK[b.match] || (level.get(a.id) ?? 0) - (level.get(b.id) ?? 0)).slice(0, limit);
 });
 
 /** Every achievement's objectives with their official condition, for progress across all categories. */
@@ -242,11 +401,49 @@ export const searchItems = (path: string, s: ItemSearch) => withDb(path, (db) =>
   const rows = db.prepare(`SELECT i.id, i.name, t.name AS type, i.level, s.name AS setName, i.effects
     FROM item i JOIN item_type t ON t.id = i.type_id LEFT JOIN item_set s ON s.id = i.set_id
     WHERE ${where.join(' AND ')} ORDER BY i.level DESC, i.name LIMIT ?`).all(...args, Math.min(s.limit ?? 60, 120)) as Record<string, any>[];
-  return rows.map((r) => ({ id: r.id, name: r.name, type: r.type, level: r.level, setName: r.setName,
-    effects: (JSON.parse(r.effects) as { text: string | null; characteristic: number | null }[]).filter((e) => e.text && !/^(Échangeable|Attitude|Effet non documenté)/.test(e.text)).map((e) => e.text!) }));
+  // how to obtain it, from the game data: the recipe (profession, level, ingredients) or the monsters that drop it
+  const source = itemSources(db);
+  const recipe = db.prepare('SELECT r.ingredients FROM recipe r WHERE r.result_id = ? ORDER BY r.level LIMIT 1');
+  const itemName = db.prepare('SELECT name FROM item WHERE id = ?');
+  return rows.map((r) => {
+    const rec = recipe.get(r.id) as { ingredients: string } | undefined;
+    return { id: r.id, name: r.name, type: r.type, level: r.level, setName: r.setName,
+      effects: (JSON.parse(r.effects) as { text: string | null; characteristic: number | null }[]).filter((e) => e.text && !/^(Échangeable|Attitude|Effet non documenté)/.test(e.text)).map((e) => e.text!),
+      obtain: source(r.id) as IngredientSource,
+      ingredients: rec ? (JSON.parse(rec.ingredients) as [number, number][]).map(([id, qty]) => ({ qty, name: (itemName.get(id) as { name: string } | undefined)?.name ?? `objet n°${id}` })) : [],
+    };
+  });
 });
 
 export function loadGraph(path: string): Graph {
   const d = loadGraphData(path);
   return new Graph(d.nodes, d.extraEdges);
 }
+
+export interface ClassExtras {
+  description: string | null; complexity: number | null;
+  quests: { id: string; name: string; level: number | null; href: string }[];
+  achievements: { name: string; why: 'quests' | 'name' }[];
+}
+/** Game data tied to a class, for its class page: official description, class quests (PG condition), linked achievements. */
+export function loadClassExtras(path: string, breedId: number, breedName: string): ClassExtras {
+  const g = loadGraph(path);
+  const data = loadGraphData(path);
+  const slugs = regionSlugMap(data.categories);
+  const info = withDb(path, (db) => db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'breed_info'").get()
+    ? db.prepare('SELECT description, complexity FROM breed_info WHERE breed_id = ?').get(breedId) as { description: string | null; complexity: number | null } | undefined : undefined);
+  const ach = classAchievements(g, loadObjectiveIndex(path), breedId, breedName);
+  return {
+    description: info?.description ?? null, complexity: info?.complexity ?? null,
+    quests: classQuests(g, breedId).map((n) => ({ id: n.id, name: n.label, level: n.level ?? null, href: `/progression/quetes/${slugs.get(n.category ?? -1) ?? n.category}#${n.id}` })),
+    achievements: [...ach.linked.map((n) => ({ name: n.label, why: 'quests' as const })), ...ach.named.map((n) => ({ name: n.label, why: 'name' as const }))],
+  };
+}
+
+/** The game's Almanax calendar with each offering's item name and where it comes from (null before the creatures import). */
+export const loadAlmanax = (path: string) => withDb(path, (db): AlmanaxEntry[] | null => {
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'almanax'").get()) return null;
+  const source = itemSources(db);
+  return (db.prepare('SELECT a.id, a.dates, a.name, a.description, a.item_id, a.qty, i.name item FROM almanax a JOIN item i ON i.id = a.item_id ORDER BY a.id').all() as Record<string, any>[])
+    .map((r) => ({ id: r.id, dates: JSON.parse(r.dates), name: r.name, description: r.description, item: r.item, qty: r.qty, source: source(r.item_id) }));
+});
