@@ -2,6 +2,7 @@
 
 One note per significant session, named `YYYY-MM-DD <topic>`, from [[Development Session]]. Newest first.
 
+- [[2026-12-03 Map zoom buttons, Succes chips, map top framing]]
 - [[2026-12-03 Quest map framing on a phone]]
 - [[2026-12-03 Encyclopedie chips, breadcrumbs, level jump line]]
 - [[2026-12-03 Fewer zones on a phone, Dofus source names, scanner choices]]

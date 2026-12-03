@@ -59,6 +59,7 @@ Built and tested, on `agent/continuous` unless the commit is older. Read this be
 | Phone (< 640 px): the region opens as a list grouped by status (`questListGroups` in `src/views.ts`), a tap opens the drawer; « Liste / Carte » switch; a deep link opens the map | map | run 75 ([[2026-12-02 Quest list on phones]]) |
 | Phone list: « Verrouillées » and « Terminées » folded with their count, unless alone | map | run 76 ([[2026-12-02 Quest list groups folded]]) |
 | Phone map: « Carte » first frames the first quest of the first chain at zoom 1 (names 12.5 px; was 55 %); deep links and list taps still frame their quest | map | run 88 ([[2026-12-03 Quest map framing on a phone]]) |
+| Phone map: that first quest sits near the top of the pane (52 px down, was centred); zoom buttons 44 px | map | run 89 ([[2026-12-03 Map zoom buttons, Succes chips, map top framing]]) |
 | Locked quest's first doable step also on the home « Prochain Dofus » and the Dofus page | home, `/progression/dofus` | `a76bd6d`, `9bb1868` |
 
 ## Class-specific quests (VERIFIED, 3.7.14.18, checked 2026-11-20)
