@@ -513,6 +513,8 @@ test('quest map on a phone: « Carte » opens on the first quest at a readable z
   const name = page.locator('.react-flow__node-quest .line-clamp-2').first();
   expect(parseFloat(await name.evaluate((n) => getComputedStyle(n).fontSize))).toBe(12.5);
   await expect(page.locator('.react-flow__viewport')).not.toHaveAttribute('style', /NaN/);
+  // the zoom buttons are 44 px tap targets on a phone (were 26 px)
+  for (const b of await page.locator('.react-flow__controls-button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // a deep link frames its own quest, as before
   await page.goto('/progression/quetes/9#quest:64');
   await expect(page.locator('aside[role="dialog"]')).toBeVisible({ timeout: 20_000 });
