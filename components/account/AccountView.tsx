@@ -52,7 +52,7 @@ function AuthForms() {
   const go = (t: Tab) => { setTab(t); setError(null); setInfo(null); };
   // « Mot de passe oublié » is a link under the login form, not a third tab: three tabs wrapped unevenly at 375 px
   const tabs: [Tab, string][] = [['login', 'Connexion'], ['register', 'Créer un compte']];
-  const linkBtn = 'self-start text-sm text-accent hover:underline';
+  const linkBtn = 'self-start text-sm text-accent hover:underline max-sm:min-h-11';
 
   return (
     <Card>

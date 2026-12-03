@@ -903,3 +903,25 @@ test('Progression pages of a character with progress on a phone: no sideways scr
     expect(await sidewaysOverflow(page), p).toEqual([]);
   }
 });
+
+// Tap targets on the main pages at 375 px. Fails under 24 px (WCAG 2.2, 2.5.8); lists what is under the
+// 44 px goal of the UI UX Guidelines as an annotation, so each run shows the next small controls to fix.
+// Not counted: links inside a sentence (inline, or a link in a <p>, even a flex one), visually hidden inputs, and a control inside a <label> (the label is the target).
+test('tap targets on the main pages at 375 px: none under 24 px; those under 44 px are listed', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone sizes only');
+  test.setTimeout(120_000);
+  const under44: string[] = [];
+  for (const p of ['/', '/progression/quetes', '/progression/succes', '/progression/dofus', '/progression/niveau', '/progression/scan', '/encyclopedie', '/metiers', '/builds', '/guides', '/compte', '/compagnon']) {
+    await page.goto(p);
+    await page.waitForLoadState('networkidle');
+    const small = await page.evaluate(() => [...document.querySelectorAll('main :is(a[href], button, input, select, textarea, [role="button"])')].flatMap((el) => {
+      if (getComputedStyle(el).display === 'inline' || el.classList.contains('sr-only') || (el.tagName === 'A' && el.parentElement?.tagName === 'P')) return [];
+      const r = (el.closest('label') ?? el).getBoundingClientRect();
+      if (!r.width || !r.height || r.height >= 44) return [];
+      return [{ h: Math.round(r.height), name: (el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || el.tagName).trim().slice(0, 40) }];
+    }));
+    expect(small.filter((s) => s.h < 24), p).toEqual([]);
+    under44.push(...small.map((s) => `${p} ${s.h}px «${s.name}»`));
+  }
+  test.info().annotations.push({ type: 'under 44 px', description: `${under44.length}: ${under44.slice(0, 40).join(' | ')}` });
+});
