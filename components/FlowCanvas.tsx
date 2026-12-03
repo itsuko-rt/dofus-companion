@@ -1,5 +1,5 @@
 'use client';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ReactFlow, Background, Controls, MiniMap, Handle, Position, useReactFlow, useViewportStore,
   type Node, type Edge, type NodeProps,
@@ -198,9 +198,21 @@ export default function FlowCanvas(p: Props) {
     return first.nodes.length <= 24 ? [`chain:${first.id}`, ...layout.chains.slice(1, 3).map((c) => `chain:${c.id}`)] : start;
   }, [fitIds, layout, centerOn, phone]);
 
+  // On a phone the first quest goes near the top of the pane (it was centred, a third of the pane empty
+  // above it): the pane height, read before the first fit, sets a bottom padding that leaves the quest at
+  // zoom 1 with only its chain header and a margin above it. Deep links and « Tout ce qui mène à » keep the centred fit.
+  const pane = useRef<HTMLDivElement>(null);
+  const [paneH, setPaneH] = useState(0);
+  useLayoutEffect(() => { if (phone) setPaneH(pane.current?.clientHeight ?? 0); }, [phone, viewKey]);
+  const top = CHAIN_HEADER + 14;
+  const padding = phone && paneH > top + H && !fitIds?.length && !(centerOn && layout.pos.has(centerOn))
+    ? { x: '12%', top: `${top}px`, bottom: `${paneH - top - H - 4}px` } as const
+    : 0.12;
+
   return (
     <ReactFlow
       key={viewKey}
+      ref={pane}
       nodes={nodes}
       edges={flowEdges}
       nodeTypes={nodeTypes}
@@ -214,7 +226,7 @@ export default function FlowCanvas(p: Props) {
       nodesConnectable={false}
       elementsSelectable={false}
       fitView
-      fitViewOptions={{ padding: 0.12, maxZoom: 1, minZoom: 0.55, nodes: fit.map((id) => ({ id })) }}
+      fitViewOptions={{ padding, maxZoom: 1, minZoom: 0.55, nodes: fit.map((id) => ({ id })) }}
       minZoom={0.1}
       className="dark"
       proOptions={{ hideAttribution: true }}

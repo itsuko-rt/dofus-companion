@@ -513,6 +513,15 @@ test('quest map on a phone: « Carte » opens on the first quest at a readable z
   const name = page.locator('.react-flow__node-quest .line-clamp-2').first();
   expect(parseFloat(await name.evaluate((n) => getComputedStyle(n).fontSize))).toBe(12.5);
   await expect(page.locator('.react-flow__viewport')).not.toHaveAttribute('style', /NaN/);
+  // framed near the top, not centred (a third of the pane was empty above it): its chain header and a margin above it
+  const gap = await page.evaluate(() => {
+    const pane = document.querySelector('section[aria-label="Carte des quêtes"] .react-flow')!.getBoundingClientRect();
+    const tops = [...document.querySelectorAll('.react-flow__node-quest')].map((n) => n.getBoundingClientRect())
+      .filter((r) => r.top >= pane.top && r.bottom <= pane.bottom && r.left >= pane.left && r.right <= pane.right).map((r) => r.top - pane.top);
+    return { first: Math.min(...tops), height: pane.height };
+  });
+  expect(gap.first).toBeGreaterThanOrEqual(34);
+  expect(gap.first).toBeLessThan(gap.height / 5);
   // the zoom buttons are 44 px tap targets on a phone (were 26 px)
   for (const b of await page.locator('.react-flow__controls-button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // a deep link frames its own quest, as before
