@@ -756,6 +756,19 @@ test('Succès title band on a phone: the line under the title is shown whole (wa
   expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
 });
 
+test('Succès chips on a phone are 44 px tap targets (were 30 px and 26 px) and open their category', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/progression/succes');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('button', { name: 'Exploration', exact: true })).toBeVisible({ timeout: 20_000 });
+  for (const n of ['Quêtes', 'Exploration', 'Monstres', 'Donjons']) expect((await main.getByRole('button', { name: n, exact: true }).boundingBox())!.height, n).toBeGreaterThanOrEqual(44);
+  expect(await sidewaysOverflow(page)).toEqual([]);
+  await main.getByRole('button', { name: 'Donjons', exact: true }).click();
+  const subs = page.getByRole('group', { name: 'Sous-catégories' });
+  await expect(subs).toBeVisible({ timeout: 20_000 });
+  for (const b of await subs.getByRole('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
 test('achievement rows on a phone: titles are shown whole, the status sits under the title (titles had 155 px and were cut)', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/progression/succes?c=3&s=11');

@@ -543,10 +543,10 @@ function ForYou({ recs, card, breed, hasCharacter, level, started, recent, label
               </li>
             ))}
           </ol>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex gap-2 overflow-x-auto sm:flex-wrap">
             {['Quêtes', 'Exploration', 'Monstres', 'Donjons'].map((n) => {
               const I = rootIcon(n);
-              return <Button key={n} className="!py-1.5 text-xs" onClick={() => openCat(n)}><I size={14} aria-hidden /> {n}</Button>;
+              return <Button key={n} className="shrink-0 !py-1.5 text-xs max-sm:min-h-11" onClick={() => openCat(n)}><I size={14} aria-hidden /> {n}</Button>;
             })}
           </div>
         </section>
@@ -639,7 +639,7 @@ function CategoryPanel({ view, cat, subs, counts, progress, level, hasCharacter,
               const active = view.sub === s.id;
               return (
                 <button key={s.id ?? 'all'} onClick={() => setSub(s.id)} aria-pressed={active}
-                  className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors ${active ? 'border-accent/70 bg-accent/15 text-text' : 'border-line text-muted hover:border-faint hover:text-text'}`}>
+                  className={`shrink-0 rounded-full border px-3 py-1 text-xs transition-colors max-sm:min-h-11 ${active ? 'border-accent/70 bg-accent/15 text-text' : 'border-line text-muted hover:border-faint hover:text-text'}`}>
                   {s.name}{n ? <span className="ml-1.5 tabular-nums text-faint">{n.done}/{n.total}</span> : null}
                 </button>
               );
