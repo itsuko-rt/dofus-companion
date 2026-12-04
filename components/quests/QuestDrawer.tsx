@@ -97,7 +97,8 @@ export default function QuestDrawer({ node, graph, status, ch, region, givesDofu
   };
   const description = details?.steps.find((s) => s.description)?.description;
   const rewards = details?.steps.flatMap((s) => s.rewards) ?? [];
-  const rewardItems = rewards.flatMap((r) => r.items);
+  // the game repeats a reward once per level bracket (and per step): show each item once, never a sum
+  const rewardItems = [...new Map(rewards.flatMap((r) => r.items).map((it) => [`${it.id}:${it.qty}`, it])).values()];
   const guide = details?.guides[0];
   const calendar = guide?.status === 'auto_almanax_calendar';
   const targetHrefs = new Map([...(details?.targets.monsters ?? []), ...(details?.targets.items ?? [])].map((t) => [t.name, t.href]));
